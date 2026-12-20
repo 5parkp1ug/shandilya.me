@@ -1,0 +1,12 @@
+groups:
+  - id: "software"
+    label: "Software"
+    items:
+      - name: "Visual Studio Code"
+        description: "Editor for day-to-day development."
+        url: "https://code.visualstudio.com/"
+  - id: "hardware"
+    label: "Hardware"
+    items:
+      - name: "Laptop"
+        description: "Primary development machine."

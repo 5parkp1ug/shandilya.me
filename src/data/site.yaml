@@ -1,0 +1,40 @@
+title: "Shandilya"
+tagline: "Notes on software, systems, and life."
+siteUrl: "https://shandilya.me"
+repoEditBaseUrl: "https://github.com/5parkp1ug/shandilya.me/edit/main/src/content"
+pagination:
+  pageSize: 10
+categories:
+  tech:
+    - homelab
+    - programming
+    - ai
+    - design-patterns
+    - system-design
+  life:
+    - travel
+    - food
+    - life
+nav:
+  - label: "Blog"
+    href: "/blog"
+  - label: "Projects"
+    href: "/projects"
+  - label: "About"
+    href: "/about"
+footer:
+  copyright: "© Shandilya"
+  links:
+    - label: "GitHub"
+      href: "https://github.com/5parkp1ug"
+forms:
+  contact: ""
+  handbookRequest: ""
+turnstileSiteKey: ""
+seo:
+  title: "Shandilya"
+  description: "Notes on software, systems, and life."
+  image: "/images/social-card.png"
+features:
+  search: true
+  readingList: true

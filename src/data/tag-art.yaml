@@ -1,0 +1,8 @@
+tags:
+  astro: "astro"
+  typescript: "typescript"
+  static-sites: "static-sites"
+domains:
+  tech: "technology"
+  life: "life"
+fallback: "default"

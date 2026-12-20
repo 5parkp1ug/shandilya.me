@@ -1,0 +1,10 @@
+name: "Shandilya"
+handle: "@5parkp1ug"
+role: "Software engineer"
+location: "Earth"
+likes:
+  - "Building useful software"
+  - "Learning how systems work"
+dislikes:
+  - "Unnecessary complexity"
+resumePdf: "/files/resume.pdf"

@@ -62,7 +62,7 @@ All YAML configs must be loaded through a typed helper (`src/lib/site-config.ts`
 - `pubDate`: `coerce.date()`
 - `updatedDate`: `coerce.date().optional()`
 - `kind`: `z.enum(["tech", "life"])`
-- `category`: `z.enum(["homelab", "programming", "ai", "design-patterns", "system-design", "travel", "food", "life"])` (enforce `kind`/`category` consistency)
+- `category`: a non-empty slug validated dynamically against `src/data/site.yaml` (`categories.tech` for `kind: "tech"` and `categories.life` for `kind: "life"`). `src/lib/schemas.ts` must not hardcode the category slugs; Zod `.superRefine()` rejects unknown categories and categories assigned to the wrong kind.
 - `tags`: `z.array(z.string()).default([])`
 - `cover`: `z.string().optional()`
 - `coverAlt`: `z.string().optional()` (refine: required non-empty when `cover` is set)

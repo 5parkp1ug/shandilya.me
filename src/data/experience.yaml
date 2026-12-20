@@ -1,0 +1,11 @@
+items:
+  - company: "Independent"
+    logoKey: "personal"
+    title: "Software engineer"
+    start: "2024"
+    end: "Present"
+    stack:
+      - "TypeScript"
+      - "Astro"
+    bullets:
+      - "Build and document small web projects."

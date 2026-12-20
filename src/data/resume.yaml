@@ -1,0 +1,20 @@
+basics:
+  name: "Shandilya"
+  label: "Software engineer"
+  url: "https://shandilya.me"
+  summary: "Software engineer focused on building useful, reliable products."
+  location: "Earth"
+experience:
+  - company: "Independent"
+    position: "Software engineer"
+    startDate: "2024"
+    summary: "Building and documenting software projects."
+    highlights:
+      - "Developed a static-first personal publishing platform."
+education: []
+skills:
+  - name: "Web development"
+    keywords:
+      - "TypeScript"
+      - "Astro"
+      - "CSS"
