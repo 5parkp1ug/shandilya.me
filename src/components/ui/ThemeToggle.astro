@@ -1,0 +1,51 @@
+<button
+  class="ui-button theme-toggle"
+  type="button"
+  data-theme-toggle
+  aria-label="Toggle color theme"
+  aria-pressed="false"
+>
+  <span data-theme-label>Paper</span>
+</button>
+
+<script>
+  const themeKey = 'shandilya_theme_v1';
+  const root = document.documentElement;
+
+  function updateThemeToggle() {
+    const isTerminal = root.dataset.theme === 'terminal';
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(isTerminal));
+      button.setAttribute(
+        'aria-label',
+        `Switch to ${isTerminal ? 'Paper' : 'Terminal'} theme`,
+      );
+      const label = button.querySelector<HTMLElement>('[data-theme-label]');
+      if (label) label.textContent = isTerminal ? 'Terminal' : 'Paper';
+    });
+  }
+
+  function storeTheme(theme: string) {
+    try {
+      localStorage.setItem(themeKey, theme);
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error;
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>('[data-theme-toggle]');
+    if (!button) return;
+
+    const theme = root.dataset.theme === 'terminal' ? 'paper' : 'terminal';
+    root.dataset.theme = theme;
+    storeTheme(theme);
+    updateThemeToggle();
+    document.dispatchEvent(new CustomEvent('site:theme-change', { detail: { theme } }));
+  });
+
+  document.addEventListener('astro:page-load', updateThemeToggle);
+  updateThemeToggle();
+</script>

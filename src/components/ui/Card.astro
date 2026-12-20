@@ -1,0 +1,12 @@
+---
+interface Props {
+  variant?: 'default' | 'muted';
+  class?: string;
+}
+
+const { variant = 'default', class: className } = Astro.props;
+---
+
+<article class:list={['ui-card', `ui-card--${variant}`, className]}>
+  <slot />
+</article>

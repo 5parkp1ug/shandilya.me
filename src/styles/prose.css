@@ -1,0 +1,163 @@
+.prose {
+  min-width: 0;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.smoke-page {
+  --stack-gap: 2rem;
+  padding-block: 3rem 1rem;
+}
+
+.smoke-page__intro {
+  --stack-gap: 1rem;
+}
+
+.smoke-page__title {
+  margin: 0;
+  font-size: clamp(2.4rem, 9vw, 5rem);
+  line-height: 1;
+}
+
+.smoke-page__lead {
+  max-width: 48rem;
+  font-size: clamp(1.05rem, 3vw, 1.3rem);
+}
+
+.smoke-page__card-title,
+.smoke-page__card-copy {
+  margin: 0;
+}
+
+.smoke-page__checks {
+  --stack-gap: 0.75rem;
+}
+
+.prose :where(h1, h2, h3, h4, h5, h6) {
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  line-height: 1.2;
+  scroll-margin-block-start: 5rem;
+}
+
+.prose :where(p, ul, ol, blockquote, table, pre) {
+  margin-block: 1rem;
+}
+
+.prose :where(img, video, iframe) {
+  max-inline-size: 100%;
+}
+
+.prose :where(pre, table) {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.prose pre {
+  padding: 1rem;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-none);
+  background: var(--bg-surface-muted);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose code,
+.prose kbd {
+  font-family: var(--font-mono);
+}
+
+.prose :not(pre) > code {
+  padding: 0.08em 0.25em;
+  border: var(--border-width) solid var(--border-subtle);
+  background: var(--bg-surface-muted);
+  overflow-wrap: anywhere;
+}
+
+.prose table {
+  display: block;
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  padding: 0.5rem 0.65rem;
+  border: var(--border-width) solid var(--border-subtle);
+  text-align: start;
+}
+
+.prose th {
+  background: var(--bg-surface-muted);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-inline-start: 1rem;
+  border-inline-start: var(--border-width-strong) solid var(--accent);
+  color: var(--ink-muted);
+}
+
+.prose .astro-code {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+
+.prose .astro-code span {
+  color: var(--shiki-light);
+}
+
+:root[data-theme='terminal'] .prose .astro-code {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+
+:root[data-theme='terminal'] .prose .astro-code span {
+  color: var(--shiki-dark);
+}
+
+.prose :where(h1, h2, h3, h4, h5, h6) > a[aria-hidden='true'] {
+  margin-inline-start: 0.4em;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  text-decoration: none;
+}
+
+.prose :where(h1, h2, h3, h4, h5, h6) > a[aria-hidden='true']:hover {
+  color: var(--accent);
+}
+
+.prose svg[id^='mermaid'] {
+  max-inline-size: 100%;
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+}
+
+.prose svg[id^='mermaid'] text,
+.prose svg[id^='mermaid'] .label,
+.prose svg[id^='mermaid'] .nodeLabel {
+  fill: var(--ink-primary) !important;
+  color: var(--ink-primary) !important;
+}
+
+.prose svg[id^='mermaid'] .edgePath path,
+.prose svg[id^='mermaid'] .flowchart-link,
+.prose svg[id^='mermaid'] .messageLine0,
+.prose svg[id^='mermaid'] .messageLine1 {
+  stroke: var(--ink-primary) !important;
+}
+
+.prose svg[id^='mermaid'] .node rect,
+.prose svg[id^='mermaid'] .node circle,
+.prose svg[id^='mermaid'] .node polygon,
+.prose svg[id^='mermaid'] .cluster rect {
+  fill: var(--bg-surface) !important;
+  stroke: var(--border-strong) !important;
+}
+
+.prose svg[id^='mermaid'] marker path {
+  fill: var(--ink-primary) !important;
+  stroke: var(--ink-primary) !important;
+}

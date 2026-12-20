@@ -1,0 +1,51 @@
+@media print {
+  :root,
+  :root[data-theme='terminal'] {
+    color-scheme: light;
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-muted: #ffffff;
+    --ink-primary: #000000;
+    --ink-muted: #333333;
+    --border-subtle: #888888;
+    --border-strong: #333333;
+    --accent: #000000;
+    --grid-line: transparent;
+    --grid-dot: transparent;
+  }
+
+  .site-header,
+  .site-footer,
+  .site-nav,
+  .theme-toggle,
+  .back-to-top,
+  .back-to-top-sentinel,
+  .skip-link,
+  [data-print='hide'],
+  [data-island] {
+    display: none !important;
+  }
+
+  .blueprint-canvas,
+  .blueprint-canvas::before {
+    min-height: 0;
+    background: transparent !important;
+  }
+
+  .shell-container {
+    width: 100%;
+    max-width: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  pre,
+  table,
+  figure,
+  blockquote {
+    break-inside: avoid;
+  }
+}

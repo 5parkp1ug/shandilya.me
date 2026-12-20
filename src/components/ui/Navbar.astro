@@ -1,0 +1,30 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { profileConfig, siteConfig } from '../../lib/site-config';
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="site-header">
+  <div class="site-header__inner shell-container">
+    <a class="site-brand" href="/" aria-label={`${profileConfig.name} home`}>
+      <span class="accent-dot" aria-hidden="true"></span>
+      {profileConfig.name}
+    </a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <ul class="site-nav__list">
+        {siteConfig.nav.map((item) => {
+          const itemPath = item.href.split('#')[0].replace(/\/$/, '') || '/';
+          return (
+            <li>
+              <a href={item.href} aria-current={currentPath === itemPath ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>

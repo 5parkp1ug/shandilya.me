@@ -1,0 +1,18 @@
+---
+import { siteConfig } from '../../lib/site-config';
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner shell-container">
+    <small class="font-mono tabular-nums">
+      {siteConfig.footer.copyright} {new Date().getFullYear()}
+    </small>
+    {siteConfig.footer.links.length > 0 && (
+      <ul class="site-footer__links" aria-label="Footer links">
+        {siteConfig.footer.links.map((link) => (
+          <li><a href={link.href}>{link.label}</a></li>
+        ))}
+      </ul>
+    )}
+  </div>
+</footer>

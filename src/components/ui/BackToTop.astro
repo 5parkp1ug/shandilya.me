@@ -1,0 +1,42 @@
+<span class="back-to-top-sentinel" data-back-to-top-sentinel aria-hidden="true"></span>
+<button
+  class="back-to-top"
+  type="button"
+  data-back-to-top
+  aria-label="Back to top"
+  hidden
+>
+  TOP ↑
+</button>
+
+<script>
+  let sentinelObserver: IntersectionObserver | undefined;
+
+  function initializeBackToTop() {
+    sentinelObserver?.disconnect();
+    const sentinel = document.querySelector<HTMLElement>('[data-back-to-top-sentinel]');
+    const button = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+    if (!sentinel || !button) return;
+
+    button.hidden = true;
+    if ('IntersectionObserver' in window) {
+      sentinelObserver = new IntersectionObserver(([entry]) => {
+        button.hidden = entry.boundingClientRect.top >= 0;
+      });
+      sentinelObserver.observe(sentinel);
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (!target.closest('[data-back-to-top]')) return;
+    window.scrollTo({
+      top: 0,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  });
+
+  document.addEventListener('astro:page-load', initializeBackToTop);
+  initializeBackToTop();
+</script>

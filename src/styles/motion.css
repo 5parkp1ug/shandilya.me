@@ -1,0 +1,32 @@
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html[data-reveal-ready='true'] [data-reveal]:not([data-reveal='in']) {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 260ms ease,
+      transform 260ms ease;
+  }
+
+  [data-reveal='in'] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal],
+  [data-reveal='in'] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

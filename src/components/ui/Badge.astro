@@ -1,0 +1,12 @@
+---
+interface Props {
+  variant?: 'default' | 'accent';
+  class?: string;
+}
+
+const { variant = 'default', class: className } = Astro.props;
+---
+
+<span class:list={['ui-badge', `ui-badge--${variant}`, className]}>
+  <slot />
+</span>

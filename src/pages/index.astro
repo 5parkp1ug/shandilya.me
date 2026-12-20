@@ -1,0 +1,60 @@
+---
+import Badge from '../components/ui/Badge.astro';
+import Card from '../components/ui/Card.astro';
+import Row from '../components/ui/Row.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Design system smoke test"
+  description="Temporary shell preview for theme, type, and mobile layout verification."
+>
+  <div class="shell-container layout-stack smoke-page">
+    <section class="layout-stack smoke-page__intro">
+      <Badge variant="accent">PHASE 1 / SHELL</Badge>
+      <h1 class="font-display smoke-page__title">
+        Paper and Terminal
+      </h1>
+      <p class="prose smoke-page__lead">
+        A small responsive preview for checking self-hosted fonts, semantic colors, and the blueprint grid.
+      </p>
+    </section>
+
+    <section>
+      <SectionHeader
+        eyebrow="Smoke test"
+        title="Shared primitives"
+        description="Resize to 360px and switch themes with the control in the navigation."
+      />
+      <div class="layout-grid">
+        <Card>
+          <div class="layout-stack">
+            <h3 class="smoke-page__card-title">Paper surface</h3>
+            <p class="smoke-page__card-copy">Sharp borders, clear hierarchy, and an adaptive content grid.</p>
+            <div class="layout-cluster">
+              <Badge>SPACE GROTESK</Badge>
+              <Badge>IBM PLEX MONO</Badge>
+            </div>
+          </div>
+        </Card>
+        <Card variant="muted">
+          <div class="layout-stack">
+            <h3 class="smoke-page__card-title">Terminal surface</h3>
+            <p class="smoke-page__card-copy">The same semantic tokens resolve to the alternate skin.</p>
+            <Row>
+              <span>Viewport target</span>
+              <span class="font-mono tabular-nums">360px</span>
+            </Row>
+          </div>
+        </Card>
+      </div>
+    </section>
+
+    <section class="layout-stack smoke-page__checks">
+      <SectionHeader eyebrow="Interaction" title="Keyboard and motion checks" />
+      <p>Tab to the theme switch and confirm the focus outline is easy to see.</p>
+      <p data-reveal>Scroll to this line to check the reveal transition and reduced-motion behavior.</p>
+    </section>
+  </div>
+</BaseLayout>

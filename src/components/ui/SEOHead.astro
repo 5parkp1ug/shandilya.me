@@ -1,0 +1,97 @@
+---
+import { profileConfig, siteConfig, socialsSupportConfig } from '../../lib/site-config';
+
+interface Breadcrumb {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date | string;
+  modifiedTime?: Date | string;
+  breadcrumbs?: Breadcrumb[];
+}
+
+const {
+  title = siteConfig.seo.title,
+  description = siteConfig.seo.description,
+  image = siteConfig.seo.image,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+  breadcrumbs = [],
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, siteConfig.siteUrl).toString();
+const absoluteImage = image ? new URL(image, siteConfig.siteUrl).toString() : undefined;
+const publishedAt = publishedTime ? new Date(publishedTime).toISOString() : undefined;
+const modifiedAt = modifiedTime ? new Date(modifiedTime).toISOString() : undefined;
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'WebSite',
+    '@id': `${siteConfig.siteUrl}/#website`,
+    url: siteConfig.siteUrl,
+    name: siteConfig.title,
+    description: siteConfig.tagline,
+    publisher: { '@id': `${siteConfig.siteUrl}/#person` },
+  },
+  {
+    '@type': 'Person',
+    '@id': `${siteConfig.siteUrl}/#person`,
+    name: profileConfig.name,
+    url: siteConfig.siteUrl,
+    jobTitle: profileConfig.role,
+    homeLocation: { '@type': 'Place', name: profileConfig.location },
+    sameAs: socialsSupportConfig.socials.map((social) => social.href).filter((href) => href.startsWith('https://')),
+  },
+];
+
+if (type === 'article') {
+  graph.push({
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    mainEntityOfPage: canonical,
+    author: { '@id': `${siteConfig.siteUrl}/#person` },
+    publisher: { '@id': `${siteConfig.siteUrl}/#person` },
+    ...(absoluteImage ? { image: absoluteImage } : {}),
+    ...(publishedAt ? { datePublished: publishedAt } : {}),
+    ...(modifiedAt ? { dateModified: modifiedAt } : {}),
+  });
+}
+
+if (breadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((breadcrumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: breadcrumb.name,
+      item: new URL(breadcrumb.url, siteConfig.siteUrl).toString(),
+    })),
+  });
+}
+
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={siteConfig.title} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+{absoluteImage && <meta property="og:image" content={absoluteImage} />}
+{publishedAt && <meta property="article:published_time" content={publishedAt} />}
+{modifiedAt && <meta property="article:modified_time" content={modifiedAt} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{absoluteImage && <meta name="twitter:image" content={absoluteImage} />}
+<script type="application/ld+json" set:html={jsonLd}></script>

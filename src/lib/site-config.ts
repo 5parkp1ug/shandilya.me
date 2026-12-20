@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { load } from 'js-yaml';
 import {
   experienceConfigSchema,
@@ -12,7 +13,7 @@ import {
 } from './schemas';
 
 function loadYaml<T>(filename: string, schema: { parse: (value: unknown) => T }): T {
-  const contents = readFileSync(new URL(`../data/${filename}`, import.meta.url), 'utf8');
+  const contents = readFileSync(resolve(process.cwd(), 'src/data', filename), 'utf8');
   return schema.parse(load(contents));
 }
 
