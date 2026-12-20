@@ -1,0 +1,1 @@
+Follow all architecture, styling, performance, and anti-hallucination rules in `AGENTS.md` and the active phased spec in `docs/impl/`.
