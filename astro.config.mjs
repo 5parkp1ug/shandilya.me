@@ -1,17 +1,81 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
+import { load } from 'js-yaml';
 import rehypeMermaid from 'rehype-mermaid';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeExternalLinks from 'rehype-external-links';
 import rehypeSlug from 'rehype-slug';
+import rehypeMermaidShiki from './src/lib/rehype-mermaid-shiki.mjs';
 import remarkReadingTime from './src/lib/remark-reading-time.mjs';
 import { siteConfig } from './src/lib/site-config.ts';
 
+function findUnlistedBlogPaths() {
+  const blogRoot = resolve(process.cwd(), 'src/content/blog');
+  const unlistedPaths = new Set();
+
+  function collectMarkdown(directory) {
+    return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(directory, entry.name);
+      return entry.isDirectory()
+        ? collectMarkdown(path)
+        : /\.(md|mdx)$/.test(entry.name)
+          ? [path]
+          : [];
+    });
+  }
+
+  for (const filePath of collectMarkdown(blogRoot)) {
+    const contents = readFileSync(filePath, 'utf8');
+    const frontmatter = contents.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+    if (!frontmatter) {
+      throw new Error(`Missing frontmatter in blog entry: ${filePath}`);
+    }
+
+    const data = load(frontmatter[1]);
+    if (typeof data !== 'object' || data === null || data.unlisted !== true) continue;
+
+    const id = relative(blogRoot, filePath).replace(/\.(md|mdx)$/, '');
+    unlistedPaths.add(
+      `/blog/${id}`
+        .split('/')
+        .map((part) => encodeURIComponent(part))
+        .join('/'),
+    );
+  }
+
+  return unlistedPaths;
+}
+
+const unlistedBlogPaths = findUnlistedBlogPaths();
+const systemChromiumPaths =
+  process.platform === 'darwin'
+    ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+    : process.platform === 'win32'
+      ? []
+      : ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'];
+const configuredChromiumPath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+if (configuredChromiumPath && !existsSync(configuredChromiumPath)) {
+  throw new Error(`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH does not exist: ${configuredChromiumPath}`);
+}
+const chromiumPath =
+  configuredChromiumPath ?? systemChromiumPaths.find((path) => existsSync(path));
+
 export default defineConfig({
   site: siteConfig.siteUrl,
-  integrations: [mdx(), sitemap()],
+  output: 'static',
+  adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
+  session: false,
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => !unlistedBlogPaths.has(new URL(page).pathname.replace(/\/+$/, '') || '/'),
+    }),
+  ],
   markdown: {
     syntaxHighlight: 'shiki',
     shikiConfig: {
@@ -26,7 +90,14 @@ export default defineConfig({
       rehypePlugins: [
         rehypeSlug,
         rehypeAutolinkHeadings,
-        [rehypeMermaid, { strategy: 'inline-svg' }],
+        rehypeMermaidShiki,
+        [
+          rehypeMermaid,
+          {
+            strategy: 'inline-svg',
+            ...(chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {}),
+          },
+        ],
         [rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }],
       ],
     }),

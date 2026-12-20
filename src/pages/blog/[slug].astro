@@ -1,0 +1,285 @@
+---
+import {
+  getBlogEntries,
+  getBlogSourcePath,
+  getMinutesRead,
+  renderBlogEntry,
+  type BlogEntry,
+} from '../../lib/editorial';
+import { Image } from 'astro:assets';
+import ArticleRow from '../../components/blog/ArticleRow.astro';
+import DiagramLightbox from '../../components/blog/DiagramLightbox.astro';
+import ReadingProgress from '../../components/blog/ReadingProgress.astro';
+import TableOfContents from '../../components/blog/TableOfContents.astro';
+import ViewCount from '../../components/blog/ViewCount.astro';
+import Callout from '../../components/mdx/Callout.astro';
+import Badge from '../../components/ui/Badge.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { mdxComponents } from '../../components/mdx';
+import { siteConfig } from '../../lib/site-config';
+
+export async function getStaticPaths() {
+  const entries = await getBlogEntries(true);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: BlogEntry };
+const { Content, headings } = await renderBlogEntry(entry);
+const minutesRead = await getMinutesRead(entry);
+const publicEntries = await getBlogEntries();
+const visibleIndex = publicEntries.findIndex((item) => item.id === entry.id);
+const previousEntry = visibleIndex > 0 ? publicEntries[visibleIndex - 1] : undefined;
+const nextEntry =
+  visibleIndex >= 0 && visibleIndex < publicEntries.length - 1
+    ? publicEntries[visibleIndex + 1]
+    : undefined;
+const relatedIds = entry.data.related.filter((id) => publicEntries.some((item) => item.id === id));
+const relatedEntries = (relatedIds.length
+  ? relatedIds.map((id) => publicEntries.find((item) => item.id === id)!)
+  : publicEntries
+      .filter(
+        (item) =>
+          item.id !== entry.id &&
+          (item.data.category === entry.data.category ||
+            item.data.tags.some((tag) => entry.data.tags.includes(tag))),
+      )
+).slice(0, 3);
+const revision = entry.data.updatedDate?.toISOString() ?? entry.data.pubDate.toISOString();
+const editPath = getBlogSourcePath(entry);
+const editUrl =
+  entry.data.editable && editPath
+    ? `${siteConfig.repoEditBaseUrl}/${editPath.split('/').map(encodeURIComponent).join('/')}`
+    : undefined;
+if (entry.data.editable && !editUrl) {
+  throw new Error(`Cannot determine the GitHub edit path for blog entry "${entry.id}".`);
+}
+const formattedDate = entry.data.pubDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+const seriesEntries = entry.data.guideSlug
+  ? publicEntries
+      .filter((item) => item.data.guideSlug === entry.data.guideSlug)
+      .sort((left, right) => (left.data.part ?? 0) - (right.data.part ?? 0))
+  : [];
+const seriesIndex = seriesEntries.findIndex((item) => item.id === entry.id);
+const relatedPreparedEntries = await Promise.all(
+  relatedEntries.map(async (relatedEntry) => ({
+    entry: relatedEntry,
+    minutesRead: await getMinutesRead(relatedEntry),
+  })),
+);
+const giscus = {
+  repo: import.meta.env.PUBLIC_GISCUS_REPO,
+  repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID,
+  category: import.meta.env.PUBLIC_GISCUS_CATEGORY,
+  categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID,
+};
+const hasGiscus = Object.values(giscus).every((value) => typeof value === 'string' && value.length > 0);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  mode={entry.data.kind}
+>
+  <ReadingProgress />
+  <div class="shell-container post-shell" data-post-slug={entry.id} data-post-revision={revision}>
+    <header class="post-header" data-reveal>
+      <a class="post-header__back" href={entry.data.kind === 'life' ? '/blog/life' : '/blog'}>
+        ← Back to {entry.data.kind === 'life' ? 'Life' : 'Blog'}
+      </a>
+      <div class="post-header__labels">
+        <Badge>{entry.data.kind}</Badge>
+        <Badge variant="accent">{entry.data.category}</Badge>
+      </div>
+      <h1>{entry.data.title}</h1>
+      <p class="post-header__description">{entry.data.description}</p>
+      <div class="post-header__meta">
+        <time class="tabular-nums" datetime={entry.data.pubDate.toISOString()}>{formattedDate}</time>
+        <span class="tabular-nums">{minutesRead} min read</span>
+        <ViewCount server:defer slug={entry.id}>
+          <span slot="fallback" class="view-count" data-view-count data-view-slug={entry.id}>
+            <span class="view-count__label">VIEWS</span>
+            <span class="view-count__value" data-view-value>—</span>
+          </span>
+        </ViewCount>
+        {entry.data.updatedDate && (
+          <span>
+            Updated <time class="tabular-nums" datetime={entry.data.updatedDate.toISOString()}>
+              {entry.data.updatedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+            </time>
+          </span>
+        )}
+      </div>
+      {entry.data.cover && (
+        <figure class="post-cover">
+          <Image
+            src={entry.data.cover}
+            alt={entry.data.coverAlt ?? entry.data.title}
+            width={1200}
+            height={675}
+            priority
+          />
+        </figure>
+      )}
+    </header>
+
+    {entry.data.guideSlug && seriesEntries.length > 0 && (
+      <aside class="post-series" aria-label="Guide series">
+        <span class="section-header__eyebrow">Series / {entry.data.guideSlug}</span>
+        <span>Part {entry.data.part ?? seriesIndex + 1} of {seriesEntries.length}</span>
+      </aside>
+    )}
+
+    <div class="post-content-layout">
+      <TableOfContents headings={headings} />
+      <article class="prose post-content" data-reveal>
+        <div class="post-tldr">
+          <Callout variant="info" icon="info" title="TL;DR">
+            <p>{entry.data.description}</p>
+          </Callout>
+        </div>
+        <Content components={mdxComponents} />
+      </article>
+    </div>
+
+    <DiagramLightbox />
+
+    {editUrl && (
+      <div class="post-edit-bar">
+        <p>Found a typo or issue? Suggest an edit on GitHub →</p>
+        <a class="ui-button" href={editUrl} target="_blank" rel="noopener noreferrer">SUGGEST AN EDIT ↗</a>
+      </div>
+    )}
+
+    {(previousEntry || nextEntry) && (
+      <nav class="post-navigation" aria-label="Post navigation">
+        {previousEntry ? (
+          <a class="post-navigation__item" href={`/blog/${previousEntry.id}`}>
+            <span class="section-header__eyebrow">← Newer</span>
+            <span>{previousEntry.data.title}</span>
+          </a>
+        ) : <span />}
+        {nextEntry ? (
+          <a class="post-navigation__item post-navigation__item--next" href={`/blog/${nextEntry.id}`}>
+            <span class="section-header__eyebrow">Older →</span>
+            <span>{nextEntry.data.title}</span>
+          </a>
+        ) : <span />}
+      </nav>
+    )}
+
+    {seriesEntries.length > 1 && (
+      <nav class="post-series-navigation" aria-label="Guide series navigation">
+        <h2>More in this series</h2>
+        <ul>
+          {seriesEntries.map((item, index) => (
+            <li>
+              {item.id === entry.id ? (
+                <span aria-current="page">Part {item.data.part ?? index + 1}: {item.data.title}</span>
+              ) : (
+                <a href={`/blog/${item.id}`}>Part {item.data.part ?? index + 1}: {item.data.title}</a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {relatedEntries.length > 0 && (
+      <section class="post-related" aria-labelledby="post-related-title">
+        <div class="section-header">
+          <p class="section-header__eyebrow">Continue reading</p>
+          <h2 id="post-related-title">Related posts</h2>
+        </div>
+        <div class="article-list">
+          {relatedPreparedEntries.map((item) => (
+            <ArticleRow entry={item.entry} minutesRead={item.minutesRead} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {hasGiscus && (
+      <section class="post-comments" aria-labelledby="post-comments-title">
+        <div class="section-header">
+          <p class="section-header__eyebrow">Join the conversation</p>
+          <h2 id="post-comments-title">Comments</h2>
+        </div>
+        <div
+          class="giscus"
+          data-giscus-comments
+          data-repo={giscus.repo}
+          data-repo-id={giscus.repoId}
+          data-category={giscus.category}
+          data-category-id={giscus.categoryId}
+        ></div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<script>
+  import { markAsRead } from '../../lib/read-state';
+
+  let giscusObserver: IntersectionObserver | undefined;
+
+  function recordCurrentPostAsRead() {
+    const post = document.querySelector<HTMLElement>('[data-post-slug]');
+    if (!post) return;
+    const slug = post.dataset.postSlug;
+    const revision = post.dataset.postRevision;
+    if (slug) markAsRead(slug, revision);
+  }
+
+  function initializeGiscus() {
+    giscusObserver?.disconnect();
+    const root = document.querySelector<HTMLElement>('[data-giscus-comments]');
+    if (!root || root.dataset.loaded) return;
+    if (!('IntersectionObserver' in window)) {
+      loadGiscus(root);
+      return;
+    }
+
+    giscusObserver = new IntersectionObserver(
+      (entries, observer) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        loadGiscus(root);
+      },
+      { rootMargin: '300px 0px' },
+    );
+    giscusObserver.observe(root);
+  }
+
+  function loadGiscus(root: HTMLElement) {
+    if (root.dataset.loaded) return;
+    const { repo, repoId, category, categoryId } = root.dataset;
+    if (!repo || !repoId || !category || !categoryId) return;
+    root.dataset.loaded = 'true';
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', repo);
+    script.setAttribute('data-repo-id', repoId);
+    script.setAttribute('data-category', category);
+    script.setAttribute('data-category-id', categoryId);
+    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'top');
+    script.setAttribute('data-theme', document.documentElement.dataset.theme === 'terminal' ? 'dark' : 'light');
+    script.setAttribute('data-lang', 'en');
+    root.append(script);
+  }
+
+  document.addEventListener('astro:page-load', recordCurrentPostAsRead);
+  document.addEventListener('astro:page-load', initializeGiscus);
+  recordCurrentPostAsRead();
+  initializeGiscus();
+</script>

@@ -1,0 +1,62 @@
+<dialog class="diagram-lightbox" data-diagram-lightbox aria-label="Expanded diagram">
+  <form method="dialog" class="diagram-lightbox__controls">
+    <button class="ui-button" type="submit">CLOSE</button>
+  </form>
+  <div class="diagram-lightbox__content" data-lightbox-content></div>
+</dialog>
+
+<script>
+  function initializeDiagramTriggers() {
+    const targets = document.querySelectorAll<Element>(
+      'article.prose svg[id^="mermaid"], article.prose figure',
+    );
+
+    targets.forEach((target) => {
+      if (target.matches('svg') && target.closest('figure')) return;
+      const isMermaid = target.matches('svg[id^="mermaid"]');
+      const figure = target.matches('figure') ? (target as HTMLElement) : null;
+      const image = figure?.querySelector('img');
+      const isWide =
+        figure !== null &&
+        ((image instanceof HTMLImageElement && image.naturalWidth > figure.clientWidth) ||
+          figure.scrollWidth > figure.clientWidth + 2);
+      if ((!isMermaid && !isWide) || target.nextElementSibling?.hasAttribute('data-lightbox-open')) return;
+
+      const trigger = document.createElement('button');
+      trigger.className = 'diagram-lightbox-trigger';
+      trigger.type = 'button';
+      trigger.setAttribute('data-lightbox-open', '');
+      trigger.setAttribute('aria-label', isMermaid ? 'Expand Mermaid diagram' : 'Expand figure');
+      trigger.textContent = 'EXPAND';
+      target.insertAdjacentElement('afterend', trigger);
+    });
+  }
+
+  document.addEventListener('click', (event) => {
+    const origin = event.target;
+    if (!(origin instanceof Element)) return;
+    const trigger = origin.closest<HTMLButtonElement>('[data-lightbox-open]');
+    if (!trigger) return;
+    const target = trigger.previousElementSibling;
+    const dialog = document.querySelector<HTMLDialogElement>('[data-diagram-lightbox]');
+    const content = dialog?.querySelector<HTMLElement>('[data-lightbox-content]');
+    if (!(target instanceof Element) || !dialog || !content) return;
+    content.replaceChildren(target.cloneNode(true));
+    dialog.showModal();
+  });
+
+  document.addEventListener('click', (event) => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-diagram-lightbox]');
+    if (dialog && event.target === dialog) dialog.close();
+  });
+
+  document.addEventListener('close', (event) => {
+    const dialog = event.target;
+    if (dialog instanceof HTMLDialogElement && dialog.matches('[data-diagram-lightbox]')) {
+      dialog.querySelector('[data-lightbox-content]')?.replaceChildren();
+    }
+  }, true);
+
+  document.addEventListener('astro:page-load', initializeDiagramTriggers);
+  initializeDiagramTriggers();
+</script>

@@ -1,0 +1,26 @@
+---
+type Mode = 'all' | 'tech' | 'life';
+
+interface Props {
+  selected: Mode;
+}
+
+const { selected } = Astro.props;
+const modes: { label: string; value: Mode; href: string }[] = [
+  { label: 'ALL', value: 'all', href: '/blog' },
+  { label: 'TECH', value: 'tech', href: '/blog/tech' },
+  { label: 'LIFE', value: 'life', href: '/blog/life' },
+];
+---
+
+<nav class="mode-switcher" aria-label="Blog category">
+  {modes.map((mode) => (
+    <a
+      href={mode.href}
+      aria-current={selected === mode.value ? 'page' : undefined}
+      class:list={{ 'mode-switcher__active': selected === mode.value }}
+    >
+      {mode.label}
+    </a>
+  ))}
+</nav>

@@ -9,6 +9,33 @@ tags:
   - typescript
 ---
 
-# Start with explicit contracts
+## Start with explicit contracts
 
 Static sites can still benefit from strong runtime validation during the build. A small schema catches malformed content before it ships.
+
+<Callout variant="tip" title="Validate at the boundary">
+  Keep the publishing contract close to the content loader so invalid entries fail before deployment.
+</Callout>
+
+### Reject invalid entries early
+
+The site build can catch a missing field before the page is published.
+
+```mermaid
+flowchart LR
+  Content --> Schema
+  Schema -->|valid| Build
+  Schema -->|invalid| Error
+```
+
+<CodeTabs>
+
+```ts
+const category = 'programming';
+```
+
+```js
+const category = "programming";
+```
+
+</CodeTabs>

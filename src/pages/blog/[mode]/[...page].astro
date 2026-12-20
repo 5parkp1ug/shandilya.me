@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getBlogEntries, prepareBlogEntries } from '../../../lib/editorial';
+import type { EditorialPage, PreparedBlogEntry } from '../../../lib/editorial';
+import { siteConfig } from '../../../lib/site-config';
+import BlogIndex from '../../../components/blog/BlogIndex.astro';
+
+type Mode = 'tech' | 'life';
+
+export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
+  const allEntries = await getBlogEntries();
+  const entries = await prepareBlogEntries(allEntries);
+  return (['tech', 'life'] as const).flatMap((mode: Mode) => {
+    const filteredEntries = entries.filter((item) => item.entry.data.kind === mode);
+    return paginate(filteredEntries, {
+      pageSize: siteConfig.pagination.pageSize,
+      params: { mode },
+    });
+  });
+};
+
+const mode = Astro.params.mode as Mode;
+const { page } = Astro.props as { page: EditorialPage<PreparedBlogEntry> };
+---
+
+<BlogIndex entries={page.data} page={page} mode={mode} />

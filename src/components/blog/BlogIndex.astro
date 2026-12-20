@@ -1,0 +1,54 @@
+---
+import type { PreparedBlogEntry } from '../../lib/editorial';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleRow from './ArticleRow.astro';
+import ModeSwitcher from './ModeSwitcher.astro';
+import Pagination from './Pagination.astro';
+import ReadStateFilter from './ReadStateFilter.astro';
+
+type Mode = 'all' | 'tech' | 'life';
+
+interface Props {
+  entries: PreparedBlogEntry[];
+  page: {
+    currentPage: number;
+    lastPage: number;
+    total: number;
+    url: {
+      prev?: string;
+      next?: string;
+    };
+  };
+  mode: Mode;
+}
+
+const { entries, page, mode } = Astro.props;
+const title = mode === 'all' ? 'The Blog' : `${mode === 'tech' ? 'Tech' : 'Life'} Notes`;
+---
+
+<BaseLayout title={title} mode={mode === 'life' ? 'life' : 'tech'}>
+  <div class="shell-container editorial-index" data-mode={mode === 'life' ? 'life' : 'tech'}>
+    <header class="editorial-index__header">
+      <div>
+        <p class="section-header__eyebrow">Writing and field notes</p>
+        <h1>{title}</h1>
+      </div>
+      <ModeSwitcher selected={mode} />
+    </header>
+    <div class="editorial-index__controls">
+      <p class="editorial-index__count">
+        <span class="tabular-nums">{page.total}</span>
+        <span> posts</span>
+      </p>
+      <ReadStateFilter />
+    </div>
+    <div class="article-list" data-read-filter-list>
+      {entries.length ? (
+        entries.map((item) => <ArticleRow entry={item.entry} minutesRead={item.minutesRead} />)
+      ) : (
+        <p class="empty-state">No posts are published in this view yet.</p>
+      )}
+    </div>
+    <Pagination page={page} />
+  </div>
+</BaseLayout>

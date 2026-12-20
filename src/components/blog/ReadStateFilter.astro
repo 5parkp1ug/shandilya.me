@@ -1,0 +1,73 @@
+<div class="read-state-filter">
+  <label for="read-state-filter">Show</label>
+  <select id="read-state-filter" data-read-filter>
+    <option>All</option>
+    <option>Read</option>
+    <option>Unread</option>
+  </select>
+  <span class="visually-hidden" data-read-filter-status aria-live="polite"></span>
+</div>
+
+<script>
+  import {
+    filterByReadState,
+    getReadState,
+    isRead,
+    UPDATED_EVENT,
+    type ReadFilter,
+  } from '../../lib/read-state';
+
+  function updateReadStateFilters() {
+    const state = getReadState();
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-read-filter-item]'));
+
+    rows.forEach((row) => {
+      const slug = row.dataset.readSlug;
+      if (!slug) return;
+      const badge = row.querySelector<HTMLElement>('[data-read-badge]');
+      const isEntryRead = isRead(slug, state);
+      if (badge) {
+        const label = isEntryRead ? 'READ' : row.dataset.updated === 'true' ? 'UPDATED' : '';
+        badge.textContent = label;
+        badge.hidden = label.length === 0;
+      }
+    });
+
+    document.querySelectorAll<HTMLSelectElement>('[data-read-filter]').forEach((select) => {
+      const filter = select.value as ReadFilter;
+      const items = rows
+        .map((row) => ({ row, slug: row.dataset.readSlug }))
+        .filter((item): item is { row: HTMLElement; slug: string } => Boolean(item.slug));
+      const visibleSlugs = new Set(
+        filterByReadState(
+          items.map(({ slug }) => ({ slug })),
+          filter,
+          state,
+        ).map(({ slug }) => slug),
+      );
+
+      items.forEach(({ row, slug }) => {
+        row.hidden = !visibleSlugs.has(slug);
+      });
+
+      const status = select.parentElement?.querySelector<HTMLElement>('[data-read-filter-status]');
+      if (status) {
+        const visibleCount = items.filter(({ slug }) => visibleSlugs.has(slug)).length;
+        status.textContent = `Showing ${visibleCount} ${filter.toLowerCase()} posts.`;
+      }
+    });
+  }
+
+  function initializeReadStateFilters() {
+    document.querySelectorAll<HTMLSelectElement>('[data-read-filter]').forEach((select) => {
+      if (select.dataset.readFilterBound) return;
+      select.dataset.readFilterBound = 'true';
+      select.addEventListener('change', updateReadStateFilters);
+    });
+    updateReadStateFilters();
+  }
+
+  document.addEventListener('astro:page-load', initializeReadStateFilters);
+  window.addEventListener(UPDATED_EVENT, updateReadStateFilters);
+  initializeReadStateFilters();
+</script>

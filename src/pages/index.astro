@@ -1,60 +1,179 @@
 ---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import ArticleRow from '../components/blog/ArticleRow.astro';
+import SpaceShooter from '../components/home/SpaceShooter.astro';
 import Badge from '../components/ui/Badge.astro';
 import Card from '../components/ui/Card.astro';
-import Row from '../components/ui/Row.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { prepareBlogEntries, getBlogEntries } from '../lib/editorial';
+import { profileConfig, siteConfig, socialsSupportConfig } from '../lib/site-config';
+import heroArtwork from '../assets/home-hero-art.svg';
+import fieldNotesArtwork from '../assets/home-image-frame.svg';
+
+const publishedEntries = await getBlogEntries();
+const recentPosts = await prepareBlogEntries(publishedEntries.slice(0, 4));
+const scratchpad = (await getCollection('scratchpad')).sort(
+  (left, right) => right.data.date.getTime() - left.data.date.getTime(),
+);
+const projects = await getCollection('projects');
+const featuredProject = projects[0];
+const tagCounts = new Map<string, number>();
+publishedEntries.forEach(({ data }) => {
+  data.tags.forEach((tag) => tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1));
+});
+const popularTags = [...tagCounts.entries()]
+  .sort(([leftTag, leftCount], [rightTag, rightCount]) => rightCount - leftCount || leftTag.localeCompare(rightTag))
+  .slice(0, 8);
+const latestNote = scratchpad[0];
+const socials = socialsSupportConfig.socials;
 ---
 
-<BaseLayout
-  title="Design system smoke test"
-  description="Temporary shell preview for theme, type, and mobile layout verification."
->
-  <div class="shell-container layout-stack smoke-page">
-    <section class="layout-stack smoke-page__intro">
-      <Badge variant="accent">PHASE 1 / SHELL</Badge>
-      <h1 class="font-display smoke-page__title">
-        Paper and Terminal
-      </h1>
-      <p class="prose smoke-page__lead">
-        A small responsive preview for checking self-hosted fonts, semantic colors, and the blueprint grid.
-      </p>
+<BaseLayout title={siteConfig.seo.title} description={siteConfig.seo.description}>
+  <div class="shell-container home-shell">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-hero__copy">
+        <p class="section-header__eyebrow"><span class="accent-dot"></span> A personal corner of the internet</p>
+        <h1 id="home-title">Hello, I’m {profileConfig.name}.</h1>
+        <p class="home-hero__tagline">{siteConfig.tagline}</p>
+        <p class="home-hero__bio">
+          {profileConfig.role} based on Earth, interested in building useful software and learning how systems work.
+        </p>
+        <div class="home-hero__actions">
+          <a class="ui-button" href="/blog">READ THE NOTES</a>
+          <a class="home-hero__text-link" href={socials[0]?.href ?? 'https://github.com/5parkp1ug'}>FIND ME ONLINE ↗</a>
+        </div>
+      </div>
+      <figure class="home-hero__art">
+        <Image src={heroArtwork} alt="A geometric green line drawing on a blueprint grid." width={960} height={720} />
+        <figcaption class="font-mono">FIELD STUDY / 001</figcaption>
+      </figure>
     </section>
 
-    <section>
-      <SectionHeader
-        eyebrow="Smoke test"
-        title="Shared primitives"
-        description="Resize to 360px and switch themes with the control in the navigation."
-      />
-      <div class="layout-grid">
-        <Card>
-          <div class="layout-stack">
-            <h3 class="smoke-page__card-title">Paper surface</h3>
-            <p class="smoke-page__card-copy">Sharp borders, clear hierarchy, and an adaptive content grid.</p>
-            <div class="layout-cluster">
-              <Badge>SPACE GROTESK</Badge>
-              <Badge>IBM PLEX MONO</Badge>
-            </div>
+    <section class="home-bento" aria-label="A few things about this site">
+      <Card class="home-bento__card home-bento__image">
+        <div class="home-bento__card-heading">
+          <p class="section-header__eyebrow">01 / Collected work</p>
+          <h2>Notes from the workbench</h2>
+        </div>
+        <Image
+          class="home-bento__frame"
+          src={fieldNotesArtwork}
+          alt="A small bar chart illustration, drawn on graph paper."
+          width={800}
+          height={560}
+          loading="lazy"
+        />
+        <a class="home-bento__link" href="/blog">Browse the writing <span aria-hidden="true">→</span></a>
+      </Card>
+
+      <Card class="home-bento__card home-bento__project" variant="muted">
+        <div class="home-bento__card-heading">
+          <p class="section-header__eyebrow">02 / GitHub snapshot</p>
+          <h2>{featuredProject?.data.name ?? 'Built in the open'}</h2>
+        </div>
+        <p>{featuredProject?.data.outcomeSummary ?? 'Small experiments and useful tools, shared in public.'}</p>
+        {featuredProject && (
+          <div class="home-bento__project-meta">
+            <Badge variant="accent">{featuredProject.data.status}</Badge>
+            <a class="home-bento__link" href={featuredProject.data.repoUrl} target="_blank" rel="noreferrer">
+              View repository <span aria-hidden="true">↗</span>
+            </a>
           </div>
-        </Card>
-        <Card variant="muted">
-          <div class="layout-stack">
-            <h3 class="smoke-page__card-title">Terminal surface</h3>
-            <p class="smoke-page__card-copy">The same semantic tokens resolve to the alternate skin.</p>
-            <Row>
-              <span>Viewport target</span>
-              <span class="font-mono tabular-nums">360px</span>
-            </Row>
-          </div>
-        </Card>
+        )}
+      </Card>
+
+      <Card class="home-bento__card home-bento__focus">
+        <p class="section-header__eyebrow">03 / Current focus</p>
+        <h2>Curiosity, made concrete.</h2>
+        <p>
+          Lately: {recentPosts[0]?.entry.data.title ?? 'learning, making, and sharing small things'}.
+        </p>
+        <ul class="home-bento__likes">
+          {profileConfig.likes.slice(0, 2).map((like) => <li>{like}</li>)}
+        </ul>
+      </Card>
+
+      <Card class="home-bento__card home-bento__game" variant="muted">
+        <div class="home-bento__card-heading">
+          <p class="section-header__eyebrow">04 / A tiny detour</p>
+          <h2>Space Shooter</h2>
+        </div>
+        <SpaceShooter />
+      </Card>
+    </section>
+
+    <section class="home-social" aria-labelledby="home-social-title" data-reveal>
+      <div class="section-header">
+        <p class="section-header__eyebrow">Open channels</p>
+        <h2 id="home-social-title">Around the web</h2>
+      </div>
+      <div class="home-social__grid">
+        {socials.map((social, index) => (
+          <a class="home-social__cell" href={social.href} target="_blank" rel="noreferrer">
+            <span class="home-social__index tabular-nums">0{index + 1}</span>
+            <span>{social.label}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
       </div>
     </section>
 
-    <section class="layout-stack smoke-page__checks">
-      <SectionHeader eyebrow="Interaction" title="Keyboard and motion checks" />
-      <p>Tab to the theme switch and confirm the focus outline is easy to see.</p>
-      <p data-reveal>Scroll to this line to check the reveal transition and reduced-motion behavior.</p>
+    <section class="home-editorial" aria-label="Recent writing and notes" data-reveal>
+      <div class="home-recent">
+        <div class="section-header">
+          <p class="section-header__eyebrow">From the archive</p>
+          <h2>Recent posts</h2>
+        </div>
+        <div class="article-list">
+          {recentPosts.length ? (
+            recentPosts.map((item) => <ArticleRow entry={item.entry} minutesRead={item.minutesRead} />)
+          ) : (
+            <p class="empty-state">New writing is on its way.</p>
+          )}
+        </div>
+        <a class="home-section-link" href="/blog">All posts <span aria-hidden="true">→</span></a>
+      </div>
+
+      <aside class="home-aside">
+        <Card class="home-scratchpad">
+          <div class="section-header">
+            <p class="section-header__eyebrow">Loose threads</p>
+            <h2>Scratchpad</h2>
+          </div>
+          {latestNote ? (
+            <article class="home-scratchpad__note">
+              <p class="font-mono tabular-nums">
+                <time datetime={latestNote.data.date.toISOString()}>
+                  {latestNote.data.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
+                </time>
+              </p>
+              <h3>{latestNote.data.title}</h3>
+              <p>{latestNote.data.summary}</p>
+              <div class="layout-cluster">
+                {latestNote.data.tags.map((tag) => <Badge>{tag}</Badge>)}
+              </div>
+            </article>
+          ) : (
+            <p class="empty-state">No short notes yet.</p>
+          )}
+        </Card>
+
+        <Card class="home-tag-sidebar" variant="muted">
+          <div class="section-header">
+            <p class="section-header__eyebrow">Browse by subject</p>
+            <h2>Tags</h2>
+          </div>
+          <ul class="home-tag-sidebar__list">
+            {popularTags.map(([tag, count]) => (
+              <li>
+                <a href={`/tags/${encodeURIComponent(tag)}`}>{tag}</a>
+                <span class="tabular-nums">{count}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </aside>
     </section>
   </div>
 </BaseLayout>

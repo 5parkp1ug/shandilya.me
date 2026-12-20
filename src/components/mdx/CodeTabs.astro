@@ -1,0 +1,64 @@
+<div class="code-tabs" data-code-tabs>
+  <div class="code-tabs__list" role="tablist" aria-label="Code examples"></div>
+  <div class="code-tabs__panels" data-code-panels>
+    <slot />
+  </div>
+</div>
+
+<script>
+  let nextTabGroupId = 0;
+
+  function initializeCodeTabs() {
+    document.querySelectorAll<HTMLElement>('[data-code-tabs]').forEach((group) => {
+      if (group.dataset.codeTabsReady) return;
+      const tabList = group.querySelector<HTMLElement>('[role="tablist"]');
+      const panels = Array.from(group.querySelectorAll<HTMLElement>('[data-code-panels] pre'));
+      if (!tabList || panels.length < 2) return;
+
+      group.dataset.codeTabsReady = 'true';
+      const groupId = nextTabGroupId++;
+      const buttons = panels.map((panel, index) => {
+        const code = panel.querySelector('code');
+        const language = code?.className.match(/language-([a-z0-9+#.-]+)/i)?.[1] ?? `Example ${index + 1}`;
+        const tab = document.createElement('button');
+        tab.className = 'code-tabs__tab';
+        tab.type = 'button';
+        tab.id = `code-tab-${groupId}-${index}`;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', `code-panel-${groupId}-${index}`);
+        tab.textContent = language.toUpperCase();
+        tabList.append(tab);
+
+        panel.id = `code-panel-${groupId}-${index}`;
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+        panel.tabIndex = 0;
+        return tab;
+      });
+
+      function selectTab(selectedIndex: number, focus = false) {
+        buttons.forEach((button, index) => {
+          const active = index === selectedIndex;
+          button.setAttribute('aria-selected', String(active));
+          button.tabIndex = active ? 0 : -1;
+          panels[index].hidden = !active;
+        });
+        if (focus) buttons[selectedIndex].focus();
+      }
+
+      buttons.forEach((button, index) => {
+        button.addEventListener('click', () => selectTab(index));
+        button.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          const offset = event.key === 'ArrowRight' ? 1 : -1;
+          selectTab((index + offset + buttons.length) % buttons.length, true);
+        });
+      });
+      selectTab(0);
+    });
+  }
+
+  document.addEventListener('astro:page-load', initializeCodeTabs);
+  initializeCodeTabs();
+</script>

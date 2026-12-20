@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import type { PreparedBlogEntry } from '../../lib/editorial';
+import Badge from '../ui/Badge.astro';
+
+interface Props extends PreparedBlogEntry {}
+
+const { entry, minutesRead } = Astro.props;
+const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<article
+  class="article-row"
+  data-read-filter-item
+  data-read-slug={entry.id}
+  data-updated={entry.data.updatedDate ? 'true' : 'false'}
+>
+  {entry.data.cover && (
+    <a class="article-row__cover" href={`/blog/${entry.id}`} tabindex="-1" aria-hidden="true">
+      <Image
+        src={entry.data.cover}
+        alt={entry.data.coverAlt ?? entry.data.title}
+        width={720}
+        height={405}
+        loading="lazy"
+      />
+    </a>
+  )}
+  <div class="article-row__body">
+    <div class="article-row__labels">
+      <Badge>{entry.data.kind}</Badge>
+      <Badge variant="accent">{entry.data.category}</Badge>
+    </div>
+    <h2 class="article-row__title">
+      <a href={`/blog/${entry.id}`}>{entry.data.title}</a>
+    </h2>
+    <p class="article-row__description">{entry.data.description}</p>
+    <div class="article-row__meta">
+      <time class="tabular-nums" datetime={entry.data.pubDate.toISOString()}>{dateLabel}</time>
+      <span class="tabular-nums">{minutesRead} min read</span>
+      <span class="read-state-badge" data-read-badge hidden></span>
+    </div>
+  </div>
+</article>

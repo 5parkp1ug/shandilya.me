@@ -1,0 +1,23 @@
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+
+<script>
+  let animationFrame = 0;
+
+  function updateProgress() {
+    const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
+    if (!progress) return;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const fraction = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+    progress.style.transform = `scaleX(${fraction})`;
+  }
+
+  function scheduleProgressUpdate() {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = requestAnimationFrame(updateProgress);
+  }
+
+  document.addEventListener('astro:page-load', scheduleProgressUpdate);
+  window.addEventListener('scroll', scheduleProgressUpdate, { passive: true });
+  window.addEventListener('resize', scheduleProgressUpdate, { passive: true });
+  scheduleProgressUpdate();
+</script>

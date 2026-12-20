@@ -1,0 +1,121 @@
+---
+import { Image } from 'astro:assets';
+import poster from '../../assets/space-shooter-poster.svg';
+---
+
+<section class="space-shooter" data-space-shooter aria-label="Space Shooter">
+  <div class="space-shooter__screen">
+    <Image
+      class="space-shooter__poster"
+      src={poster}
+      alt="Static preview of a tiny space shooter: a ship facing a row of targets."
+      width={960}
+      height={540}
+    />
+    <canvas class="space-shooter__canvas" data-game-canvas width="960" height="540" hidden aria-label="Space Shooter game"></canvas>
+    <div class="space-shooter__hud" aria-hidden="true">1-BIT ARCADE / BUILD 001</div>
+  </div>
+  <div class="space-shooter__controls">
+    <p class="space-shooter__status" data-game-status aria-live="polite">A tiny game, loaded only when you choose to play.</p>
+    <div class="space-shooter__buttons">
+      <button class="ui-button" type="button" data-game-start>PLAY</button>
+      <button class="ui-button" type="button" data-game-stop hidden>STOP</button>
+      <span class="space-shooter__score" data-game-score hidden>Score <span class="tabular-nums">0</span></span>
+    </div>
+    <p class="space-shooter__instructions">Move with ← / → or A / D. Fire with Space or tap the screen.</p>
+    <p class="space-shooter__reduced" data-reduced-motion-message hidden>
+      The playable game is disabled while reduced motion is on. The static preview remains available.
+    </p>
+  </div>
+</section>
+
+<script>
+  function initializeSpaceShooter() {
+    document.querySelectorAll<HTMLElement>('[data-space-shooter]').forEach((root) => {
+      if (root.dataset.gameReady) return;
+      root.dataset.gameReady = 'true';
+      const start = root.querySelector<HTMLButtonElement>('[data-game-start]');
+      const stop = root.querySelector<HTMLButtonElement>('[data-game-stop]');
+      const canvas = root.querySelector<HTMLCanvasElement>('[data-game-canvas]');
+      const poster = root.querySelector<HTMLElement>('.space-shooter__poster');
+      const status = root.querySelector<HTMLElement>('[data-game-status]');
+      const score = root.querySelector<HTMLElement>('[data-game-score]');
+      const scoreValue = score?.querySelector<HTMLElement>('span');
+      const reducedMessage = root.querySelector<HTMLElement>('[data-reduced-motion-message]');
+      if (!start || !stop || !canvas || !poster || !status || !score || !scoreValue || !reducedMessage) return;
+      const startButton = start;
+      const stopButton = stop;
+      const gameCanvas = canvas;
+      const posterImage = poster;
+      const gameStatus = status;
+      const gameScore = score;
+      const gameScoreValue = scoreValue;
+      const reducedMotionMessage = reducedMessage;
+
+      const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+      const controller = new AbortController();
+      let stopGame: (() => void) | undefined;
+      let currentScore = 0;
+
+      function stopPlaying(message: string) {
+        stopGame?.();
+        stopGame = undefined;
+        gameCanvas.hidden = true;
+        posterImage.hidden = false;
+        startButton.hidden = false;
+        stopButton.hidden = true;
+        gameScore.hidden = true;
+        gameStatus.textContent = message;
+      }
+
+      const onMotionChange = () => {
+        startButton.disabled = motionPreference.matches;
+        reducedMotionMessage.hidden = !motionPreference.matches;
+        if (motionPreference.matches && stopGame) {
+          stopPlaying('Game paused because reduced motion is enabled.');
+        }
+      };
+
+      onMotionChange();
+      motionPreference.addEventListener('change', onMotionChange, { signal: controller.signal });
+      root.addEventListener('click', async (event) => {
+        const origin = event.target;
+        if (!(origin instanceof Element)) return;
+        if (origin.closest('[data-game-stop]')) {
+          stopPlaying('Game stopped. The static preview is ready.');
+          return;
+        }
+        if (!origin.closest('[data-game-start]') || motionPreference.matches || stopGame) return;
+
+        try {
+          const { mountSpaceShooter } = await import('../../lib/space-shooter');
+          if (motionPreference.matches || !root.isConnected) return;
+          startButton.hidden = true;
+          stopButton.hidden = false;
+          posterImage.hidden = true;
+          gameCanvas.hidden = false;
+          gameScore.hidden = false;
+          currentScore = 0;
+          gameScoreValue.textContent = String(currentScore);
+          gameStatus.textContent = 'Game running. Clear the targets!';
+          stopGame = mountSpaceShooter(gameCanvas, (nextScore) => {
+            currentScore = nextScore;
+            gameScoreValue.textContent = String(currentScore);
+            if (nextScore > 0) gameStatus.textContent = `Score ${nextScore}. Keep going!`;
+          });
+        } catch (error) {
+          stopPlaying('The game could not start. The static preview is still available.');
+          console.error('Unable to start Space Shooter.', error);
+        }
+      }, { signal: controller.signal });
+      document.addEventListener('astro:before-swap', () => {
+        delete root.dataset.gameReady;
+        stopGame?.();
+        controller.abort();
+      }, { once: true, signal: controller.signal });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initializeSpaceShooter);
+  initializeSpaceShooter();
+</script>

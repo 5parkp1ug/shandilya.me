@@ -1,0 +1,32 @@
+---
+interface Props {
+  page: {
+    currentPage: number;
+    lastPage: number;
+    total?: number;
+    url: {
+      prev?: string;
+      next?: string;
+    };
+  };
+}
+
+const { page } = Astro.props;
+---
+
+<nav class="pagination" aria-label="Pagination">
+  {page.url.prev ? (
+    <a class="ui-button" href={page.url.prev}>PREV</a>
+  ) : (
+    <span class="ui-button pagination__disabled" aria-disabled="true">PREV</span>
+  )}
+  <span class="pagination__count">
+    PAGE <span class="tabular-nums">{page.currentPage}</span>
+    OF <span class="tabular-nums">{page.lastPage}</span>
+  </span>
+  {page.url.next ? (
+    <a class="ui-button" href={page.url.next}>NEXT</a>
+  ) : (
+    <span class="ui-button pagination__disabled" aria-disabled="true">NEXT</span>
+  )}
+</nav>

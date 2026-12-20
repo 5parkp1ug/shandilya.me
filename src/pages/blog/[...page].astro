@@ -1,0 +1,16 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getBlogEntries, prepareBlogEntries } from '../../lib/editorial';
+import type { EditorialPage, PreparedBlogEntry } from '../../lib/editorial';
+import { siteConfig } from '../../lib/site-config';
+import BlogIndex from '../../components/blog/BlogIndex.astro';
+
+export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
+  const entries = await prepareBlogEntries(await getBlogEntries());
+  return paginate(entries, { pageSize: siteConfig.pagination.pageSize });
+};
+
+const { page } = Astro.props as { page: EditorialPage<PreparedBlogEntry> };
+---
+
+<BlogIndex entries={page.data} page={page} mode="all" />

@@ -1,0 +1,120 @@
+---
+interface Props {
+  slug: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+const { slug } = Astro.props;
+let viewCount: number | undefined;
+
+if (!Astro.isPrerendered) {
+  const { env } = await import('cloudflare:workers');
+  const apiUrl = typeof env.UMAMI_API_URL === 'string' ? env.UMAMI_API_URL : undefined;
+  const websiteId = typeof env.UMAMI_WEBSITE_ID === 'string' ? env.UMAMI_WEBSITE_ID : undefined;
+  const apiKey = typeof env.UMAMI_API_KEY === 'string' ? env.UMAMI_API_KEY : undefined;
+
+  if (apiUrl && websiteId && apiKey) {
+    const endpoint = new URL(`/api/websites/${encodeURIComponent(websiteId)}/stats`, apiUrl);
+    endpoint.searchParams.set('startAt', '0');
+    endpoint.searchParams.set('endAt', String(Date.now()));
+    endpoint.searchParams.set('unit', 'day');
+    endpoint.searchParams.set('type', 'url');
+    endpoint.searchParams.set('url', `/blog/${slug}`);
+
+    const response = await fetch(endpoint, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (!response.ok) {
+      throw new Error(`Umami view count request failed with status ${response.status}.`);
+    }
+
+    const payload: unknown = await response.json();
+    if (!isRecord(payload) || !isRecord(payload.pageviews)) {
+      throw new Error('Umami view count response did not contain pageviews.');
+    }
+    const count = payload.pageviews.value;
+    if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) {
+      throw new Error('Umami view count response contained an invalid pageview total.');
+    }
+    viewCount = count;
+  }
+}
+---
+
+<span class="view-count" data-view-count data-view-slug={slug}>
+  <span class="view-count__label">VIEWS</span>
+  <span class="view-count__value" data-view-value>{viewCount?.toLocaleString('en-US') ?? '—'}</span>
+</span>
+
+<script>
+  const viewCountKey = 'shandilya_view_counts_v1';
+  let viewCountObserver: MutationObserver | undefined;
+
+  function readCachedCounts(): Record<string, number> {
+    let serialized: string | null;
+    try {
+      serialized = localStorage.getItem(viewCountKey);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'SecurityError') return {};
+      throw error;
+    }
+    if (!serialized) return {};
+
+    const parsed: unknown = JSON.parse(serialized);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Cached view counts are not a valid object.');
+    }
+    const counts: Record<string, number> = {};
+    for (const [slug, value] of Object.entries(parsed)) {
+      if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+        throw new Error(`Cached view count for "${slug}" is invalid.`);
+      }
+      counts[slug] = value;
+    }
+    return counts;
+  }
+
+  function writeCachedCounts(counts: Record<string, number>) {
+    try {
+      localStorage.setItem(viewCountKey, JSON.stringify(counts));
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'SecurityError') return;
+      throw error;
+    }
+  }
+
+  function syncViewCounts() {
+    const counts = readCachedCounts();
+    let changed = false;
+    document.querySelectorAll<HTMLElement>('[data-view-count]').forEach((counter) => {
+      const slug = counter.dataset.viewSlug;
+      const value = counter.querySelector<HTMLElement>('[data-view-value]');
+      if (!slug || !value) return;
+
+      const displayed = Number(value.textContent?.replaceAll(',', ''));
+      if (Number.isSafeInteger(displayed) && displayed >= 0) {
+        if (counts[slug] !== displayed) {
+          counts[slug] = displayed;
+          changed = true;
+        }
+      } else if (counts[slug] !== undefined) {
+        value.textContent = counts[slug].toLocaleString('en-US');
+      }
+    });
+    if (changed) writeCachedCounts(counts);
+  }
+
+  function initializeViewCounts() {
+    viewCountObserver?.disconnect();
+    syncViewCounts();
+    if (!('MutationObserver' in window)) return;
+    viewCountObserver = new MutationObserver(syncViewCounts);
+    viewCountObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  document.addEventListener('astro:page-load', initializeViewCounts);
+  initializeViewCounts();
+</script>

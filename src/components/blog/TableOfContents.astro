@@ -1,0 +1,71 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{tocHeadings.length > 0 && (
+  <>
+    <details class="post-toc-mobile" data-toc>
+      <summary>On this page</summary>
+      <ul class="post-toc__list">
+        {tocHeadings.map((heading) => (
+          <li class:list={{ 'post-toc__nested': heading.depth === 3 }}>
+            <a href={`#${heading.slug}`} data-toc-link>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+    <nav class="post-toc-desktop" aria-label="Table of contents" data-toc>
+      <p class="post-toc__heading">ON THIS PAGE</p>
+      <ul class="post-toc__list">
+        {tocHeadings.map((heading) => (
+          <li class:list={{ 'post-toc__nested': heading.depth === 3 }}>
+            <a href={`#${heading.slug}`} data-toc-link>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </>
+)}
+
+<script>
+  let headingObserver: IntersectionObserver | undefined;
+
+  function initializeTableOfContents() {
+    headingObserver?.disconnect();
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    const headings = links
+      .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+      .filter((heading): heading is HTMLElement => heading instanceof HTMLElement);
+    if (headings.length === 0 || !('IntersectionObserver' in window)) return;
+
+    headingObserver = new IntersectionObserver(
+      (entries) => {
+        const current = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
+        if (!current) return;
+        const activeHash = `#${(current.target as HTMLElement).id}`;
+        links.forEach((link) => {
+          if (link.hash === activeHash) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      },
+      { rootMargin: '-12% 0px -72% 0px', threshold: 0 },
+    );
+    headings.forEach((heading) => headingObserver?.observe(heading));
+  }
+
+  document.addEventListener('astro:page-load', initializeTableOfContents);
+  initializeTableOfContents();
+</script>

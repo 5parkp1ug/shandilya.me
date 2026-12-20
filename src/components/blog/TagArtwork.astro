@@ -1,0 +1,62 @@
+---
+interface Props {
+  tag: string;
+  artKey: string;
+  compact?: boolean;
+}
+
+const { tag, artKey, compact = false } = Astro.props;
+---
+
+<svg
+  class:list={['tag-art', compact && 'tag-art--compact']}
+  data-art={artKey}
+  viewBox="0 0 160 112"
+  role="img"
+  aria-label={`Pixel-art illustration for ${tag}`}
+>
+  <rect x="4" y="4" width="152" height="104" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="2" />
+  <path d="M16 20h128M16 92h128M28 12v88M132 12v88" fill="none" stroke="var(--border-subtle)" stroke-width="1" />
+  {artKey === 'astro' ? (
+    <g>
+      <circle cx="80" cy="56" r="17" fill="var(--accent)" />
+      <ellipse cx="80" cy="56" rx="45" ry="17" fill="none" stroke="var(--ink-primary)" stroke-width="3" transform="rotate(-25 80 56)" />
+      <circle cx="118" cy="39" r="5" fill="var(--ink-primary)" />
+      <path d="M80 28v-8m0 72v-8M52 56h-8m72 0h-8" stroke="var(--accent)" stroke-width="4" />
+    </g>
+  ) : artKey === 'typescript' ? (
+    <g>
+      <path d="M42 26h76v60H42z" fill="var(--accent)" stroke="var(--ink-primary)" stroke-width="3" />
+      <path d="M53 45h53M79 45v28m-11 0h22" fill="none" stroke="var(--ink-primary)" stroke-width="5" />
+      <path d="M126 34h10M126 48h10M126 62h10" stroke="var(--accent)" stroke-width="3" />
+    </g>
+  ) : artKey === 'static-sites' ? (
+    <g>
+      <path d="M48 26h58v58H48z" fill="var(--bg-surface)" stroke="var(--ink-primary)" stroke-width="3" />
+      <path d="M58 39h38M58 51h38M58 63h25" stroke="var(--accent)" stroke-width="5" />
+      <path d="M65 36h58v58H65z" fill="none" stroke="var(--ink-primary)" stroke-width="3" />
+    </g>
+  ) : artKey === 'technology' ? (
+    <g>
+      <path d="M80 56 48 32m32 24 32-24m-32 24v32m-32-8 32-24 32 24" fill="none" stroke="var(--accent)" stroke-width="5" />
+      <circle cx="48" cy="32" r="8" fill="var(--bg-surface)" stroke="var(--ink-primary)" stroke-width="3" />
+      <circle cx="112" cy="32" r="8" fill="var(--bg-surface)" stroke="var(--ink-primary)" stroke-width="3" />
+      <circle cx="80" cy="56" r="10" fill="var(--accent)" stroke="var(--ink-primary)" stroke-width="3" />
+      <circle cx="48" cy="80" r="8" fill="var(--bg-surface)" stroke="var(--ink-primary)" stroke-width="3" />
+      <circle cx="112" cy="80" r="8" fill="var(--bg-surface)" stroke="var(--ink-primary)" stroke-width="3" />
+    </g>
+  ) : artKey === 'life' ? (
+    <g>
+      <path d="M80 82C38 61 53 31 80 43c27-12 42 18 0 39z" fill="var(--accent)" stroke="var(--ink-primary)" stroke-width="3" />
+      <path d="M80 84c0-20 1-30 18-42M80 64 66 54" fill="none" stroke="var(--ink-primary)" stroke-width="3" />
+      <path d="M47 88h66" stroke="var(--ink-primary)" stroke-width="3" />
+    </g>
+  ) : (
+    <g>
+      <path d="m48 68 32-40 32 40-32 20z" fill="var(--accent)" />
+      <path d="M48 68h64M80 28v60M64 48l32 20" fill="none" stroke="var(--ink-primary)" stroke-width="3" />
+      <circle cx="32" cy="34" r="3" fill="var(--accent)" />
+      <circle cx="128" cy="78" r="3" fill="var(--accent)" />
+    </g>
+  )}
+</svg>

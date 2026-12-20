@@ -1,0 +1,26 @@
+---
+type Variant = 'info' | 'tip' | 'warn' | 'danger' | 'note';
+
+interface Props {
+  icon?: Variant;
+  variant?: Variant;
+  title?: string;
+}
+
+const { icon, variant = 'note', title } = Astro.props;
+const iconByVariant: Record<Variant, string> = {
+  info: 'i',
+  tip: '+',
+  warn: '!',
+  danger: 'x',
+  note: '*',
+};
+---
+
+<aside class="callout" data-variant={variant} role="note">
+  <span class="callout__icon" aria-hidden="true">{iconByVariant[icon ?? variant]}</span>
+  <div class="callout__content">
+    {title && <h2 class="callout__title">{title}</h2>}
+    <div class="callout__body"><slot /></div>
+  </div>
+</aside>

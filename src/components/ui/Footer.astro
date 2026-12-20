@@ -1,9 +1,26 @@
 ---
 import { siteConfig } from '../../lib/site-config';
+
+const newsletterAction = siteConfig.forms.newsletter;
+const turnstileSiteKey = siteConfig.turnstileSiteKey;
 ---
 
 <footer class="site-footer">
   <div class="site-footer__inner shell-container">
+    <div class="site-footer__newsletter" data-newsletter-form-hook aria-label="Newsletter sign-up">
+      {newsletterAction && turnstileSiteKey && (
+        <form class="newsletter-form" action={newsletterAction} method="post">
+          <label class="visually-hidden" for="newsletter-email">Email address</label>
+          <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Email address" />
+          <label class="newsletter-form__honeypot" aria-hidden="true">
+            Leave this field empty
+            <input name="website" type="text" tabindex="-1" autocomplete="off" />
+          </label>
+          <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+          <button class="ui-button" type="submit">SUBSCRIBE</button>
+        </form>
+      )}
+    </div>
     <small class="font-mono tabular-nums">
       {siteConfig.footer.copyright} {new Date().getFullYear()}
     </small>
@@ -16,3 +33,18 @@ import { siteConfig } from '../../lib/site-config';
     )}
   </div>
 </footer>
+
+<script>
+  function initializeTurnstile() {
+    if (!document.querySelector('.cf-turnstile') || document.querySelector('[data-turnstile-script]')) return;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    script.async = true;
+    script.defer = true;
+    script.dataset.turnstileScript = 'true';
+    document.head.append(script);
+  }
+
+  document.addEventListener('astro:page-load', initializeTurnstile);
+  initializeTurnstile();
+</script>
