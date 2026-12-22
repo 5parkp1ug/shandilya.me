@@ -71,6 +71,7 @@ export const handbookSchema = z
     summary: nonEmptyString,
     version: nonEmptyString,
     updatedDate: z.coerce.date(),
+    domains: z.array(z.enum(['tech', 'life'])).min(1).default(['tech']),
     stackLogos: z.array(nonEmptyString).default([]),
     access: z.enum(['free', 'email']),
     pdfPath: publicPath.optional(),

@@ -1,0 +1,18 @@
+---
+import TechLogo from './TechLogo.astro';
+import { resolveTechLogo } from '../../lib/art-resolvers';
+
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <ul class="tech-stack" aria-label="Technology stack">
+    {items.map((item) => (
+      <li><TechLogo name={item} logoKey={resolveTechLogo(item) ?? 'default'} /></li>
+    ))}
+  </ul>
+)}

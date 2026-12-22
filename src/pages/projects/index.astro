@@ -1,0 +1,117 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Badge from '../../components/ui/Badge.astro';
+import FilterChips from '../../components/shared/FilterChips.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import TechStack from '../../components/ui/TechStack.astro';
+import { profileConfig } from '../../lib/site-config';
+import { getBlogEntries } from '../../lib/editorial';
+
+const projects = await getCollection('projects');
+const blogEntries = await getBlogEntries();
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+const postsById = new Map(blogEntries.map((entry) => [entry.id, entry]));
+const guidesById = new Map(guides.map((entry) => [entry.id, entry]));
+const projectDetails = projects
+  .map((entry) => {
+    const relatedPosts = entry.data.relatedPosts.map((slug) => {
+      const post = postsById.get(slug);
+      if (!post) throw new Error(`Project "${entry.id}" references unpublished or missing post "${slug}".`);
+      return post;
+    });
+    const relatedGuides = entry.data.relatedGuides.map((slug) => {
+      const guide = guidesById.get(slug);
+      if (!guide) throw new Error(`Project "${entry.id}" references draft or missing guide "${slug}".`);
+      return guide;
+    });
+    return { entry, relatedPosts, relatedGuides };
+  })
+  .sort((left, right) => left.entry.data.name.localeCompare(right.entry.data.name));
+const stacks = [...new Set(projects.flatMap(({ data }) => data.stackLogos))].sort();
+const githubProfileUrl = `https://github.com/${encodeURIComponent(profileConfig.handle.replace(/^@/, ''))}`;
+---
+
+<BaseLayout title="Projects" description="Open-source tools and experiments.">
+  <div class="shell-container feature-page" data-filter-scope>
+    <SectionHeader
+      title="PROJECTS."
+      eyebrow="Selected work"
+      description="Tools, experiments, and systems built in the open."
+    />
+    <div class="project-directory-meta">
+      <a href={githubProfileUrl} target="_blank" rel="noopener noreferrer">GITHUB PROFILE ↗</a>
+      <span class="tabular-nums">{projectDetails.length} PROJECTS</span>
+    </div>
+    <FilterChips groups={[{ key: 'stack', label: 'STACK', values: stacks }]} />
+    <div class="project-list">
+      {projectDetails.map(({ entry, relatedPosts, relatedGuides }) => (
+        <article class="project-card" data-filter-item data-filter-stack={entry.data.stackLogos.join(' ')}>
+          {entry.data.cover && (
+            <figure class="project-card__cover">
+              <Image
+                src={entry.data.cover}
+                alt={entry.data.coverAlt ?? entry.data.name}
+                width={1280}
+                height={720}
+              />
+            </figure>
+          )}
+          <div class="project-card__heading">
+            <div>
+              <p class="section-header__eyebrow">PROJECT / {entry.id}</p>
+              <h2>{entry.data.name}</h2>
+            </div>
+            <Badge variant={entry.data.status === 'ACTIVE' ? 'accent' : 'default'}>{entry.data.status}</Badge>
+          </div>
+          <p class="project-card__outcome">{entry.data.outcomeSummary}</p>
+          <p>{entry.data.description}</p>
+          <TechStack items={entry.data.stackLogos} />
+
+          <div class="project-card__links">
+            <a href={entry.data.repoUrl} target="_blank" rel="noopener noreferrer">REPO ↗</a>
+            {entry.data.demoUrl && (
+              <a href={entry.data.demoUrl} target="_blank" rel="noopener noreferrer">
+                {entry.data.domainStage === 'subdomain' ? 'SUBDOMAIN DEMO ↗' : 'DEMO ↗'}
+              </a>
+            )}
+          </div>
+
+          {entry.data.metrics && (
+            <dl class="project-metrics">
+              {entry.data.metrics.stars !== undefined && (
+                <div><dt>STARS</dt><dd class="tabular-nums">{entry.data.metrics.stars.toLocaleString('en')}</dd></div>
+              )}
+              {entry.data.metrics.forks !== undefined && (
+                <div><dt>FORKS</dt><dd class="tabular-nums">{entry.data.metrics.forks.toLocaleString('en')}</dd></div>
+              )}
+              <div>
+                <dt>SNAPSHOT</dt>
+                <dd class="tabular-nums">{entry.data.metrics.snapshotDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</dd>
+              </div>
+            </dl>
+          )}
+
+          {(relatedPosts.length > 0 || relatedGuides.length > 0) && (
+            <div class="project-related">
+              {relatedPosts.length > 0 && (
+                <div>
+                  <h3>Related posts</h3>
+                  <ul>{relatedPosts.map((post) => <li><a href={`/blog/${post.id}`}>{post.data.title}</a></li>)}</ul>
+                </div>
+              )}
+              {relatedGuides.length > 0 && (
+                <div>
+                  <h3>Related guides</h3>
+                  <ul>{relatedGuides.map((guide) => <li><a href={`/guides/${encodeURIComponent(guide.id)}`}>{guide.data.title}</a></li>)}</ul>
+                </div>
+              )}
+            </div>
+          )}
+        </article>
+      ))}
+      <p class="empty-state" data-filter-empty hidden>No projects match these filters.</p>
+    </div>
+  </div>
+</BaseLayout>

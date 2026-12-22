@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilterChips from '../../components/shared/FilterChips.astro';
+import GuideCard from '../../components/guides/GuideCard.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import { getBlogEntries } from '../../lib/editorial';
+
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+const blogEntries = await getBlogEntries();
+const postsById = new Map(blogEntries.map((entry) => [entry.id, entry]));
+const guidesWithPosts = guides
+  .map((entry) => ({
+    entry,
+    posts: entry.data.posts.map((slug) => {
+      const post = postsById.get(slug);
+      if (!post) {
+        throw new Error(`Guide "${entry.id}" references unpublished or missing blog post "${slug}".`);
+      }
+      return post;
+    }),
+  }))
+  .sort((left, right) => left.entry.data.title.localeCompare(right.entry.data.title));
+const domains = [...new Set(guidesWithPosts.flatMap(({ entry }) => entry.data.domains))].sort();
+const stacks = [...new Set(guidesWithPosts.flatMap(({ entry }) => entry.data.stackLogos))].sort();
+---
+
+<BaseLayout title="Guides" description="Sequenced learning paths and practical syllabi.">
+  <div class="shell-container feature-page" data-filter-scope>
+    <SectionHeader title="GUIDES." eyebrow="Learn in sequence" description="Focused syllabi built around practical posts." />
+    <FilterChips
+      groups={[
+        { key: 'domain', label: 'DOMAIN', values: domains },
+        { key: 'stack', label: 'STACK', values: stacks },
+      ]}
+    />
+    <div class="guide-grid">
+      {guidesWithPosts.map(({ entry, posts }) => <GuideCard entry={entry} posts={posts} />)}
+      <p class="empty-state" data-filter-empty hidden>No guides match these filters.</p>
+    </div>
+  </div>
+</BaseLayout>

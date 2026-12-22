@@ -1,0 +1,45 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Badge from '../ui/Badge.astro';
+import TechStack from '../ui/TechStack.astro';
+
+interface Props {
+  entry: CollectionEntry<'guides'>;
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { entry, posts } = Astro.props;
+---
+
+<article
+  class="guide-card"
+  data-filter-item
+  data-filter-domain={entry.data.domains.join(' ')}
+  data-filter-stack={entry.data.stackLogos.join(' ')}
+>
+  <div class="guide-card__eyebrow">
+    <Badge>{entry.data.level}</Badge>
+    <span class="tabular-nums">{entry.data.durationLabel}</span>
+  </div>
+  <h2><a href={`/guides/${encodeURIComponent(entry.id)}`}>{entry.data.title}</a></h2>
+  <p>{entry.data.summary}</p>
+  <TechStack items={entry.data.stackLogos} />
+  <div class="guide-card__meta">
+    <span class="tabular-nums">{posts.length} sequenced {posts.length === 1 ? 'post' : 'posts'}</span>
+    {entry.data.access === 'gated' && <Badge variant="accent">GATED</Badge>}
+  </div>
+  <details class="guide-card__outline">
+    <summary>EXPAND POST OUTLINE</summary>
+    <ol>
+      {posts.map((post, index) => (
+        <li>
+          <span class="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+          <a href={`/blog/${post.id}`}>{post.data.title}</a>
+        </li>
+      ))}
+    </ol>
+  </details>
+  <a class="ui-button guide-card__open" href={`/guides/${encodeURIComponent(entry.id)}`}>
+    VIEW SYLLABUS
+  </a>
+</article>

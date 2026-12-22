@@ -1,0 +1,138 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilterChips from '../../components/shared/FilterChips.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import TechStack from '../../components/ui/TechStack.astro';
+import { siteConfig } from '../../lib/site-config';
+
+const handbooks = await getCollection('handbooks');
+const previews = await Promise.all(
+  handbooks.map(async (entry) => ({
+    entry,
+    Content: (await render(entry)).Content,
+  })),
+);
+const domains = [...new Set(handbooks.flatMap(({ data }) => data.domains ?? ['tech']))].sort();
+const stacks = [...new Set(handbooks.flatMap(({ data }) => data.stackLogos))].sort();
+const accesses = [...new Set(handbooks.map(({ data }) => data.access))].sort();
+const handbookRequestEndpoint = siteConfig.forms.handbookRequest;
+const canRequestByEmail = Boolean(handbookRequestEndpoint && siteConfig.turnstileSiteKey);
+---
+
+<BaseLayout title="Handbooks" description="Practical field manuals and reference sheets.">
+  <div class="shell-container feature-page" data-filter-scope>
+    <SectionHeader
+      title="HANDBOOKS."
+      eyebrow="Field manuals"
+      description="Compact references for work that benefits from a checklist."
+    />
+    <FilterChips
+      groups={[
+        { key: 'domain', label: 'DOMAIN', values: domains },
+        { key: 'stack', label: 'STACK', values: stacks },
+        { key: 'access', label: 'ACCESS', values: accesses },
+      ]}
+    />
+    <div class="handbook-grid">
+      {previews.map(({ entry, Content }) => (
+        <article
+          class="handbook-card"
+          id={entry.id}
+          data-filter-item
+          data-filter-domain={(entry.data.domains ?? ['tech']).join(' ')}
+          data-filter-stack={entry.data.stackLogos.join(' ')}
+          data-filter-access={entry.data.access}
+        >
+          <div class="handbook-card__header">
+            <p class="section-header__eyebrow">{entry.data.access === 'free' ? 'FREE DOWNLOAD' : 'EMAIL DELIVERY'}</p>
+            <span class="tabular-nums">v{entry.data.version}</span>
+          </div>
+          <h2>{entry.data.title}</h2>
+          <p>{entry.data.summary}</p>
+          <p class="handbook-card__updated tabular-nums">
+            Updated <time datetime={entry.data.updatedDate.toISOString()}>{entry.data.updatedDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' })}</time>
+          </p>
+          <TechStack items={entry.data.stackLogos} />
+          <details class="handbook-preview">
+            <summary>WEB PREVIEW</summary>
+            <div class="prose"><Content /></div>
+          </details>
+
+          {entry.data.access === 'free' ? (
+            <div class="handbook-card__downloads">
+              {entry.data.pdfPath && (
+                <a class="ui-button" href={entry.data.pdfPath} download>DOWNLOAD PDF</a>
+              )}
+              {entry.data.mdPath && (
+                <a class="ui-button ui-button--secondary" href={entry.data.mdPath} download>DOWNLOAD MARKDOWN</a>
+              )}
+              {!entry.data.pdfPath && !entry.data.mdPath && (
+                <p class="handbook-card__unavailable">Downloads are not published yet.</p>
+              )}
+            </div>
+          ) : canRequestByEmail && entry.data.kitFormId ? (
+            <form
+              class="handbook-request"
+              data-handbook-request
+              data-endpoint={handbookRequestEndpoint}
+              data-kit-form-id={entry.data.kitFormId}
+            >
+              <label for={`email-${entry.id}`}>Email for delivery</label>
+              <input id={`email-${entry.id}`} name="email" type="email" autocomplete="email" required />
+              <label class="handbook-request__honeypot" aria-hidden="true">
+                Leave this field empty
+                <input name="website" type="text" tabindex="-1" autocomplete="off" />
+              </label>
+              <div class="cf-turnstile" data-sitekey={siteConfig.turnstileSiteKey}></div>
+              <button class="ui-button" type="submit">EMAIL ME THIS HANDBOOK</button>
+              <p class="handbook-request__status" data-request-status aria-live="polite"></p>
+            </form>
+          ) : (
+            <p class="handbook-card__unavailable">
+              Email delivery is not configured for this handbook.
+            </p>
+          )}
+        </article>
+      ))}
+      <p class="empty-state" data-filter-empty hidden>No handbooks match these filters.</p>
+    </div>
+  </div>
+</BaseLayout>
+
+{canRequestByEmail && (
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+)}
+
+<script>
+  import { requestHandbook } from '../../lib/adapters/handbook-delivery';
+
+  document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-handbook-request]')) return;
+    event.preventDefault();
+    const status = form.querySelector<HTMLElement>('[data-request-status]');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const endpoint = form.dataset.endpoint;
+    const formId = form.dataset.kitFormId;
+    if (!status || !submit || !endpoint || !formId) {
+      throw new Error('The handbook request form is missing required configuration.');
+    }
+
+    submit.disabled = true;
+    status.textContent = 'Sending request…';
+    const payload = new FormData(form);
+    payload.set('formId', formId);
+    try {
+      await requestHandbook({ endpoint, payload });
+      form.reset();
+      status.textContent = 'Request sent. Check your inbox for the handbook.';
+      const turnstile = window as Window & { turnstile?: { reset: (element?: HTMLElement) => void } };
+      turnstile.turnstile?.reset(form.querySelector<HTMLElement>('.cf-turnstile') ?? undefined);
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'The request could not be sent.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>

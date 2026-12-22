@@ -1,0 +1,176 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilterChips from '../../components/shared/FilterChips.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+
+const entries = (await getCollection('scratchpad')).sort(
+  (left, right) =>
+    right.data.date.getTime() - left.data.date.getTime() ||
+    left.id.localeCompare(right.id),
+);
+const notes = await Promise.all(
+  entries.map(async (entry) => ({
+    entry,
+    Content: (await render(entry)).Content,
+  })),
+);
+const types = ['script', 'code', 'note', 'idea', 'decision'];
+const initialNote = notes[0]?.entry;
+---
+
+<BaseLayout title="Scratchpad" description="Small notes, snippets, ideas, and decisions.">
+  <div class="shell-container feature-page" data-filter-scope>
+    <SectionHeader
+      title="SCRATCHPAD."
+      eyebrow="Working notes"
+      description="Small pieces of work that may graduate into something larger."
+    />
+    <FilterChips groups={[{ key: 'type', label: 'TYPE', values: types }]} />
+    <div
+      class="scratchpad-layout"
+      data-scratchpad
+      data-active-note={initialNote?.id ?? ''}
+      data-mobile-open="false"
+    >
+      <nav class="scratchpad-list" aria-label="Scratchpad entries">
+        {notes.map(({ entry }) => (
+          <button
+            class="scratchpad-list__item"
+            type="button"
+            data-filter-item
+            data-filter-type={entry.data.type}
+            data-note-select={entry.id}
+            aria-current={entry.id === initialNote?.id ? 'true' : 'false'}
+          >
+            <span class="scratchpad-list__type">{entry.data.type.toUpperCase()}</span>
+            <span class="scratchpad-list__title">{entry.data.title}</span>
+            <span class="scratchpad-list__date tabular-nums">
+              {entry.data.date.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+            </span>
+          </button>
+        ))}
+        <p class="empty-state" data-filter-empty hidden>No notes match this type.</p>
+      </nav>
+
+      <section class="scratchpad-viewer" data-scratchpad-viewer aria-label="Selected scratchpad entry">
+        <button class="scratchpad-viewer__back" type="button" data-note-back>← BACK TO LIST</button>
+        {notes.map(({ entry, Content }) => (
+          <article data-note-body data-note-slug={entry.id} hidden={entry.id !== initialNote?.id}>
+            <header class="scratchpad-viewer__header">
+              <p class="section-header__eyebrow">{entry.data.type.toUpperCase()} / {entry.data.language ?? 'NOTE'}</p>
+              <h2>{entry.data.title}</h2>
+              <p>{entry.data.summary}</p>
+              <time class="tabular-nums" datetime={entry.data.date.toISOString()}>
+                {entry.data.date.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
+              </time>
+            </header>
+            <div class="scratchpad-tags">
+              {entry.data.tags.map((tag) => <span class="ui-badge">{tag}</span>)}
+            </div>
+            <div class="scratchpad-viewer__actions">
+              <button class="ui-button" type="button" data-note-copy> COPY ENTRY </button>
+              <span class="scratchpad-copy-status" data-copy-status aria-live="polite"></span>
+              {entry.data.graduatedTo && (
+                <a
+                  class="scratchpad-graduation"
+                  href={entry.data.graduatedTo.kind === 'blog'
+                    ? `/blog/${entry.data.graduatedTo.slug}`
+                    : `/handbooks#${encodeURIComponent(entry.data.graduatedTo.slug)}`}
+                >
+                  GRADUATED TO {entry.data.graduatedTo.kind.toUpperCase()} ↗
+                </a>
+              )}
+            </div>
+            <div class="prose scratchpad-viewer__content" data-note-copy-source>
+              <Content />
+            </div>
+          </article>
+        ))}
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  function initializeScratchpad() {
+    const root = document.querySelector<HTMLElement>('[data-scratchpad]');
+    if (!root) return;
+    const listItems = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-note-select]'));
+    const bodies = Array.from(root.querySelectorAll<HTMLElement>('[data-note-body]'));
+    const viewer = root.querySelector<HTMLElement>('[data-scratchpad-viewer]');
+    if (!viewer) return;
+
+    function selectNote(slug: string, updateHash = true, openOnMobile = true) {
+      if (!root) return false;
+      const selectedButton = listItems.find((button) => button.dataset.noteSelect === slug);
+      if (!selectedButton) return false;
+      const selectedItem = selectedButton.closest<HTMLElement>('[data-filter-item]');
+      if (selectedItem?.hidden) return false;
+
+      root.dataset.activeNote = slug;
+      listItems.forEach((button) => {
+        button.setAttribute('aria-current', String(button === selectedButton));
+      });
+      bodies.forEach((body) => {
+        body.hidden = body.dataset.noteSlug !== slug;
+      });
+      if (openOnMobile) root.dataset.mobileOpen = 'true';
+      if (updateHash) {
+        history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(slug)}`);
+      }
+      return true;
+    }
+
+    const requestedSlug = decodeURIComponent(location.hash.slice(1));
+    if (requestedSlug) selectNote(requestedSlug, false);
+
+    root.addEventListener('click', async (event) => {
+      const origin = event.target;
+      if (!(origin instanceof Element)) return;
+      const selectButton = origin.closest<HTMLButtonElement>('[data-note-select]');
+      if (selectButton?.dataset.noteSelect) {
+        selectNote(selectButton.dataset.noteSelect);
+        return;
+      }
+      if (origin.closest('[data-note-back]')) {
+        root.dataset.mobileOpen = 'false';
+        history.replaceState(null, '', `${location.pathname}${location.search}`);
+        return;
+      }
+
+      const copyButton = origin.closest<HTMLButtonElement>('[data-note-copy]');
+      if (!copyButton) return;
+      const activeBody = bodies.find((body) => !body.hidden);
+      const source = activeBody?.querySelector<HTMLElement>('[data-note-copy-source]');
+      const status = activeBody?.querySelector<HTMLElement>('[data-copy-status]');
+      if (!source || !status) return;
+      try {
+        await navigator.clipboard.writeText(source.innerText.trim());
+        status.textContent = 'Copied to clipboard.';
+      } catch {
+        status.textContent = 'Copy failed. Select and copy the entry manually.';
+      }
+    });
+
+    root.closest<HTMLElement>('[data-filter-scope]')?.addEventListener('site:filters-updated', () => {
+      const activeButton = listItems.find((button) => button.dataset.noteSelect === root.dataset.activeNote);
+      if (activeButton?.closest<HTMLElement>('[data-filter-item]')?.hidden) {
+        const firstVisible = listItems.find((button) => !button.closest<HTMLElement>('[data-filter-item]')?.hidden);
+        if (firstVisible?.dataset.noteSelect) selectNote(firstVisible.dataset.noteSelect, true, false);
+      }
+    });
+
+  }
+
+  window.addEventListener('hashchange', () => {
+    const root = document.querySelector<HTMLElement>('[data-scratchpad]');
+    const slug = decodeURIComponent(location.hash.slice(1));
+    const target = Array.from(root?.querySelectorAll<HTMLButtonElement>('[data-note-select]') ?? [])
+      .find((button) => button.dataset.noteSelect === slug);
+    target?.click();
+  });
+
+  document.addEventListener('astro:page-load', initializeScratchpad);
+  initializeScratchpad();
+</script>

@@ -1,0 +1,92 @@
+---
+interface FilterGroup {
+  key: string;
+  label: string;
+  values: string[];
+}
+
+interface Props {
+  groups: FilterGroup[];
+}
+
+const { groups } = Astro.props;
+---
+
+<div class="content-filters" data-content-filters>
+  {groups.map((group) => (
+    <div class="content-filters__group" data-filter-group={group.key}>
+      <span class="content-filters__label">{group.label}</span>
+      <button
+        class="filter-chip"
+        type="button"
+        data-filter-option
+        data-filter-value="all"
+        aria-pressed="true"
+      >
+        ALL
+      </button>
+      {[...new Set(group.values)].map((value) => (
+        <button
+          class="filter-chip"
+          type="button"
+          data-filter-option
+          data-filter-value={value}
+          aria-pressed="false"
+        >
+          {value.replaceAll('-', ' ').toUpperCase()}
+        </button>
+      ))}
+    </div>
+  ))}
+  <p class="content-filters__status" data-filter-status aria-live="polite"></p>
+</div>
+
+<script>
+  function applyContentFilters(scope: HTMLElement) {
+    const groups = Array.from(scope.querySelectorAll<HTMLElement>('[data-filter-group]'));
+    const selected = groups.map((group) => ({
+      key: group.dataset.filterGroup,
+      value: group.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.dataset.filterValue ?? 'all',
+    }));
+    const items = Array.from(scope.querySelectorAll<HTMLElement>('[data-filter-item]'));
+    let visibleCount = 0;
+
+    items.forEach((item) => {
+      const visible = selected.every(({ key, value }) => {
+        if (!key || value === 'all') return true;
+        const values = item.getAttribute(`data-filter-${key}`)?.split(/\s+/) ?? [];
+        return values.includes(value);
+      });
+      item.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+
+    const emptyState = scope.querySelector<HTMLElement>('[data-filter-empty]');
+    if (emptyState) emptyState.hidden = visibleCount > 0;
+    const status = scope.querySelector<HTMLElement>('[data-filter-status]');
+    if (status) status.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'item' : 'items'}.`;
+    scope.dispatchEvent(new CustomEvent('site:filters-updated', { bubbles: true }));
+  }
+
+  function initializeContentFilters() {
+    document.querySelectorAll<HTMLElement>('[data-filter-scope]').forEach(applyContentFilters);
+  }
+
+  document.addEventListener('click', (event) => {
+    const origin = event.target;
+    if (!(origin instanceof Element)) return;
+    const button = origin.closest<HTMLButtonElement>('[data-filter-option]');
+    if (!button) return;
+    const group = button.closest<HTMLElement>('[data-filter-group]');
+    const scope = button.closest<HTMLElement>('[data-filter-scope]');
+    if (!group || !scope) return;
+
+    group.querySelectorAll<HTMLButtonElement>('[data-filter-option]').forEach((option) => {
+      option.setAttribute('aria-pressed', String(option === button));
+    });
+    applyContentFilters(scope);
+  });
+
+  document.addEventListener('astro:page-load', initializeContentFilters);
+  initializeContentFilters();
+</script>

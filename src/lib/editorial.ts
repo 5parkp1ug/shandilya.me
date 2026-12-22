@@ -1,6 +1,5 @@
-import { existsSync } from 'node:fs';
-import { relative, resolve, sep } from 'node:path';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getContentSourcePath } from './content-path';
 
 export type BlogEntry = CollectionEntry<'blog'>;
 
@@ -33,18 +32,7 @@ export function renderBlogEntry(entry: BlogEntry): ReturnType<typeof render> {
 }
 
 export function getBlogSourcePath(entry: BlogEntry): string | undefined {
-  const contentRoot = resolve(process.cwd(), 'src/content');
-  const blogRoot = resolve(contentRoot, 'blog');
-  const sourcePath = ['.md', '.mdx']
-    .map((extension) => resolve(blogRoot, `${entry.id}${extension}`))
-    .find((candidate) => existsSync(candidate));
-  if (!sourcePath) return undefined;
-
-  const relativePath = relative(contentRoot, sourcePath);
-  if (relativePath.startsWith(`..${sep}`) || relativePath === '..') {
-    throw new Error(`Blog entry "${entry.id}" resolves outside the blog content directory.`);
-  }
-  return relativePath.split(sep).join('/');
+  return getContentSourcePath('blog', entry.id);
 }
 
 export async function getBlogEntries(includeUnlisted = false): Promise<BlogEntry[]> {
