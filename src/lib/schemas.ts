@@ -177,6 +177,13 @@ export const profileConfigSchema = z.object({
   handle: nonEmptyString,
   role: nonEmptyString,
   location: nonEmptyString,
+  bio: nonEmptyString,
+  commitConfessional: nonEmptyString,
+  hireMe: z.object({
+    heading: nonEmptyString,
+    copy: nonEmptyString,
+    ctaLabel: nonEmptyString,
+  }),
   likes: z.array(nonEmptyString),
   dislikes: z.array(nonEmptyString),
   resumePdf: publicPath,

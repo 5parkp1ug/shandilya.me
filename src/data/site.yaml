@@ -22,6 +22,12 @@ nav:
     href: "/projects"
   - label: "About"
     href: "/about"
+  - label: "Uses"
+    href: "/uses"
+  - label: "Contact"
+    href: "/contact"
+  - label: "Stats"
+    href: "/stats"
 footer:
   copyright: "© Shandilya"
   links:

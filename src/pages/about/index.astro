@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Badge from '../../components/ui/Badge.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import { experienceConfig, profileConfig } from '../../lib/site-config';
+
+const orderedExperience = [...experienceConfig.items].sort((left, right) =>
+  right.start.localeCompare(left.start),
+);
+---
+
+<BaseLayout title="About" description={profileConfig.bio} mode="tech">
+  <div class="shell-container feature-page about-page">
+    <SectionHeader title="ABOUT." eyebrow={profileConfig.role} description={profileConfig.bio} />
+
+    <div class="about-actions" aria-label="About page actions">
+      <a class="ui-button" href={profileConfig.resumePdf} download>DOWNLOAD RESUME (PDF)</a>
+      <a class="ui-button ui-button--secondary" href="#experience">EXPERIENCE</a>
+      <a class="ui-button ui-button--secondary" href="#hire-me">HIRE ME</a>
+    </div>
+
+    <div class="about-dossier">
+      <section class="about-dossier__cell" aria-labelledby="likes-title">
+        <p id="likes-title" class="section-header__eyebrow">Likes</p>
+        <ul>{profileConfig.likes.map((like) => <li>{like}</li>)}</ul>
+      </section>
+      <section class="about-dossier__cell" aria-labelledby="dislikes-title">
+        <p id="dislikes-title" class="section-header__eyebrow">Dislikes</p>
+        <ul>{profileConfig.dislikes.map((dislike) => <li>{dislike}</li>)}</ul>
+      </section>
+      <section class="about-dossier__cell about-dossier__cell--wide" aria-labelledby="confessional-title">
+        <p id="confessional-title" class="section-header__eyebrow">Commit confessional</p>
+        <blockquote>{profileConfig.commitConfessional}</blockquote>
+      </section>
+    </div>
+
+    <section class="about-experience" id="experience" aria-labelledby="experience-title">
+      <div class="section-header">
+        <p class="section-header__eyebrow">Work history</p>
+        <h2 id="experience-title">Experience timeline</h2>
+      </div>
+      <ol class="experience-timeline">
+        {orderedExperience.map((item) => (
+          <li class="experience-entry">
+            <div class="experience-entry__rail">
+              <span class="experience-entry__mark" aria-hidden="true" data-logo-key={item.logoKey}>
+                {item.company.slice(0, 1)}
+              </span>
+            </div>
+            <div class="experience-entry__body">
+              <div class="experience-entry__heading">
+                <div>
+                  <p class="section-header__eyebrow">{item.company}</p>
+                  <h3>{item.title}</h3>
+                </div>
+                <time class="tabular-nums" datetime={`${item.start}/${item.end}`}>
+                  {item.start} — {item.end}
+                </time>
+              </div>
+              <ul class="experience-stack" aria-label="Technology stack">
+                {item.stack.map((itemName) => <li><Badge>{itemName}</Badge></li>)}
+              </ul>
+              <ul class="experience-impact">
+                {item.bullets.map((bullet) => <li>{bullet}</li>)}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="hire-me" id="hire-me" aria-labelledby="hire-me-title">
+      <p class="section-header__eyebrow">#hire-me</p>
+      <h2 id="hire-me-title">{profileConfig.hireMe.heading}</h2>
+      <p>{profileConfig.hireMe.copy}</p>
+      <div class="hire-me__actions">
+        <a class="ui-button" href="/contact">{profileConfig.hireMe.ctaLabel}</a>
+        <a class="ui-button ui-button--secondary" href="/uses">VIEW MY SETUP</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

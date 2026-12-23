@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import { usesConfig } from '../../lib/site-config';
+---
+
+<BaseLayout title="Uses" description="Hardware, software, and workspace inventory.">
+  <div class="shell-container feature-page uses-page">
+    <SectionHeader
+      title="USES."
+      eyebrow="Current setup"
+      description="The tools and equipment used to build and write."
+    />
+    <div class="uses-grid">
+      {usesConfig.groups.map((group) => (
+        <section class="uses-group" aria-labelledby={`uses-${group.id}`}>
+          <h2 id={`uses-${group.id}`}>{group.label}</h2>
+          <ul class="uses-list">
+            {group.items.map((item) => (
+              <li class="uses-list__item">
+                <h3>{item.name}</h3>
+                {item.description && <p>{item.description}</p>}
+                {item.url && (
+                  <a href={item.url} target="_blank" rel="noopener noreferrer">PRODUCT ↗</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

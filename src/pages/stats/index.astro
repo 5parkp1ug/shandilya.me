@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import StatsIsland from '../../components/stats/StatsIsland.astro';
+---
+
+<BaseLayout title="Stats" description="Public page, guide, and audience totals.">
+  <div class="shell-container feature-page stats-page">
+    <SectionHeader
+      title="STATS."
+      eyebrow="Public traffic"
+      description="A lightweight public view of where published work is being read."
+    />
+    <aside class="stats-methodology" aria-label="Stats methodology">
+      <p class="section-header__eyebrow">Methodology</p>
+      <p>
+        These totals reflect Umami page opens for public routes. They do not attempt to measure individual attention, scroll depth, or reading completion.
+      </p>
+    </aside>
+
+    <StatsIsland server:defer>
+      <div slot="fallback" class="stats-fallback" aria-label="Loading public statistics">
+        <div class="stats-status-row">
+          <span class="stats-status-badge">CACHED</span>
+          <span class="stats-skeleton stats-skeleton--short"></span>
+        </div>
+        <div class="stats-kpis" aria-hidden="true">
+          {Array.from({ length: 4 }).map(() => (
+            <section class="stats-kpi">
+              <span class="stats-skeleton stats-skeleton--label"></span>
+              <strong class="stats-skeleton stats-skeleton--value"></strong>
+            </section>
+          ))}
+        </div>
+        <div class="stats-fallback__tables">
+          {Array.from({ length: 2 }).map(() => (
+            <div class="stats-ranking" aria-hidden="true">
+              <span class="stats-skeleton stats-skeleton--heading"></span>
+              {Array.from({ length: 4 }).map(() => (
+                <span class="stats-skeleton stats-skeleton--row"></span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </StatsIsland>
+  </div>
+</BaseLayout>

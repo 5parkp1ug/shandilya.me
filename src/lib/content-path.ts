@@ -1,23 +1,19 @@
-import { existsSync } from 'node:fs';
-import { relative, resolve, sep } from 'node:path';
-
 export type EditableContentCollection = 'blog' | 'guides';
+
+const contentSources = import.meta.glob('/src/content/**/*.{md,mdx}', { eager: true });
 
 export function getContentSourcePath(
   collection: EditableContentCollection,
   id: string,
 ): string | undefined {
-  const contentRoot = resolve(process.cwd(), 'src/content');
-  const collectionRoot = resolve(contentRoot, collection);
-  for (const extension of ['.md', '.mdx']) {
-    const sourcePath = resolve(collectionRoot, `${id}${extension}`);
-    const relativeToCollection = relative(collectionRoot, sourcePath);
-    if (relativeToCollection.startsWith(`..${sep}`) || relativeToCollection === '..') {
-      throw new Error(`Content entry "${collection}/${id}" resolves outside its collection.`);
-    }
-    if (!existsSync(sourcePath)) continue;
-
-    return relative(contentRoot, sourcePath).split(sep).join('/');
+  const prefix = `/src/content/${collection}/`;
+  for (const sourcePath of Object.keys(contentSources)) {
+    if (!sourcePath.startsWith(prefix)) continue;
+    const sourceId = sourcePath
+      .slice(prefix.length)
+      .replace(/\.(md|mdx)$/u, '');
+    if (sourceId !== id) continue;
+    return sourcePath.slice('/src/content/'.length);
   }
   return undefined;
 }

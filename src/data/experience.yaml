@@ -2,7 +2,7 @@ items:
   - company: "Independent"
     logoKey: "personal"
     title: "Software engineer"
-    start: "2024"
+    start: "Jan 2024"
     end: "Present"
     stack:
       - "TypeScript"

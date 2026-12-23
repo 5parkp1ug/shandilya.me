@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import { siteConfig, socialsSupportConfig } from '../../lib/site-config';
+
+const contactEndpoint = siteConfig.forms.contact;
+const turnstileConfigured = Boolean(siteConfig.turnstileSiteKey);
+---
+
+<BaseLayout title="Contact" description="Send a message or find the public social links.">
+  <div class="shell-container feature-page contact-page">
+    <SectionHeader
+      title="CONTACT."
+      eyebrow="Start a conversation"
+      description="For project work, collaborations, or a good technical question."
+    />
+
+    <div class="contact-layout">
+      <section class="contact-form-card" aria-labelledby="contact-form-title">
+        <h2 id="contact-form-title">Send a message</h2>
+        <form
+          class="contact-form"
+          data-contact-form
+          data-endpoint={contactEndpoint}
+        >
+          <label for="contact-name">Name</label>
+          <input id="contact-name" name="name" type="text" autocomplete="name" required />
+
+          <label for="contact-email">Email</label>
+          <input id="contact-email" name="email" type="email" autocomplete="email" required />
+
+          <label for="contact-message">Message</label>
+          <textarea id="contact-message" name="message" rows="6" required></textarea>
+
+          <label class="contact-form__honeypot" aria-hidden="true">
+            Leave this field empty
+            <input name="website" type="text" tabindex="-1" autocomplete="off" />
+          </label>
+          {turnstileConfigured && (
+            <div class="cf-turnstile" data-sitekey={siteConfig.turnstileSiteKey}></div>
+          )}
+          <button class="ui-button" type="submit" disabled={!contactEndpoint || !turnstileConfigured}>
+            SEND MESSAGE
+          </button>
+          <p class="contact-form__status" data-contact-status aria-live="polite">
+            {!contactEndpoint || !turnstileConfigured
+              ? 'Contact delivery is not configured yet.'
+              : ''}
+          </p>
+        </form>
+      </section>
+
+      <aside class="contact-social" aria-labelledby="contact-social-title">
+        <h2 id="contact-social-title">Public links</h2>
+        <ul class="contact-social__list">
+          {socialsSupportConfig.socials.map((social, index) => (
+            <li>
+              <a href={social.href} target="_blank" rel="noopener noreferrer">
+                <span class="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+                <span>{social.label}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+          {socialsSupportConfig.support.map((link) => (
+            <li>
+              <a href={link.href} target="_blank" rel="noopener noreferrer">
+                <span>{link.label}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+{turnstileConfigured && (
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+)}
+
+<script>
+  import { submitContactRequest } from '../../lib/adapters/contact';
+
+  document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-contact-form]')) return;
+    event.preventDefault();
+    const status = form.querySelector<HTMLElement>('[data-contact-status]');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const endpoint = form.dataset.endpoint;
+    if (!status || !submit) return;
+    if (!endpoint) {
+      status.textContent = 'Contact delivery is not configured yet.';
+      return;
+    }
+
+    submit.disabled = true;
+    status.textContent = 'Sending message…';
+    try {
+      await submitContactRequest({ endpoint, payload: new FormData(form) });
+      form.reset();
+      status.textContent = 'Message sent.';
+      const turnstile = window as Window & { turnstile?: { reset: (element?: HTMLElement) => void } };
+      turnstile.turnstile?.reset(form.querySelector<HTMLElement>('.cf-turnstile') ?? undefined);
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'The message could not be sent.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>

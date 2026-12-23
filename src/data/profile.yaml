@@ -2,6 +2,12 @@ name: "Shandilya"
 handle: "@5parkp1ug"
 role: "Software engineer"
 location: "Earth"
+bio: "I build and document useful, reliable software with a static-first mindset."
+commitConfessional: "I have committed console.log('checking one more thing') more times than I would like to admit."
+hireMe:
+  heading: "Build something useful"
+  copy: "Available for focused engineering, publishing systems, and static-first web work."
+  ctaLabel: "START A CONVERSATION"
 likes:
   - "Building useful software"
   - "Learning how systems work"

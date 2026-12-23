@@ -1,6 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { load } from 'js-yaml';
+import siteRaw from '../data/site.yaml?raw';
+import profileRaw from '../data/profile.yaml?raw';
+import experienceRaw from '../data/experience.yaml?raw';
+import usesRaw from '../data/uses.yaml?raw';
+import socialsSupportRaw from '../data/socials-support.yaml?raw';
+import resumeRaw from '../data/resume.yaml?raw';
+import tagArtRaw from '../data/tag-art.yaml?raw';
+import techLogosRaw from '../data/tech-logos.yaml?raw';
 import {
   experienceConfigSchema,
   profileConfigSchema,
@@ -12,16 +18,15 @@ import {
   usesConfigSchema,
 } from './schemas';
 
-function loadYaml<T>(filename: string, schema: { parse: (value: unknown) => T }): T {
-  const contents = readFileSync(resolve(process.cwd(), 'src/data', filename), 'utf8');
+function loadYaml<T>(contents: string, schema: { parse: (value: unknown) => T }): T {
   return schema.parse(load(contents));
 }
 
-export const siteConfig = loadYaml('site.yaml', siteConfigSchema);
-export const profileConfig = loadYaml('profile.yaml', profileConfigSchema);
-export const experienceConfig = loadYaml('experience.yaml', experienceConfigSchema);
-export const usesConfig = loadYaml('uses.yaml', usesConfigSchema);
-export const socialsSupportConfig = loadYaml('socials-support.yaml', socialsSupportConfigSchema);
-export const resumeConfig = loadYaml('resume.yaml', resumeConfigSchema);
-export const tagArtConfig = loadYaml('tag-art.yaml', tagArtConfigSchema);
-export const techLogosConfig = loadYaml('tech-logos.yaml', techLogosConfigSchema);
+export const siteConfig = loadYaml(siteRaw, siteConfigSchema);
+export const profileConfig = loadYaml(profileRaw, profileConfigSchema);
+export const experienceConfig = loadYaml(experienceRaw, experienceConfigSchema);
+export const usesConfig = loadYaml(usesRaw, usesConfigSchema);
+export const socialsSupportConfig = loadYaml(socialsSupportRaw, socialsSupportConfigSchema);
+export const resumeConfig = loadYaml(resumeRaw, resumeConfigSchema);
+export const tagArtConfig = loadYaml(tagArtRaw, tagArtConfigSchema);
+export const techLogosConfig = loadYaml(techLogosRaw, techLogosConfigSchema);

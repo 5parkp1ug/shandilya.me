@@ -1,0 +1,331 @@
+---
+import { getCollection } from 'astro:content';
+import snapshotImport from '../../data/stats-snapshot.json';
+import { getUmamiConfig } from '../../lib/adapters/views';
+import { siteConfig } from '../../lib/site-config';
+
+interface CountItem {
+  label: string;
+  views: number;
+  url?: string;
+}
+
+interface Snapshot {
+  capturedAt: string;
+  pageviews: number;
+  visitors: number;
+  topPosts: CountItem[];
+  topGuides: CountItem[];
+  referrers: CountItem[];
+  countries: CountItem[];
+  monthly: CountItem[];
+  yearly: CountItem[];
+}
+
+const snapshotJson = snapshotImport as unknown as {
+  capturedAt: string;
+  pageviews: number;
+  visitors: number;
+  topPosts: Array<{ title: string; url: string; views: number }>;
+  topGuides: Array<{ title: string; url: string; views: number }>;
+  referrers: CountItem[];
+  countries: CountItem[];
+  monthly: CountItem[];
+  yearly: CountItem[];
+};
+const snapshot: Snapshot = {
+  ...snapshotJson,
+  topPosts: snapshotJson.topPosts.map((item) => ({
+    label: item.title,
+    url: item.url,
+    views: item.views,
+  })),
+  topGuides: snapshotJson.topGuides.map((item) => ({
+    label: item.title,
+    url: item.url,
+    views: item.views,
+  })),
+};
+const publicPosts = await getCollection('blog', ({ data }) => !data.draft && !data.unlisted);
+const publicGuides = await getCollection('guides', ({ data }) => !data.draft);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function readMetricValue(payload: unknown): number | undefined {
+  if (!isRecord(payload)) return undefined;
+  for (const key of ['pageviews', 'visitors']) {
+    const value = payload[key];
+    if (typeof value === 'number') return value;
+    if (isRecord(value) && typeof value.value === 'number') return value.value;
+  }
+  return undefined;
+}
+
+function readMetricKey(payload: unknown, key: 'pageviews' | 'visitors'): number | undefined {
+  if (!isRecord(payload)) return undefined;
+  const value = payload[key];
+  if (typeof value === 'number') return value;
+  if (isRecord(value) && typeof value.value === 'number') return value.value;
+  return undefined;
+}
+
+function readMetricItems(payload: unknown): Array<{ label: string; views: number }> {
+  if (!Array.isArray(payload)) return [];
+  return payload.flatMap((item) => {
+    if (!isRecord(item)) return [];
+    const label =
+      typeof item.x === 'string'
+        ? item.x
+        : typeof item.name === 'string'
+          ? item.name
+          : typeof item.label === 'string'
+            ? item.label
+            : undefined;
+    const views =
+      typeof item.y === 'number'
+        ? item.y
+        : typeof item.value === 'number'
+          ? item.value
+          : typeof item.views === 'number'
+            ? item.views
+            : undefined;
+    return label && typeof views === 'number' && Number.isSafeInteger(views) && views >= 0
+      ? [{ label, views }]
+      : [];
+  });
+}
+
+async function fetchUmamiJson(
+  apiUrl: string,
+  websiteId: string,
+  apiKey: string,
+  path: string,
+  params: Record<string, string>,
+): Promise<unknown | undefined> {
+  const endpoint = new URL(`/api/websites/${encodeURIComponent(websiteId)}${path}`, apiUrl);
+  Object.entries(params).forEach(([key, value]) => endpoint.searchParams.set(key, value));
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1800);
+  try {
+    const response = await fetch(endpoint, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: controller.signal,
+    });
+    if (!response.ok) return undefined;
+    return await response.json();
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function fetchCachedSnapshot(): Promise<Snapshot> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1400);
+  try {
+    const response = await fetch(new URL('/stats-snapshot.json', siteConfig.siteUrl), {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    });
+    if (response.ok) return (await response.json()) as Snapshot;
+  } catch {
+    // The build snapshot below is the final resilience tier.
+  } finally {
+    clearTimeout(timeout);
+  }
+  return snapshot;
+}
+
+let data = snapshot;
+let status: 'LIVE' | 'CACHED' = 'CACHED';
+
+if (!Astro.isPrerendered) {
+  const { env } = await import('cloudflare:workers');
+  const config = getUmamiConfig(env);
+  if (config) {
+    const now = Date.now();
+    const range = { startAt: '0', endAt: String(now), unit: 'day' };
+    const [statsPayload, urlPayload, referrerPayload, countryPayload] = await Promise.all([
+      fetchUmamiJson(config.apiUrl, config.websiteId, config.apiKey, '/stats', range),
+      fetchUmamiJson(config.apiUrl, config.websiteId, config.apiKey, '/metrics', {
+        ...range,
+        type: 'url',
+      }),
+      fetchUmamiJson(config.apiUrl, config.websiteId, config.apiKey, '/metrics', {
+        ...range,
+        type: 'referrer',
+      }),
+      fetchUmamiJson(config.apiUrl, config.websiteId, config.apiKey, '/metrics', {
+        ...range,
+        type: 'country',
+      }),
+    ]);
+
+    const pageviews = readMetricValue(statsPayload);
+    const liveUrls = readMetricItems(urlPayload);
+    if (pageviews !== undefined || liveUrls.length > 0) {
+      const postUrls = new Map(publicPosts.map((post) => [`/blog/${post.id}`, post.data.title]));
+      const guideUrls = new Map(publicGuides.map((guide) => [`/guides/${guide.id}`, guide.data.title]));
+      const topPosts = liveUrls
+        .map((item) => ({ label: postUrls.get(item.label) ?? postUrls.get(item.label.replace(/\/$/, '')) ?? '', views: item.views, url: item.label }))
+        .filter((item) => item.label)
+        .slice(0, 5);
+      const topGuides = liveUrls
+        .map((item) => ({ label: guideUrls.get(item.label) ?? guideUrls.get(item.label.replace(/\/$/, '')) ?? '', views: item.views, url: item.label }))
+        .filter((item) => item.label)
+        .slice(0, 5);
+      const referrerItems = readMetricItems(referrerPayload);
+      const countryItems = readMetricItems(countryPayload);
+
+      data = {
+        capturedAt: new Date().toISOString().slice(0, 10),
+        pageviews: readMetricKey(statsPayload, 'pageviews') ?? snapshot.pageviews,
+        visitors: readMetricKey(statsPayload, 'visitors') ?? snapshot.visitors,
+        topPosts: topPosts.length > 0 ? topPosts : snapshot.topPosts,
+        topGuides: topGuides.length > 0 ? topGuides : snapshot.topGuides,
+        referrers: referrerItems.length > 0 ? referrerItems : snapshot.referrers,
+        countries: countryItems.length > 0 ? countryItems : snapshot.countries,
+        monthly: snapshot.monthly,
+        yearly: snapshot.yearly,
+      };
+      status = 'LIVE';
+    } else {
+      data = await fetchCachedSnapshot();
+    }
+  } else {
+    data = await fetchCachedSnapshot();
+  }
+}
+
+const maxMonthly = Math.max(...data.monthly.map((item) => item.views), 1);
+const maxYearly = Math.max(...data.yearly.map((item) => item.views), 1);
+const maxReferrer = Math.max(...data.referrers.map((item) => item.views), 1);
+const maxCountry = Math.max(...data.countries.map((item) => item.views), 1);
+---
+
+<div class="stats-live" data-stats-status={status}>
+  <div class="stats-status-row">
+    <span class="stats-status-badge" data-status-live={status === 'LIVE'}>{status}</span>
+    <span class="tabular-nums">SNAPSHOT / {data.capturedAt}</span>
+  </div>
+
+  <div class="stats-kpis" aria-label="Public statistics summary">
+    <section class="stats-kpi"><span>PAGE VIEWS</span><strong class="tabular-nums">{data.pageviews.toLocaleString('en-US')}</strong></section>
+    <section class="stats-kpi"><span>VISITORS</span><strong class="tabular-nums">{data.visitors.toLocaleString('en-US')}</strong></section>
+    <section class="stats-kpi"><span>PUBLISHED POSTS</span><strong class="tabular-nums">{publicPosts.length}</strong></section>
+    <section class="stats-kpi"><span>PUBLISHED GUIDES</span><strong class="tabular-nums">{publicGuides.length}</strong></section>
+  </div>
+
+  <div class="stats-ranking-grid">
+    <section class="stats-ranking" aria-labelledby="top-posts-title">
+      <h2 id="top-posts-title">Top posts</h2>
+      <ol>
+        {data.topPosts.map((item, index) => (
+          <li>
+            <span class="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+            {item.url ? <a href={item.url}>{item.label}</a> : <span>{item.label}</span>}
+            <strong class="tabular-nums">{item.views.toLocaleString('en-US')}</strong>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section class="stats-ranking" aria-labelledby="top-guides-title">
+      <h2 id="top-guides-title">Top guides</h2>
+      <ol>
+        {data.topGuides.map((item, index) => (
+          <li>
+            <span class="tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+            {item.url ? <a href={item.url}>{item.label}</a> : <span>{item.label}</span>}
+            <strong class="tabular-nums">{item.views.toLocaleString('en-US')}</strong>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+
+  <div class="stats-detail-grid">
+    <section class="stats-globe-section" aria-labelledby="stats-globe-title">
+      <h2 id="stats-globe-title">Top countries</h2>
+      <div class="stats-globe" aria-hidden="true">
+        <span class="stats-globe__dot stats-globe__dot--one"></span>
+        <span class="stats-globe__dot stats-globe__dot--two"></span>
+        <span class="stats-globe__dot stats-globe__dot--three"></span>
+      </div>
+      <table class="stats-table">
+        <caption class="visually-hidden">Country view totals</caption>
+        <thead><tr><th scope="col">Country</th><th scope="col">Views</th></tr></thead>
+        <tbody>
+          {data.countries.map((item) => (
+            <tr>
+              <td>{item.label}</td>
+              <td class="tabular-nums">{item.views.toLocaleString('en-US')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="stats-country-bars" aria-label="Country relative totals">
+        {data.countries.map((item) => (
+          <div>
+            <span>{item.label}</span>
+            <span class="stats-bar" style={`--bar-size: ${(item.views / maxCountry) * 100}%`}></span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="stats-referrers" aria-labelledby="stats-referrers-title">
+      <h2 id="stats-referrers-title">Referrers</h2>
+      <table class="stats-table">
+        <caption class="visually-hidden">Referrer totals</caption>
+        <thead><tr><th scope="col">Source</th><th scope="col">Views</th></tr></thead>
+        <tbody>
+          {data.referrers.map((item) => (
+            <tr>
+              <td>{item.label}</td>
+              <td class="tabular-nums">{item.views.toLocaleString('en-US')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="stats-referrer-bars" aria-label="Referrer relative totals">
+        {data.referrers.map((item) => (
+          <div>
+            <span>{item.label}</span>
+            <span class="stats-bar" style={`--bar-size: ${(item.views / maxReferrer) * 100}%`}></span>
+            <span class="tabular-nums">{item.views.toLocaleString('en-US')}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <div class="stats-trends">
+    <section aria-labelledby="monthly-title">
+      <h2 id="monthly-title">Monthly trend</h2>
+      <div class="stats-bars stats-bars--monthly">
+        {data.monthly.map((item) => (
+          <div>
+            <span class="stats-bars__value tabular-nums">{item.views}</span>
+            <span class="stats-bars__bar" style={`--bar-size: ${(item.views / maxMonthly) * 100}%`}></span>
+            <span class="stats-bars__label">{item.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section aria-labelledby="yearly-title">
+      <h2 id="yearly-title">Yearly totals</h2>
+      <div class="stats-bars stats-bars--yearly">
+        {data.yearly.map((item) => (
+          <div>
+            <span class="stats-bars__value tabular-nums">{item.views}</span>
+            <span class="stats-bars__bar" style={`--bar-size: ${(item.views / maxYearly) * 100}%`}></span>
+            <span class="stats-bars__label">{item.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</div>

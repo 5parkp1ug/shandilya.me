@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-12-22",
+  "pageviews": 2840,
+  "visitors": 920,
+  "topPosts": [
+    { "title": "Building a Config-Driven Static Site", "url": "/blog/config-driven-static-sites/", "views": 1260 },
+    { "title": "Notes on Small Habits", "url": "/blog/notes-on-small-habits/", "views": 680 }
+  ],
+  "topGuides": [
+    { "title": "Static Site Foundations", "url": "/guides/static-site-foundations/", "views": 410 }
+  ],
+  "referrers": [
+    { "label": "Direct", "views": 1180 },
+    { "label": "GitHub", "views": 620 },
+    { "label": "Search", "views": 390 }
+  ],
+  "countries": [
+    { "label": "United States", "views": 460 },
+    { "label": "India", "views": 250 },
+    { "label": "Germany", "views": 110 }
+  ],
+  "monthly": [
+    { "label": "Jul", "views": 160 },
+    { "label": "Aug", "views": 210 },
+    { "label": "Sep", "views": 240 },
+    { "label": "Oct", "views": 310 },
+    { "label": "Nov", "views": 380 },
+    { "label": "Dec", "views": 440 }
+  ],
+  "yearly": [
+    { "label": "2024", "views": 920 },
+    { "label": "2025", "views": 1680 },
+    { "label": "2026", "views": 2840 }
+  ]
+}
