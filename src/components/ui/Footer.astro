@@ -7,7 +7,7 @@ const turnstileSiteKey = siteConfig.turnstileSiteKey;
 
 <footer class="site-footer">
   <div class="site-footer__inner shell-container">
-    <div class="site-footer__newsletter" data-newsletter-form-hook aria-label="Newsletter sign-up">
+    <section class="site-footer__newsletter" data-newsletter-form-hook aria-label="Newsletter sign-up">
       {newsletterAction && turnstileSiteKey && (
         <form class="newsletter-form" action={newsletterAction} method="post">
           <label class="visually-hidden" for="newsletter-email">Email address</label>
@@ -20,7 +20,7 @@ const turnstileSiteKey = siteConfig.turnstileSiteKey;
           <button class="ui-button" type="submit">SUBSCRIBE</button>
         </form>
       )}
-    </div>
+    </section>
     <small class="font-mono tabular-nums">
       {siteConfig.footer.copyright} {new Date().getFullYear()}
     </small>

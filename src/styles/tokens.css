@@ -282,12 +282,16 @@ video {
 .site-header__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'brand actions'
+    'nav nav';
   align-items: center;
   gap: 0.75rem 1rem;
   padding-block: 0.8rem;
 }
 
 .site-brand {
+  grid-area: brand;
   overflow-wrap: anywhere;
   color: var(--ink-primary);
   font-size: 1.05rem;
@@ -297,8 +301,20 @@ video {
 }
 
 .site-nav {
-  grid-column: 1 / -1;
+  grid-area: nav;
   min-width: 0;
+}
+
+.site-header__actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.site-header__actions > .ui-button {
+  block-size: 44px;
 }
 
 .site-nav__list {
@@ -436,14 +452,15 @@ video {
 @media (min-width: 48rem) {
   .site-header__inner {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'brand nav actions';
   }
 
   .site-nav {
-    grid-column: auto;
     justify-self: end;
   }
 
   .site-nav__list {
+    flex-wrap: nowrap;
     justify-content: flex-end;
   }
 }
@@ -1866,6 +1883,149 @@ video {
 
 .scratchpad-viewer__content {
   min-width: 0;
+}
+
+.search-trigger {
+  gap: 0.375rem;
+}
+
+.search-trigger kbd {
+  display: none;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.search-trigger:hover kbd {
+  color: inherit;
+}
+
+@media (min-width: 40rem) {
+  .search-trigger kbd {
+    display: inline;
+  }
+}
+
+.search-modal {
+  width: min(calc(100vw - 2rem), 44rem);
+  max-height: min(42rem, calc(100vh - 2rem));
+  padding: 0;
+  border: var(--border-width-strong) solid var(--border-strong);
+  border-radius: var(--radius-none);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+}
+
+.search-modal::backdrop {
+  background: rgb(0 0 0 / 72%);
+}
+
+.search-modal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.75rem;
+  border-block-end: var(--border-width) solid var(--border-strong);
+}
+
+.search-modal__bar h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.search-modal__close {
+  min-height: 36px;
+}
+
+.search-modal__input {
+  width: calc(100% - 1.5rem);
+  min-height: 52px;
+  margin: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--bg-canvas);
+  border: var(--border-width-strong) solid var(--border-strong);
+  border-radius: var(--radius-none);
+  font-size: 1rem;
+}
+
+.search-modal__status {
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.65rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.search-modal__results {
+  max-height: 30rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--border-width) solid var(--border-subtle);
+}
+
+.search-modal__results li {
+  border-block-end: var(--border-width) solid var(--border-subtle);
+}
+
+.search-modal__results a {
+  display: grid;
+  gap: 0.25rem;
+  min-height: 72px;
+  padding: 0.75rem;
+  color: var(--ink-primary);
+  text-decoration: none;
+}
+
+.search-modal__results a[data-active='true'],
+.search-modal__results a:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.search-modal__meta {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.search-modal__results a[data-active='true'] .search-modal__meta,
+.search-modal__results a:hover .search-modal__meta {
+  color: var(--accent-contrast);
+}
+
+.search-modal__results strong {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.search-modal__results a > span:last-child {
+  overflow: hidden;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.not-found-page {
+  min-height: 60vh;
+  padding-block: clamp(3rem, 10vw, 7rem);
+}
+
+.not-found-page h1 {
+  margin: 0.5rem 0;
+  font-size: clamp(2.5rem, 10vw, 5.5rem);
+  line-height: 1;
+}
+
+.not-found-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block-start: 1.5rem;
 }
 
 .about-actions,

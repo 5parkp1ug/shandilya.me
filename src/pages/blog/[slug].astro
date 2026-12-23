@@ -1,7 +1,6 @@
 ---
 import {
   getBlogEntries,
-  getBlogSourcePath,
   getMinutesRead,
   renderBlogEntry,
   type BlogEntry,
@@ -17,6 +16,7 @@ import Badge from '../../components/ui/Badge.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { mdxComponents } from '../../components/mdx';
 import { siteConfig } from '../../lib/site-config';
+import { getContentSourcePath } from '../../lib/content-path';
 
 export async function getStaticPaths() {
   const entries = await getBlogEntries(true);
@@ -45,7 +45,7 @@ const relatedEntries = (relatedIds.length
       )
 ).slice(0, 3);
 const revision = entry.data.updatedDate?.toISOString() ?? entry.data.pubDate.toISOString();
-const editPath = getBlogSourcePath(entry);
+const editPath = getContentSourcePath('blog', entry.filePath);
 const editUrl =
   entry.data.editable && editPath
     ? `${siteConfig.repoEditBaseUrl}/${editPath.split('/').map(encodeURIComponent).join('/')}`
@@ -83,6 +83,7 @@ const hasGiscus = Object.values(giscus).every((value) => typeof value === 'strin
 <BaseLayout
   title={entry.data.title}
   description={entry.data.description}
+  image={`/og/blog/${encodeURIComponent(entry.id)}.png`}
   mode={entry.data.kind}
 >
   <ReadingProgress />

@@ -1,19 +1,13 @@
 export type EditableContentCollection = 'blog' | 'guides';
 
-const contentSources = import.meta.glob('/src/content/**/*.{md,mdx}', { eager: true });
-
 export function getContentSourcePath(
   collection: EditableContentCollection,
-  id: string,
+  filePath: string | undefined,
 ): string | undefined {
-  const prefix = `/src/content/${collection}/`;
-  for (const sourcePath of Object.keys(contentSources)) {
-    if (!sourcePath.startsWith(prefix)) continue;
-    const sourceId = sourcePath
-      .slice(prefix.length)
-      .replace(/\.(md|mdx)$/u, '');
-    if (sourceId !== id) continue;
-    return sourcePath.slice('/src/content/'.length);
-  }
-  return undefined;
+  const contentRoot = 'src/content/';
+  const prefix = `${contentRoot}${collection}/`;
+  if (!filePath?.startsWith(prefix)) return undefined;
+  const segments = filePath.slice(prefix.length).split('/');
+  if (segments.some((segment) => !segment || segment === '.' || segment === '..')) return undefined;
+  return filePath.slice(contentRoot.length);
 }

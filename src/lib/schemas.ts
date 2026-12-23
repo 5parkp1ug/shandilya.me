@@ -287,6 +287,8 @@ export const searchIndexEntrySchema = z.object({
   tags: z.array(nonEmptyString).default([]),
   kind: z.enum(['tech', 'life']).optional(),
   category: nonEmptyString.optional(),
+  headings: z.array(nonEmptyString).default([]),
+  excerpt: nonEmptyString.optional(),
   date: z.iso.datetime().optional(),
 });
 

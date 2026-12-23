@@ -13,8 +13,9 @@ import rehypeSlug from 'rehype-slug';
 import rehypeMermaidShiki from './src/lib/rehype-mermaid-shiki.mjs';
 import remarkReadingTime from './src/lib/remark-reading-time.mjs';
 import { siteConfig } from './src/lib/site-config.ts';
+import { getContentId } from './src/lib/content-id.ts';
 
-function findUnlistedBlogPaths() {
+function findExcludedBlogPaths() {
   const blogRoot = resolve(process.cwd(), 'src/content/blog');
   const unlistedPaths = new Set();
 
@@ -37,9 +38,13 @@ function findUnlistedBlogPaths() {
     }
 
     const data = load(frontmatter[1]);
-    if (typeof data !== 'object' || data === null || data.unlisted !== true) continue;
+    if (
+      typeof data !== 'object' ||
+      data === null ||
+      (data.unlisted !== true && data.draft !== true)
+    ) continue;
 
-    const id = relative(blogRoot, filePath).replace(/\.(md|mdx)$/, '');
+    const id = getContentId(relative(blogRoot, filePath), data.slug);
     unlistedPaths.add(
       `/blog/${id}`
         .split('/')
@@ -51,7 +56,7 @@ function findUnlistedBlogPaths() {
   return unlistedPaths;
 }
 
-const unlistedBlogPaths = findUnlistedBlogPaths();
+const excludedBlogPaths = findExcludedBlogPaths();
 const systemChromiumPaths =
   process.platform === 'darwin'
     ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
@@ -68,12 +73,14 @@ const chromiumPath =
 export default defineConfig({
   site: siteConfig.siteUrl,
   output: 'static',
+  trailingSlash: 'never',
+  build: { format: 'file' },
   adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
   session: false,
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !unlistedBlogPaths.has(new URL(page).pathname.replace(/\/+$/, '') || '/'),
+      filter: (page) => !excludedBlogPaths.has(new URL(page).pathname.replace(/\/+$/, '') || '/'),
     }),
   ],
   markdown: {

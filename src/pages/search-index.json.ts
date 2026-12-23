@@ -12,14 +12,49 @@ export async function GET() {
     getCollection('scratchpad'),
   ]);
   const index = createSearchIndex([
-    ...blog.map(({ id, data }) => ({ id, collection: 'blog' as const, data })),
-    ...guides.map(({ id, data }) => ({ id, collection: 'guides' as const, data })),
+    ...blog.map(({ id, data, body }) => ({
+      id,
+      collection: 'blog' as const,
+      data: {
+        ...data,
+        headings: extractHeadings(body),
+        excerpt: extractExcerpt(body),
+      },
+    })),
+    ...guides.map(({ id, data, body }) => ({
+      id,
+      collection: 'guides' as const,
+      data: {
+        ...data,
+        headings: extractHeadings(body),
+        excerpt: extractExcerpt(body),
+      },
+    })),
     ...handbooks.map(({ id, data }) => ({ id, collection: 'handbooks' as const, data })),
     ...projects.map(({ id, data }) => ({ id, collection: 'projects' as const, data })),
     ...scratchpad.map(({ id, data }) => ({ id, collection: 'scratchpad' as const, data })),
   ]);
 
   return new Response(JSON.stringify(index), {
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+    },
   });
+}
+
+function extractHeadings(body?: string): string[] {
+  if (!body) return [];
+  return Array.from(body.matchAll(/^#{1,6}\s+(.+)$/gm), (match) => match[1].trim()).slice(0, 20);
+}
+
+function extractExcerpt(body?: string): string | undefined {
+  if (!body) return undefined;
+  const text = body
+    .replace(/^---[\s\S]*?---/m, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[`*_>#|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text ? text.slice(0, 280) : undefined;
 }

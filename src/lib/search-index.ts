@@ -11,6 +11,8 @@ export type SearchableContent = {
     tags?: string[];
     kind?: 'tech' | 'life';
     category?: SearchIndexEntry['category'];
+    headings?: string[];
+    excerpt?: string;
     posts?: string[];
     pubDate?: Date | string;
     date?: Date | string;
@@ -46,6 +48,8 @@ export function createSearchIndex(entries: SearchableContent[]): SearchIndexEntr
       tags: data.tags ?? [],
       ...(data.kind ? { kind: data.kind } : {}),
       ...(data.category ? { category: data.category } : {}),
+      headings: data.headings ?? [],
+      ...(data.excerpt ? { excerpt: data.excerpt } : {}),
       ...((data.pubDate ?? data.date)
         ? { date: new Date(data.pubDate ?? data.date!).toISOString() }
         : {}),

@@ -1,5 +1,6 @@
 ---
 import { profileConfig, siteConfig, socialsSupportConfig } from '../../lib/site-config';
+import { normalizePagePath } from '../../lib/page-path';
 
 interface Breadcrumb {
   name: string;
@@ -19,14 +20,15 @@ interface Props {
 const {
   title = siteConfig.seo.title,
   description = siteConfig.seo.description,
-  image = siteConfig.seo.image,
+  image = '/images/og/default.svg',
   type = 'website',
   publishedTime,
   modifiedTime,
   breadcrumbs = [],
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, siteConfig.siteUrl).toString();
+const canonicalPath = normalizePagePath(Astro.url.pathname);
+const canonical = new URL(canonicalPath, siteConfig.siteUrl).toString();
 const absoluteImage = image ? new URL(image, siteConfig.siteUrl).toString() : undefined;
 const publishedAt = publishedTime ? new Date(publishedTime).toISOString() : undefined;
 const modifiedAt = modifiedTime ? new Date(modifiedTime).toISOString() : undefined;

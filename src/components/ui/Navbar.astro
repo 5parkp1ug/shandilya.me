@@ -1,8 +1,10 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
 import { profileConfig, siteConfig } from '../../lib/site-config';
+import SearchModal from './SearchModal.astro';
+import { normalizePagePath } from '../../lib/page-path';
 
-const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const currentPath = normalizePagePath(Astro.url.pathname);
 ---
 
 <header class="site-header">
@@ -25,6 +27,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
         })}
       </ul>
     </nav>
-    <ThemeToggle />
+    <div class="site-header__actions">
+      <SearchModal />
+      <ThemeToggle />
+    </div>
   </div>
 </header>

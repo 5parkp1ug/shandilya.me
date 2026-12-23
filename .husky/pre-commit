@@ -1,0 +1,3 @@
+#!/bin/sh
+pnpm precommit || exit 1
+pnpm build-pdfs || exit 1

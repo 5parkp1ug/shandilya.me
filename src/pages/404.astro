@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404" description="Page not found">
+  <div class="shell-container not-found-page">
+    <p class="section-header__eyebrow">404 / Not found</p>
+    <h1>This route is missing.</h1>
+    <p>The page may have moved or never existed.</p>
+    <div class="not-found-page__actions">
+      <a class="ui-button" href="/">RETURN HOME</a>
+      <a class="ui-button ui-button--secondary" href="/blog">READ THE BLOG</a>
+    </div>
+  </div>
+</BaseLayout>

@@ -2,7 +2,7 @@
   class="ui-button theme-toggle"
   type="button"
   data-theme-toggle
-  aria-label="Toggle color theme"
+  aria-label="Paper theme, switch to Terminal"
   aria-pressed="false"
 >
   <span data-theme-label>Paper</span>
@@ -18,7 +18,7 @@
       button.setAttribute('aria-pressed', String(isTerminal));
       button.setAttribute(
         'aria-label',
-        `Switch to ${isTerminal ? 'Paper' : 'Terminal'} theme`,
+        isTerminal ? 'Terminal theme, switch to Paper' : 'Paper theme, switch to Terminal',
       );
       const label = button.querySelector<HTMLElement>('[data-theme-label]');
       if (label) label.textContent = isTerminal ? 'Terminal' : 'Paper';

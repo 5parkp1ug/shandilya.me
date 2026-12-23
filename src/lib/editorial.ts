@@ -1,5 +1,4 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { getContentSourcePath } from './content-path';
 
 export type BlogEntry = CollectionEntry<'blog'>;
 
@@ -29,10 +28,6 @@ export function renderBlogEntry(entry: BlogEntry): ReturnType<typeof render> {
   const rendered = render(entry);
   renderedBlogEntries.set(entry.id, rendered);
   return rendered;
-}
-
-export function getBlogSourcePath(entry: BlogEntry): string | undefined {
-  return getContentSourcePath('blog', entry.id);
 }
 
 export async function getBlogEntries(includeUnlisted = false): Promise<BlogEntry[]> {
