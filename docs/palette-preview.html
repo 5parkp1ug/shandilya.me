@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neo-Brutalist Palette Preview — Paper &amp; Terminal</title>
+
+  <!-- Space Grotesk & IBM Plex Mono fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================
+       Base Typography & Reset
+       ========================================================= */
+    :root {
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-display);
+      background-color: #141418;
+      color: #F4F2EC;
+      min-height: 100vh;
+    }
+
+    /* =========================================================
+       Theme Scopes: Paper (Day) & Terminal (Night)
+       ========================================================= */
+    .theme-paper {
+      --bg-canvas: #F6F4EE;
+      --bg-surface: #FFFFFF;
+      --ink-primary: #0A0A0A;
+      --ink-muted: #4A4A4F;
+      --border-subtle: #D8D5CC;
+      --shadow-ink: #0A0A0A;
+
+      --accent-orange: #FF8000;
+      --accent-orange-ink: #0A0A0A;
+
+      --accent-yellow: #FFD60A;
+      --accent-yellow-ink: #0A0A0A;
+
+      --accent-green: #22C55E;
+      --accent-green-ink: #0A0A0A;
+
+      --accent-purple: #9333EA;
+      --accent-purple-ink: #FFFFFF;
+
+      --dot-color: rgba(10, 10, 10, 0.14);
+    }
+
+    .theme-terminal {
+      --bg-canvas: #0C0C0E;
+      --bg-surface: #16161A;
+      --ink-primary: #F4F2EC;
+      --ink-muted: #A1A1AA;
+      --border-subtle: #2A2A32;
+      --shadow-ink: #32323D;
+
+      --accent-orange: #FF8C1A;
+      --accent-orange-ink: #0A0A0A;
+
+      --accent-yellow: #FFE033;
+      --accent-yellow-ink: #0A0A0A;
+
+      --accent-green: #34D399;
+      --accent-green-ink: #0A0A0A;
+
+      --accent-purple: #A855F7;
+      --accent-purple-ink: #0A0A0A;
+
+      --dot-color: rgba(244, 242, 236, 0.12);
+    }
+
+    /* =========================================================
+       Neo-Brutalist Primitives (0px radius, 2px borders, hard shadows)
+       ========================================================= */
+    .theme-panel {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      border: 2px solid var(--ink-primary);
+      transition: background-color 150ms ease;
+    }
+
+    .font-mono-tech {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clickable Color Swatch */
+    .swatch-card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--ink-primary);
+      box-shadow: 4px 4px 0 var(--shadow-ink);
+      border-radius: 0px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      padding: 0;
+      transition: transform 110ms ease, box-shadow 110ms ease;
+    }
+
+    .swatch-card:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--shadow-ink);
+    }
+
+    .swatch-card:active {
+      transform: translate(4px, 4px);
+      box-shadow: 0px 0px 0 var(--shadow-ink);
+    }
+
+    .swatch-card:focus-visible {
+      outline: 2px solid var(--accent-orange);
+      outline-offset: 2px;
+    }
+
+    .swatch-color-block {
+      height: 76px;
+      width: 100%;
+      border-bottom: 2px solid var(--ink-primary);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 8px 10px;
+    }
+
+    /* Tactile Neo-Brutalist CTA Button */
+    .nb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.7rem 1.15rem;
+      border: 2px solid var(--ink-primary);
+      border-radius: 0px;
+      box-shadow: 4px 4px 0 var(--shadow-ink);
+      cursor: pointer;
+      transition: transform 110ms ease, box-shadow 110ms ease;
+    }
+
+    .nb-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--shadow-ink);
+    }
+
+    .nb-btn:active {
+      transform: translate(4px, 4px);
+      box-shadow: 0px 0px 0 var(--shadow-ink);
+    }
+
+    .nb-btn:focus-visible {
+      outline: 2px solid var(--accent-orange);
+      outline-offset: 2px;
+    }
+
+    .nb-btn-orange {
+      background-color: var(--accent-orange);
+      color: var(--accent-orange-ink);
+    }
+
+    /* Shadowed Tag / Category Badge */
+    .nb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.32rem 0.65rem;
+      border: 2px solid var(--ink-primary);
+      border-radius: 0px;
+      box-shadow: 3px 3px 0 var(--shadow-ink);
+    }
+
+    /* Mini Neo-Brutalist Preview Card */
+    .nb-card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--ink-primary);
+      border-radius: 0px;
+      box-shadow: 6px 6px 0 var(--shadow-ink);
+      position: relative;
+    }
+
+    .nb-card-header {
+      border-bottom: 2px solid var(--ink-primary);
+      padding: 0.65rem 1rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Tilted Sticker */
+    .nb-sticker {
+      display: inline-block;
+      background-color: var(--accent-yellow);
+      color: var(--accent-yellow-ink);
+      border: 2px solid var(--ink-primary);
+      box-shadow: 3px 3px 0 var(--shadow-ink);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.55rem;
+      transform: rotate(-2deg);
+    }
+
+    /* Highlighter-Pen Text Mark */
+    .nb-highlight {
+      background-color: var(--accent-yellow);
+      color: var(--accent-yellow-ink);
+      padding: 0.05rem 0.3rem;
+      font-weight: 700;
+    }
+
+    /* Top Control Bar Toggle Buttons */
+    .mode-btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.55rem 0.9rem;
+      border: 2px solid #F4F2EC;
+      background-color: #16161A;
+      color: #F4F2EC;
+      box-shadow: 3px 3px 0 #32323D;
+      cursor: pointer;
+      transition: transform 100ms ease, box-shadow 100ms ease, background-color 100ms ease;
+    }
+
+    .mode-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 #32323D;
+    }
+
+    .mode-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 #32323D;
+    }
+
+    .mode-btn.is-active {
+      background-color: #FF8C1A;
+      color: #0A0A0A;
+      border-color: #F4F2EC;
+      box-shadow: 3px 3px 0 #F4F2EC;
+    }
+
+    /* Toast Notification */
+    #copy-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 50;
+      background-color: #FFD60A;
+      color: #0A0A0A;
+      border: 2px solid #0A0A0A;
+      box-shadow: 5px 5px 0 #0A0A0A;
+      padding: 0.65rem 1.1rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    #copy-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .swatch-card,
+      .nb-btn,
+      .mode-btn,
+      #copy-toast {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6">
+  <!-- Top Control Bar -->
+  <header class="max-w-7xl mx-auto mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-2 border-[#F4F2EC] bg-[#16161A] p-4 shadow-[5px_5px_0_#32323D]">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-3.5 h-3.5 bg-[#FF8C1A] border border-[#F4F2EC]"></span>
+        <span class="font-mono-tech text-xs uppercase tracking-widest text-[#A1A1AA]">
+          Astro Blog Design Tokens
+        </span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">
+        NEO-BRUTALIST PALETTE PREVIEW<span class="text-[#FF8C1A]">.</span>
+      </h1>
+      <p class="font-mono-tech text-xs text-[#A1A1AA] mt-0.5">
+        Click any swatch to copy its hex code.
+      </p>
+    </div>
+
+    <!-- View Mode Switcher -->
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Theme comparison view">
+      <button type="button" class="mode-btn is-active" data-view="split">Side-by-Side</button>
+      <button type="button" class="mode-btn" data-view="paper">Paper Only</button>
+      <button type="button" class="mode-btn" data-view="terminal">Terminal Only</button>
+    </div>
+  </header>
+
+  <!-- Main Comparison Grid -->
+  <main id="panels-grid" class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Rendered dynamically from the exact token config below -->
+  </main>
+
+  <!-- Copy Feedback Toast -->
+  <div id="copy-toast" role="status" aria-live="polite">COPIED!</div>
+
+  <script>
+    // =========================================================
+    // Exact Theme Token Definitions
+    // =========================================================
+    const THEMES = [
+      {
+        id: 'paper',
+        className: 'theme-paper',
+        title: 'PAPER (DAY)',
+        subtitle: 'Warm off-white canvas, crisp ink shadows, high-contrast accents',
+        badgeText: 'LIGHT MODE',
+        swatches: [
+          { label: 'Canvas', token: '--bg-canvas', hex: '#F6F4EE', note: 'Warm Off-White', ink: '#0A0A0A' },
+          { label: 'Surface', token: '--bg-surface', hex: '#FFFFFF', note: 'Crisp White', ink: '#0A0A0A' },
+          { label: 'Primary Ink', token: '--ink-primary', hex: '#0A0A0A', note: 'Ink Black', ink: '#FFFFFF' },
+          { label: 'Muted Ink', token: '--ink-muted', hex: '#4A4A4F', note: 'Secondary Copy', ink: '#FFFFFF' },
+          { label: 'Subtle Border', token: '--border-subtle', hex: '#D8D5CC', note: 'Hairline Rules', ink: '#0A0A0A' },
+          { label: 'Shadow Ink', token: '--shadow-ink', hex: '#0A0A0A', note: 'Hard Offsets', ink: '#FFFFFF' },
+          { label: 'McLaren Orange', token: '--accent-orange', hex: '#FF8000', note: 'Primary CTA', ink: '#0A0A0A', isAccent: true },
+          { label: 'Yellow', token: '--accent-yellow', hex: '#FFD60A', note: 'Highlights / Life', ink: '#0A0A0A', isAccent: true },
+          { label: 'Green', token: '--accent-green', hex: '#22C55E', note: 'Tech / GitHub', ink: '#0A0A0A', isAccent: true },
+          { label: 'Purple', token: '--accent-purple', hex: '#9333EA', note: 'Scratchpad / Guides', ink: '#FFFFFF', isAccent: true },
+        ],
+      },
+      {
+        id: 'terminal',
+        className: 'theme-terminal',
+        title: 'TERMINAL (NIGHT)',
+        subtitle: 'Deep charcoal-black canvas, elevated dark cards, luminous accents',
+        badgeText: 'DARK MODE',
+        swatches: [
+          { label: 'Canvas', token: '--bg-canvas', hex: '#0C0C0E', note: 'Deep Charcoal-Black', ink: '#F4F2EC' },
+          { label: 'Surface', token: '--bg-surface', hex: '#16161A', note: 'Elevated Dark', ink: '#F4F2EC' },
+          { label: 'Primary Ink', token: '--ink-primary', hex: '#F4F2EC', note: 'Warm Off-White', ink: '#0A0A0A' },
+          { label: 'Muted Ink', token: '--ink-muted', hex: '#A1A1AA', note: 'Secondary Copy', ink: '#0A0A0A' },
+          { label: 'Subtle Border', token: '--border-subtle', hex: '#2A2A32', note: 'Hairline Rules', ink: '#F4F2EC' },
+          { label: 'Shadow Ink', token: '--shadow-ink', hex: '#32323D', note: 'Hard Offsets', ink: '#F4F2EC' },
+          { label: 'McLaren Orange', token: '--accent-orange', hex: '#FF8C1A', note: 'Primary CTA', ink: '#0A0A0A', isAccent: true },
+          { label: 'Yellow', token: '--accent-yellow', hex: '#FFE033', note: 'Highlights / Life', ink: '#0A0A0A', isAccent: true },
+          { label: 'Green', token: '--accent-green', hex: '#34D399', note: 'Tech / GitHub', ink: '#0A0A0A', isAccent: true },
+          { label: 'Purple', token: '--accent-purple', hex: '#A855F7', note: 'Scratchpad / Guides', ink: '#0A0A0A', isAccent: true },
+        ],
+      },
+    ];
+
+    // =========================================================
+    // Clipboard Copy Helper (iFrame-safe using execCommand)
+    // =========================================================
+    let toastTimer = null;
+    const toastEl = document.getElementById('copy-toast');
+
+    function copyHex(hex, label) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = hex;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch (err) {
+        // Fallback if execCommand is unavailable
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(hex).catch(() => {});
+        }
+      }
+
+      toastEl.textContent = `COPIED ${hex} (${label})`;
+      toastEl.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('is-visible');
+      }, 1700);
+    }
+
+    // =========================================================
+    // Render Theme Panels
+    // =========================================================
+    function buildSwatchHTML(swatch) {
+      return `
+        <button
+          type="button"
+          class="swatch-card"
+          data-copy-hex="${swatch.hex}"
+          data-copy-label="${swatch.label}"
+          aria-label="Copy ${swatch.label} hex ${swatch.hex}"
+        >
+          <div class="swatch-color-block" style="background-color: ${swatch.hex}; color: ${swatch.ink};">
+            <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider opacity-90">
+              ${swatch.isAccent ? '★ ACCENT' : 'BASE'}
+            </span>
+            <span class="font-mono-tech text-xs font-bold">
+              ${swatch.hex}
+            </span>
+          </div>
+          <div class="p-2.5">
+            <div class="font-bold text-sm leading-tight" style="color: var(--ink-primary);">
+              ${swatch.label}
+            </div>
+            <div class="font-mono-tech text-[11px] mt-0.5 truncate" style="color: var(--ink-muted);">
+              ${swatch.token}
+            </div>
+            <div class="font-mono-tech text-[10px] mt-1 uppercase tracking-wide" style="color: var(--ink-muted);">
+              ${swatch.note}
+            </div>
+          </div>
+        </button>
+      `;
+    }
+
+    function buildThemePanel(theme) {
+      const swatchesHTML = theme.swatches.map(buildSwatchHTML).join('');
+
+      return `
+        <section
+          class="theme-panel ${theme.className} p-4 sm:p-6 flex flex-col gap-6"
+          data-theme-panel="${theme.id}"
+          aria-label="${theme.title} Palette"
+        >
+          <!-- Panel Header -->
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-4" style="border-bottom: 2px solid var(--ink-primary);">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight uppercase">
+                ${theme.title}<span style="color: var(--accent-orange);">.</span>
+              </h2>
+              <p class="font-mono-tech text-xs mt-1" style="color: var(--ink-muted);">
+                ${theme.subtitle}
+              </p>
+            </div>
+            <span
+              class="nb-badge"
+              style="background-color: var(--bg-surface); color: var(--ink-primary);"
+            >
+              ${theme.badgeText}
+            </span>
+          </div>
+
+          <!-- Swatch Grid -->
+          <div>
+            <div class="font-mono-tech text-xs font-bold uppercase tracking-widest mb-3" style="color: var(--ink-muted);">
+              01 / Color Tokens (Click to Copy)
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+              ${swatchesHTML}
+            </div>
+          </div>
+
+          <!-- Live UI Preview Strip -->
+          <div class="pt-5" style="border-top: 2px solid var(--ink-primary);">
+            <div class="font-mono-tech text-xs font-bold uppercase tracking-widest mb-4" style="color: var(--ink-muted);">
+              02 / Live UI Preview
+            </div>
+
+            <!-- CTA + Badges Row -->
+            <div class="flex flex-wrap items-center gap-3 mb-5">
+              <button type="button" class="nb-btn nb-btn-orange">
+                READ THE NOTES <span aria-hidden="true">→</span>
+              </button>
+
+              <span class="nb-badge" style="background-color: var(--accent-green); color: var(--accent-green-ink);">
+                <span aria-hidden="true">■</span> TECH
+              </span>
+
+              <span class="nb-badge" style="background-color: var(--accent-yellow); color: var(--accent-yellow-ink);">
+                <span aria-hidden="true">✦</span> LIFE
+              </span>
+
+              <span class="nb-badge" style="background-color: var(--accent-purple); color: var(--accent-purple-ink);">
+                <span aria-hidden="true">⚡</span> SCRATCHPAD
+              </span>
+            </div>
+
+            <!-- Mini Neo-Brutalist Card -->
+            <article class="nb-card">
+              <div
+                class="nb-card-header"
+                style="background-color: var(--accent-purple); color: var(--accent-purple-ink);"
+              >
+                <span>✦ FEATURED NOTE / 001</span>
+                <span class="font-mono-tech text-[11px]">3 MIN READ</span>
+              </div>
+
+              <div class="p-4 sm:p-5 relative">
+                <!-- Tilted Sticker -->
+                <div class="mb-3">
+                  <span class="nb-sticker">● BUILDING IN PUBLIC</span>
+                </div>
+
+                <h3 class="text-lg sm:text-xl font-bold leading-snug">
+                  Shipping a Static-First Blog with
+                  <span class="nb-highlight">Zero-JS Neo-Brutalism</span>
+                </h3>
+
+                <p class="text-sm mt-2 leading-relaxed" style="color: var(--ink-muted);">
+                  Thick borders, hard offset shadows, and tactile press states—all powered by pure CSS variables that adapt cleanly from Paper to Terminal.
+                </p>
+
+                <div class="mt-4 pt-3 flex flex-wrap items-center justify-between gap-2" style="border-top: 1px solid var(--border-subtle);">
+                  <div class="flex flex-wrap gap-2">
+                    <span class="font-mono-tech text-[11px] font-bold px-2 py-0.5" style="border: 2px solid var(--ink-primary); background-color: var(--bg-canvas);">
+                      #ASTRO
+                    </span>
+                    <span class="font-mono-tech text-[11px] font-bold px-2 py-0.5" style="border: 2px solid var(--ink-primary); background-color: var(--bg-canvas);">
+                      #SYSTEMS
+                    </span>
+                  </div>
+                  <span class="font-mono-tech text-xs font-bold uppercase" style="color: var(--accent-orange);">
+                    OPEN POST →
+                  </span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      `;
+    }
+
+    const panelsGrid = document.getElementById('panels-grid');
+    panelsGrid.innerHTML = THEMES.map(buildThemePanel).join('');
+
+    // =========================================================
+    // Event Listeners: Copy Swatches & View Switcher
+    // =========================================================
+    panelsGrid.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-copy-hex]');
+      if (!btn) return;
+      copyHex(btn.dataset.copyHex, btn.dataset.copyLabel);
+    });
+
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.view;
+        modeButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+        const paperPanel = document.querySelector('[data-theme-panel="paper"]');
+        const terminalPanel = document.querySelector('[data-theme-panel="terminal"]');
+
+        if (view === 'split') {
+          panelsGrid.className = 'max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6';
+          paperPanel.style.display = 'flex';
+          terminalPanel.style.display = 'flex';
+        } else if (view === 'paper') {
+          panelsGrid.className = 'max-w-3xl mx-auto grid grid-cols-1 gap-6';
+          paperPanel.style.display = 'flex';
+          terminalPanel.style.display = 'none';
+        } else if (view === 'terminal') {
+          panelsGrid.className = 'max-w-3xl mx-auto grid grid-cols-1 gap-6';
+          paperPanel.style.display = 'none';
+          terminalPanel.style.display = 'flex';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,6 +1,5 @@
 ---
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
 import ArticleRow from '../components/blog/ArticleRow.astro';
 import SpaceShooter from '../components/home/SpaceShooter.astro';
 import Badge from '../components/ui/Badge.astro';
@@ -8,8 +7,8 @@ import Card from '../components/ui/Card.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { prepareBlogEntries, getBlogEntries } from '../lib/editorial';
 import { profileConfig, siteConfig, socialsSupportConfig } from '../lib/site-config';
-import heroArtwork from '../assets/home-hero-art.svg';
-import fieldNotesArtwork from '../assets/home-image-frame.svg';
+import heroArtwork from '../assets/home-hero-art.svg?raw';
+import fieldNotesArtwork from '../assets/home-image-frame.svg?raw';
 
 const publishedEntries = await getBlogEntries();
 const recentPosts = await prepareBlogEntries(publishedEntries.slice(0, 4));
@@ -45,7 +44,7 @@ const socials = socialsSupportConfig.socials;
         </div>
       </div>
       <figure class="home-hero__art">
-        <Image src={heroArtwork} alt="A geometric green line drawing on a blueprint grid." width={960} height={720} />
+        <Fragment set:html={heroArtwork} />
         <figcaption class="font-mono">FIELD STUDY / 001</figcaption>
       </figure>
     </section>
@@ -56,14 +55,7 @@ const socials = socialsSupportConfig.socials;
           <p class="section-header__eyebrow">01 / Collected work</p>
           <h2>Notes from the workbench</h2>
         </div>
-        <Image
-          class="home-bento__frame"
-          src={fieldNotesArtwork}
-          alt="A small bar chart illustration, drawn on graph paper."
-          width={800}
-          height={560}
-          loading="lazy"
-        />
+        <Fragment set:html={fieldNotesArtwork} />
         <a class="home-bento__link" href="/blog">Browse the writing <span aria-hidden="true">→</span></a>
       </Card>
 

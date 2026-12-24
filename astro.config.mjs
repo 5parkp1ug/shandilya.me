@@ -76,6 +76,9 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file' },
   adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
+  vite: {
+    optimizeDeps: { exclude: ['@resvg/resvg-js'] },
+  },
   session: false,
   integrations: [
     mdx(),

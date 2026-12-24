@@ -28,3 +28,67 @@
   opacity: 0.82;
   pointer-events: none;
 }
+
+.bg-grid {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bg-dots {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.5px);
+  background-size: 20px 20px;
+}
+
+.bg-plain {
+  background: var(--bg-canvas);
+}
+
+.bg-plain--surface {
+  background: var(--bg-surface);
+}
+
+.bg-band-orange,
+.bg-band-yellow,
+.bg-band-green,
+.bg-band-purple {
+  --ink-primary: var(--band-ink);
+  --ink-muted: var(--band-ink);
+  --ink-link: var(--band-ink);
+  background: var(--band-color);
+  color: var(--band-ink);
+}
+
+.bg-band-orange { --band-color: var(--accent-orange); --band-ink: var(--accent-orange-ink); }
+.bg-band-yellow { --band-color: var(--accent-yellow); --band-ink: var(--accent-yellow-ink); }
+.bg-band-green { --band-color: var(--accent-green); --band-ink: var(--accent-green-ink); }
+.bg-band-purple { --band-color: var(--accent-purple); --band-ink: var(--accent-purple-ink); }
+
+.section-divider {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 100 / 6;
+}
+
+.sticker {
+  display: inline-block;
+  padding: 0.3em 0.6em;
+  border: var(--border-thick) solid var(--ink-primary);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-sm);
+  transform: rotate(-2deg);
+}
+
+.sticker--right {
+  transform: rotate(2deg);
+}
+
+.highlight-mark {
+  background: var(--accent-yellow);
+  color: var(--accent-yellow-ink);
+}

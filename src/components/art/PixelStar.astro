@@ -1,0 +1,17 @@
+---
+interface Props {
+  points?: 4 | 8;
+  size?: number;
+  class?: string;
+}
+
+const { points = 4, size = 24, class: className } = Astro.props;
+---
+
+<svg class={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+  {points === 4 ? (
+    <path d="M10 0h4v6h2v2h2v2h6v4h-6v2h-2v2h-2v6h-4v-6H8v-2H6v-2H0v-4h6V8h2V6h2z" />
+  ) : (
+    <path d="M10 0h4v6h2V4h4v4h-2v2h6v4h-6v2h2v4h-4v-2h-2v6h-4v-6H8v2H4v-4h2v-2H0v-4h6V8H4V4h4v2h2z" />
+  )}
+</svg>

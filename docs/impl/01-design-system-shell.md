@@ -39,6 +39,13 @@
 - `prose.css`: Sharp `0px`-radius defaults, `overflow-x: auto` on `pre`/tables, Shiki dual-theme CSS variable hooks, Mermaid SVG theme variable overrides (`stroke`/`fill` synced to `--ink-primary` and `--bg-surface`), and heading anchor link styling.
 - `print.css`: `@media print` strips navbars, sidebars, blueprint micro-grid ink, interactive islands, and `<BackToTop/>` for clean browser printing and PDF output.
 
+### 2.5 Neo-Brutalist primitives
+- Orange is the primary accent; yellow, green, and purple have paired `--accent-*-ink` tokens. Use `--ink-link` for text on normal surfaces instead of orange, which does not meet text contrast on Paper.
+- `Card` accepts `headerAccent` and a named `header` slot; `Badge` accepts `accent`, a decorative text `icon`, and `shadow`. The legacy badge `variant` remains supported.
+- Use `.bg-grid`, `.bg-dots`, `.bg-plain` (or `.bg-plain--surface`), and `.bg-band-*` for section backgrounds. Place bands outside constrained containers for full-bleed sections.
+- `SectionDivider` accepts `angle` and CSS custom-property names as `from`/`to`. `PixelStar` is decorative; `.sticker`, `.sticker--right`, and `.highlight-mark` provide the remaining embellishments.
+- Clickable cards opt into `.ui-card--clickable` only when their markup and keyboard behavior are interactive. Theme-aware artwork must be inline SVG to inherit the active CSS tokens.
+
 ---
 
 ## 3. Zero-FOUC Theme & View Transitions (`BaseLayout.astro`)

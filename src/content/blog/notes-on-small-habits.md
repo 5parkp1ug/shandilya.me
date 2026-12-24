@@ -9,3 +9,6 @@ tags:
 ---
 
 Small, repeatable habits make it easier to keep learning without turning every project into a sprint.
+Small, repeatable habits make it easier to keep learning without turning every project into a sprint.
+Small, repeatable habits make it easier to keep learning without turning every project into a sprint.
+Small, repeatable habits make it easier to keep learning without turning every project into a sprint.

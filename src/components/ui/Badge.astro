@@ -1,12 +1,16 @@
 ---
 interface Props {
   variant?: 'default' | 'accent';
+  accent?: 'orange' | 'yellow' | 'green' | 'purple' | 'neutral';
+  icon?: string;
+  shadow?: boolean;
   class?: string;
 }
 
-const { variant = 'default', class: className } = Astro.props;
+const { variant = 'default', accent = variant === 'accent' ? 'orange' : 'neutral', icon, shadow = false, class: className } = Astro.props;
 ---
 
-<span class:list={['ui-badge', `ui-badge--${variant}`, className]}>
+<span class:list={['ui-badge', accent !== 'neutral' && 'ui-badge--colored', accent !== 'neutral' && `accent-${accent}`, shadow && 'ui-badge--shadow', className]}>
+  {icon && <span aria-hidden="true">{icon}</span>}
   <slot />
 </span>

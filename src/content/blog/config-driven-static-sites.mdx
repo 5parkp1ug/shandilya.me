@@ -30,6 +30,103 @@ flowchart LR
 
 <CodeTabs>
 
+```java
+import java.time.Instant;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+public class Solution {
+
+    public static void main(String[] args) {
+        // code here
+        // Question 1 — How would you improve the method countErrors ?
+        ErrorLogService service = ErrorLogService.getInstance();
+        service.getServices().forEach(s -> {
+            System.out.println(countErrors(service.getLogs(s)));
+        });
+
+
+        // Question 2 — For the service "order", print the 5 most frequent error codes
+    }
+
+    public static Map<String, Integer> countErrors(List<LogLine> logs) {
+      Map<String, Integer> result = new HashMap<>();
+
+    //   for (int i = 0; i < logs.size(); i++) {
+    //       LogLine log = logs.get(i);
+    //       String code = log.errorCode;
+
+    //       if (result.containsKey(code)) {
+    //           Integer count = result.get(code);
+    //           result.put(code, count + 1);
+    //       } else {
+    //           result.put(code, 1);
+    //       }
+    //   }
+      result = logs.stream().collect(Collectors.groupingBy(log -> log.service.toString(), Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
+
+      return result;
+    }
+
+    public interface ErrorLogService {
+
+        static ErrorLogService getInstance() {
+            return new InMemoryErrorLogService();
+        }
+
+        List<String> getServices();
+
+        List<LogLine> getLogs(String service);
+    }
+
+    public static class LogLine {
+        public final String service;
+        public final Instant timestamp;
+        public final String errorCode;
+        public final int severity; // 1 = low, 5 = critical
+
+        public LogLine(String service, Instant timestamp, String errorCode, int severity) {
+            this.service = service;
+            this.timestamp = timestamp;
+            this.errorCode = errorCode;
+            this.severity = severity;
+        }
+
+        @Override
+        public String toString() {
+            return "LogLine{" + "service='" + service + "', errorCode='" + errorCode +
+                    "', severity=" + severity + ", timestamp=" + timestamp + '}';
+        }
+    }
+
+    public static class InMemoryErrorLogService implements ErrorLogService {
+
+        private static final List<String> services = Arrays.asList("billing", "delivery", "payment", "order");
+
+        private static final Map<String, List<LogLine>> logs =
+                services.stream().collect(Collectors.toMap(
+                        s -> s,
+                        s -> IntStream.range(0, 400)
+                                .mapToObj(i -> new LogLine(
+                                        s,
+                                        Instant.now().minusSeconds((long) (Math.random() * 100000)),
+                                        "ERR-" + (int)(Math.random() * 20),
+                                        1 + (int)(Math.random() * 5)
+                                ))
+                                .collect(Collectors.toList())
+                ));
+
+        @Override public List<String> getServices() { return services; }
+
+        @Override public List<LogLine> getLogs(String service) {
+            return new ArrayList<>(logs.get(service));
+        }
+    }
+}
+
+```
+
 ```ts
 const category = 'programming';
 ```

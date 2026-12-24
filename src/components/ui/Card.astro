@@ -1,12 +1,18 @@
 ---
 interface Props {
   variant?: 'default' | 'muted';
+  headerAccent?: 'orange' | 'yellow' | 'green' | 'purple';
   class?: string;
 }
 
-const { variant = 'default', class: className } = Astro.props;
+const { variant = 'default', headerAccent, class: className } = Astro.props;
 ---
 
 <article class:list={['ui-card', `ui-card--${variant}`, className]}>
+  {headerAccent && (
+    <header class:list={['ui-card__header', `accent-${headerAccent}`]}>
+      <slot name="header" />
+    </header>
+  )}
   <slot />
 </article>

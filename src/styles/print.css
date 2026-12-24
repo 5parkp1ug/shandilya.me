@@ -27,9 +27,21 @@
   }
 
   .blueprint-canvas,
-  .blueprint-canvas::before {
+  .blueprint-canvas::before,
+  .bg-grid,
+  .bg-dots {
     min-height: 0;
     background: transparent !important;
+  }
+
+  .ui-card,
+  .ui-badge,
+  .ui-button,
+  .sticker,
+  input,
+  select,
+  textarea {
+    box-shadow: none !important;
   }
 
   .shell-container {

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560">
-  <rect width="800" height="560" fill="#fffef9"/>
-  <path d="M32 32h736v496H32z" fill="#ece9df" stroke="#181c18" stroke-width="8"/>
-  <path d="M64 96h672M64 160h672M64 224h672M64 288h672M64 352h672M64 416h672M64 480h672M128 64v432M192 64v432M256 64v432M320 64v432M384 64v432M448 64v432M512 64v432M576 64v432M640 64v432M704 64v432" fill="none" stroke="#c4c6bc" stroke-width="2"/>
-  <path d="M208 368h128V240H208zM336 432h128V176H336zM464 304h128V112H464z" fill="#075c4b" stroke="#181c18" stroke-width="8"/>
-  <path d="M208 392h384" fill="none" stroke="#181c18" stroke-width="8"/>
-  <circle cx="656" cy="112" r="20" fill="#075c4b"/>
+<svg xmlns="http://www.w3.org/2000/svg" class="home-bento__frame" width="800" height="560" viewBox="0 0 800 560" role="img" aria-label="A small bar chart illustration, drawn on graph paper.">
+  <rect width="800" height="560" fill="var(--bg-surface)"/>
+  <path d="M32 32h736v496H32z" fill="var(--bg-surface-muted)" stroke="var(--ink-primary)" stroke-width="8"/>
+  <path d="M64 96h672M64 160h672M64 224h672M64 288h672M64 352h672M64 416h672M64 480h672M128 64v432M192 64v432M256 64v432M320 64v432M384 64v432M448 64v432M512 64v432M576 64v432M640 64v432M704 64v432" fill="none" stroke="var(--border-subtle)" stroke-width="2"/>
+  <path d="M208 368h128V240H208zM336 432h128V176H336zM464 304h128V112H464z" fill="var(--accent-orange)" stroke="var(--ink-primary)" stroke-width="8"/>
+  <path d="M208 392h384" fill="none" stroke="var(--ink-primary)" stroke-width="8"/>
+  <circle cx="656" cy="112" r="20" fill="var(--accent-green)"/>
 </svg>

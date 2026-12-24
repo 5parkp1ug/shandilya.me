@@ -251,7 +251,7 @@
 }
 
 .prose :where(h1, h2, h3, h4, h5, h6) > a[aria-hidden='true']:hover {
-  color: var(--accent);
+  color: var(--ink-link);
 }
 
 .prose svg[id^='mermaid'] {

@@ -1,3 +1,35 @@
+.ui-button,
+:is(a, button, [role='button']).ui-badge--shadow,
+:is(a, button).ui-card,
+.ui-card--clickable {
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+@media (hover: hover) {
+  .ui-button:not(:disabled):not([aria-disabled='true']):hover,
+  :is(a, button, [role='button']).ui-badge--shadow:hover,
+  :is(a, button):hover .ui-badge--shadow,
+  :is(a, button).ui-card:hover,
+  .ui-card--clickable:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--shadow-ink);
+  }
+
+  :is(a, button).ui-card:hover,
+  .ui-card--clickable:hover {
+    box-shadow: 6px 6px 0 var(--shadow-ink);
+  }
+}
+
+.ui-button:not(:disabled):not([aria-disabled='true']):active,
+:is(a, button, [role='button']).ui-badge--shadow:active,
+:is(a, button):active .ui-badge--shadow,
+:is(a, button).ui-card:active,
+.ui-card--clickable:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--shadow-ink);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -20,6 +52,15 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .ui-button,
+  :is(a, button, [role='button']).ui-badge--shadow,
+  :is(a, button).ui-card,
+  .ui-card--clickable,
+  .sticker {
+    transform: none !important;
+    transition: none !important;
   }
 
   [data-reveal],
