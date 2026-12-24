@@ -9,7 +9,6 @@ export type SearchableContent = {
     description?: string;
     summary?: string;
     tags?: string[];
-    kind?: 'tech' | 'life';
     category?: SearchIndexEntry['category'];
     headings?: string[];
     excerpt?: string;
@@ -46,7 +45,6 @@ export function createSearchIndex(entries: SearchableContent[]): SearchIndexEntr
       url: getUrl(id, collection, data.posts),
       collection,
       tags: data.tags ?? [],
-      ...(data.kind ? { kind: data.kind } : {}),
       ...(data.category ? { category: data.category } : {}),
       headings: data.headings ?? [],
       ...(data.excerpt ? { excerpt: data.excerpt } : {}),

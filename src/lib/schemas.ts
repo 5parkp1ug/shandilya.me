@@ -3,50 +3,35 @@ import { z } from 'zod';
 const nonEmptyString = z.string().trim().min(1);
 const publicPath = z.string().regex(/^\/(?!\/)/, 'Expected a root-relative public path');
 
-export const blogCategoriesSchema = z.object({
-  tech: z.array(nonEmptyString).min(1),
-  life: z.array(nonEmptyString).min(1),
-});
+export const blogCategorySchema = z.enum(['tech', 'life']);
 
-export type BlogCategories = z.infer<typeof blogCategoriesSchema>;
-
-export function createBlogSchema(categories: BlogCategories) {
-  return z
-    .object({
-      title: nonEmptyString,
-      description: nonEmptyString,
-      pubDate: z.coerce.date(),
-      updatedDate: z.coerce.date().optional(),
-      kind: z.enum(['tech', 'life']),
-      category: nonEmptyString,
-      tags: z.array(nonEmptyString).default([]),
-      cover: publicPath.optional(),
-      coverAlt: z.string().trim().optional(),
-      minutesRead: z.number().int().positive().optional(),
-      related: z.array(nonEmptyString).default([]),
-      guideSlug: nonEmptyString.optional(),
-      part: z.number().int().positive().optional(),
-      draft: z.boolean().default(false),
-      unlisted: z.boolean().default(false),
-      editable: z.boolean().default(true),
-    })
-    .superRefine((entry, context) => {
-      if (!categories[entry.kind].includes(entry.category)) {
-        context.addIssue({
-          code: 'custom',
-          path: ['category'],
-          message: `Category must be listed in categories.${entry.kind} in src/data/site.yaml`,
-        });
-      }
-      if (entry.cover && !entry.coverAlt) {
-        context.addIssue({
-          code: 'custom',
-          path: ['coverAlt'],
-          message: 'coverAlt is required and must be non-empty when cover is set',
-        });
-      }
-    });
-}
+export const blogSchema = z
+  .object({
+    title: nonEmptyString,
+    description: nonEmptyString,
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    category: blogCategorySchema,
+    tags: z.array(nonEmptyString).default([]),
+    cover: publicPath.optional(),
+    coverAlt: z.string().trim().optional(),
+    minutesRead: z.number().int().positive().optional(),
+    related: z.array(nonEmptyString).default([]),
+    guideSlug: nonEmptyString.optional(),
+    part: z.number().int().positive().optional(),
+    draft: z.boolean().default(false),
+    unlisted: z.boolean().default(false),
+    editable: z.boolean().default(true),
+  })
+  .superRefine((entry, context) => {
+    if (entry.cover && !entry.coverAlt) {
+      context.addIssue({
+        code: 'custom',
+        path: ['coverAlt'],
+        message: 'coverAlt is required and must be non-empty when cover is set',
+      });
+    }
+  });
 
 export const guideSchema = z.object({
   title: nonEmptyString,
@@ -140,37 +125,30 @@ const linkSchema = z.object({
   href: nonEmptyString,
 });
 
-export const siteConfigSchema = z
-  .object({
+export const siteConfigSchema = z.object({
+  title: nonEmptyString,
+  tagline: nonEmptyString,
+  siteUrl: z.url(),
+  repoEditBaseUrl: z.url(),
+  pagination: z.object({ pageSize: z.number().int().positive() }),
+  categories: z.array(blogCategorySchema).length(2).refine(
+    (categories) => new Set(categories).size === 2,
+    'Categories must include both tech and life',
+  ),
+  nav: z.array(linkSchema),
+  footer: z.object({
+    copyright: nonEmptyString,
+    links: z.array(linkSchema).default([]),
+  }),
+  forms: z.record(z.string(), z.url().or(z.literal(''))),
+  turnstileSiteKey: z.string(),
+  seo: z.object({
     title: nonEmptyString,
-    tagline: nonEmptyString,
-    siteUrl: z.url(),
-    repoEditBaseUrl: z.url(),
-    pagination: z.object({ pageSize: z.number().int().positive() }),
-    categories: blogCategoriesSchema,
-    nav: z.array(linkSchema),
-    footer: z.object({
-      copyright: nonEmptyString,
-      links: z.array(linkSchema).default([]),
-    }),
-    forms: z.record(z.string(), z.url().or(z.literal(''))),
-    turnstileSiteKey: z.string(),
-    seo: z.object({
-      title: nonEmptyString,
-      description: nonEmptyString,
-      image: publicPath.optional(),
-    }),
-    features: z.record(z.string(), z.boolean()),
-  })
-  .superRefine(({ categories }, context) => {
-    if (categories.tech.some((category) => categories.life.includes(category))) {
-      context.addIssue({
-        code: 'custom',
-        path: ['categories'],
-        message: 'A category cannot belong to both taxonomies',
-      });
-    }
-  });
+    description: nonEmptyString,
+    image: publicPath.optional(),
+  }),
+  features: z.record(z.string(), z.boolean()),
+});
 
 export const profileConfigSchema = z.object({
   name: nonEmptyString,
@@ -285,8 +263,7 @@ export const searchIndexEntrySchema = z.object({
   url: publicPath,
   collection: z.enum(['blog', 'guides', 'handbooks', 'projects', 'scratchpad']),
   tags: z.array(nonEmptyString).default([]),
-  kind: z.enum(['tech', 'life']).optional(),
-  category: nonEmptyString.optional(),
+  category: blogCategorySchema.optional(),
   headings: z.array(nonEmptyString).default([]),
   excerpt: nonEmptyString.optional(),
   date: z.iso.datetime().optional(),
@@ -294,7 +271,7 @@ export const searchIndexEntrySchema = z.object({
 
 export const searchIndexSchema = z.array(searchIndexEntrySchema);
 
-export type BlogEntry = z.infer<ReturnType<typeof createBlogSchema>>;
+export type BlogEntry = z.infer<typeof blogSchema>;
 export type GuideEntry = z.infer<typeof guideSchema>;
 export type HandbookEntry = z.infer<typeof handbookSchema>;
 export type ProjectEntry = z.infer<typeof projectSchema>;

@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'js-yaml';
 import { collectMarkdownFiles, getFileContentId } from './content-files';
+import { blogSchema } from '../src/lib/schemas';
 
 function frontmatter(file: string): Record<string, unknown> | undefined {
   const match = readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -32,6 +33,13 @@ for (const collection of Object.keys(collections)) {
 for (const file of collectMarkdownFiles(join(process.cwd(), 'src/content/blog'))) {
   const data = frontmatter(file);
   if (!data) continue;
+  const parsed = blogSchema.safeParse(data);
+  if (!parsed.success) {
+    errors.push(`Invalid blog frontmatter in ${file}: ${parsed.error.message}`);
+  }
+  if ('kind' in data) {
+    errors.push(`Remove obsolete blog kind field in ${file}; use category instead`);
+  }
   for (const field of ['related']) {
     const values = data[field];
     if (Array.isArray(values)) {

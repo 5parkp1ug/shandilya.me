@@ -16,7 +16,7 @@ export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
   const tags = [...new Set(entries.flatMap(({ entry }) => entry.data.tags))].sort();
   return tags.flatMap((tag) => {
     const tagEntries = entries.filter(({ entry }) => entry.data.tags.includes(tag));
-    const modes = new Set(tagEntries.map(({ entry }) => entry.data.kind));
+    const modes = new Set(tagEntries.map(({ entry }) => entry.data.category));
     const mode = modes.size === 1 ? [...modes][0] : 'all';
     return paginate(tagEntries, {
       pageSize: siteConfig.pagination.pageSize,

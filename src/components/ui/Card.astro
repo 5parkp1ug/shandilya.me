@@ -1,14 +1,18 @@
 ---
-interface Props {
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'article'> {
   variant?: 'default' | 'muted';
   headerAccent?: 'orange' | 'yellow' | 'green' | 'purple';
-  class?: string;
+  'data-read-filter-item'?: boolean;
+  'data-read-slug'?: string;
+  'data-updated'?: string;
 }
 
-const { variant = 'default', headerAccent, class: className } = Astro.props;
+const { variant = 'default', headerAccent, class: className, ...attributes } = Astro.props;
 ---
 
-<article class:list={['ui-card', `ui-card--${variant}`, className]}>
+<article class:list={['ui-card', `ui-card--${variant}`, className]} {...attributes}>
   {headerAccent && (
     <header class:list={['ui-card__header', `accent-${headerAccent}`]}>
       <slot name="header" />

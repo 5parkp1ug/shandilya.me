@@ -21,7 +21,7 @@ const { page } = Astro.props;
     <span class="ui-button pagination__disabled" aria-disabled="true">PREV</span>
   )}
   <span class="pagination__count">
-    PAGE <span class="tabular-nums">{page.currentPage}</span>
+    PAGE <span class="tabular-nums">{page.currentPage}</span>{' '}
     OF <span class="tabular-nums">{page.lastPage}</span>
   </span>
   {page.url.next ? (

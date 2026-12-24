@@ -5,21 +5,15 @@ repoEditBaseUrl: "https://github.com/5parkp1ug/shandilya.me/edit/main/src/conten
 pagination:
   pageSize: 10
 categories:
-  tech:
-    - homelab
-    - programming
-    - ai
-    - design-patterns
-    - system-design
-  life:
-    - travel
-    - food
-    - life
+  - tech
+  - life
 nav:
   - label: "Blog"
     href: "/blog"
   - label: "Projects"
     href: "/projects"
+  - label: "Scratchpad"
+    href: "/scratchpad"
   - label: "About"
     href: "/about"
   - label: "Uses"

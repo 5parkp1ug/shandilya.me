@@ -1,9 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import ArticleRow from '../components/blog/ArticleRow.astro';
+import PixelStar from '../components/art/PixelStar.astro';
 import SpaceShooter from '../components/home/SpaceShooter.astro';
 import Badge from '../components/ui/Badge.astro';
 import Card from '../components/ui/Card.astro';
+import SectionDivider from '../components/ui/SectionDivider.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { prepareBlogEntries, getBlogEntries } from '../lib/editorial';
 import { profileConfig, siteConfig, socialsSupportConfig } from '../lib/site-config';
@@ -29,14 +31,19 @@ const socials = socialsSupportConfig.socials;
 ---
 
 <BaseLayout title={siteConfig.seo.title} description={siteConfig.seo.description}>
-  <div class="shell-container home-shell">
+  <div class="bg-grid">
+    <div class="shell-container home-shell">
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-hero__copy">
+        <div class="home-hero__doodads">
+          <span class="sticker font-mono">● BUILDING IN PUBLIC</span>
+          <PixelStar points={8} size={28} />
+        </div>
         <p class="section-header__eyebrow"><span class="accent-dot"></span> A personal corner of the internet</p>
         <h1 id="home-title">Hello, I’m {profileConfig.name}.</h1>
         <p class="home-hero__tagline">{siteConfig.tagline}</p>
         <p class="home-hero__bio">
-          {profileConfig.role} based on Earth, interested in building useful software and learning how systems work.
+          {profileConfig.role} based on Earth, interested in <mark class="highlight-mark">building useful software</mark> and learning how systems work.
         </p>
         <div class="home-hero__actions">
           <a class="ui-button" href="/blog">READ THE NOTES</a>
@@ -48,10 +55,15 @@ const socials = socialsSupportConfig.socials;
         <figcaption class="font-mono">FIELD STUDY / 001</figcaption>
       </figure>
     </section>
+    </div>
+  </div>
+  <SectionDivider from="--bg-canvas" to="--bg-surface" />
 
+  <div class="bg-plain bg-plain--surface">
+    <div class="shell-container">
     <section class="home-bento" aria-label="A few things about this site">
-      <Card class="home-bento__card home-bento__image">
-        <div class="home-bento__card-heading">
+      <Card class="home-bento__card home-bento__image" headerAccent="orange">
+        <div slot="header" class="home-bento__card-heading">
           <p class="section-header__eyebrow">01 / Collected work</p>
           <h2>Notes from the workbench</h2>
         </div>
@@ -59,8 +71,8 @@ const socials = socialsSupportConfig.socials;
         <a class="home-bento__link" href="/blog">Browse the writing <span aria-hidden="true">→</span></a>
       </Card>
 
-      <Card class="home-bento__card home-bento__project" variant="muted">
-        <div class="home-bento__card-heading">
+      <Card class="home-bento__card home-bento__project" variant="muted" headerAccent="green">
+        <div slot="header" class="home-bento__card-heading">
           <p class="section-header__eyebrow">02 / GitHub snapshot</p>
           <h2>{featuredProject?.data.name ?? 'Built in the open'}</h2>
         </div>
@@ -75,9 +87,11 @@ const socials = socialsSupportConfig.socials;
         )}
       </Card>
 
-      <Card class="home-bento__card home-bento__focus">
-        <p class="section-header__eyebrow">03 / Current focus</p>
-        <h2>Curiosity, made concrete.</h2>
+      <Card class="home-bento__card home-bento__focus" headerAccent="yellow">
+        <div slot="header" class="home-bento__card-heading">
+          <p class="section-header__eyebrow">03 / Current focus</p>
+          <h2>Curiosity, made concrete.</h2>
+        </div>
         <p>
           Lately: {recentPosts[0]?.entry.data.title ?? 'learning, making, and sharing small things'}.
         </p>
@@ -86,15 +100,20 @@ const socials = socialsSupportConfig.socials;
         </ul>
       </Card>
 
-      <Card class="home-bento__card home-bento__game" variant="muted">
-        <div class="home-bento__card-heading">
+      <Card class="home-bento__card home-bento__game" variant="muted" headerAccent="purple">
+        <div slot="header" class="home-bento__card-heading">
           <p class="section-header__eyebrow">04 / A tiny detour</p>
           <h2>Space Shooter</h2>
         </div>
         <SpaceShooter />
       </Card>
     </section>
+    </div>
+  </div>
+  <SectionDivider angle="left" from="--bg-surface" to="--bg-canvas" />
 
+  <div class="bg-dots">
+    <div class="shell-container">
     <section class="home-social" aria-labelledby="home-social-title" data-reveal>
       <div class="section-header">
         <p class="section-header__eyebrow">Open channels</p>
@@ -129,9 +148,12 @@ const socials = socialsSupportConfig.socials;
 
       <aside class="home-aside">
         <Card class="home-scratchpad">
-          <div class="section-header">
-            <p class="section-header__eyebrow">Loose threads</p>
-            <h2>Scratchpad</h2>
+          <div class="section-header home-scratchpad__header">
+            <div>
+              <p class="section-header__eyebrow">Loose threads</p>
+              <h2>Scratchpad</h2>
+            </div>
+            <a class="home-section-link" href="/scratchpad">ALL NOTES <span aria-hidden="true">→</span></a>
           </div>
           {latestNote ? (
             <article class="home-scratchpad__note">
@@ -149,6 +171,7 @@ const socials = socialsSupportConfig.socials;
           ) : (
             <p class="empty-state">No short notes yet.</p>
           )}
+          <a class="home-section-link" href="/scratchpad">ALL NOTES <span aria-hidden="true">→</span></a>
         </Card>
 
         <Card class="home-tag-sidebar" variant="muted">
@@ -167,5 +190,6 @@ const socials = socialsSupportConfig.socials;
         </Card>
       </aside>
     </section>
+    </div>
   </div>
 </BaseLayout>

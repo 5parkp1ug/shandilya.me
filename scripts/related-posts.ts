@@ -15,7 +15,6 @@ if (!slug) {
 type Post = {
   id: string;
   title: string;
-  kind?: string;
   category?: string;
   tags: string[];
   draft?: boolean;
@@ -33,7 +32,6 @@ const posts: Post[] = collectMarkdownFiles(root).flatMap((file) => {
   return [{
     id,
     title: typeof data.title === 'string' ? data.title : id,
-    kind: typeof data.kind === 'string' ? data.kind : undefined,
     category: typeof data.category === 'string' ? data.category : undefined,
     tags: Array.isArray(data.tags) ? data.tags.filter((tag): tag is string => typeof tag === 'string') : [],
   }];
@@ -46,8 +44,7 @@ if (!target) {
 const ranked = posts
   .filter((post) => post.id !== slug)
   .map((post) => {
-    let score = post.kind === target.kind ? 2 : 0;
-    score += post.category === target.category ? 3 : 0;
+    let score = post.category && post.category === target.category ? 3 : 0;
     score += post.tags.filter((tag) => target.tags.includes(tag)).length * 2;
     return { post, score };
   })

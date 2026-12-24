@@ -15,6 +15,7 @@ export const GET: APIRoute = async () => {
       <guid isPermaLink="true">${escapeXml(url)}</guid>
       <pubDate>${post.data.pubDate.toUTCString()}</pubDate>
       <description>${escapeXml(post.data.description)}</description>
+      ${[...new Set([post.data.category, ...post.data.tags])].map((category) => `<category>${escapeXml(category)}</category>`).join('\n      ')}
     </item>`;
   }).join('\n');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

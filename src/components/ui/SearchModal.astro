@@ -39,7 +39,6 @@
     url: string;
     collection: string;
     tags: string[];
-    kind?: string;
     category?: string;
     headings?: string[];
     excerpt?: string;
@@ -76,7 +75,6 @@
       entry.title,
       entry.description,
       entry.collection,
-      entry.kind ?? '',
       entry.category ?? '',
       entry.tags.join(' '),
       (entry.headings ?? []).join(' '),
@@ -140,7 +138,7 @@
         if (indexInResults === activeIndex) link.dataset.active = 'true';
         const meta = document.createElement('span');
         meta.className = 'search-modal__meta';
-        meta.textContent = [entry.collection, entry.kind, entry.category].filter(Boolean).join(' / ');
+        meta.textContent = [entry.collection, entry.category, ...entry.tags].filter(Boolean).join(' / ');
         const title = document.createElement('strong');
         title.textContent = entry.title;
         const excerpt = document.createElement('span');
