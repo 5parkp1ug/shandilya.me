@@ -1,37 +1,49 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Badge from '../../components/ui/Badge.astro';
+import Card from '../../components/ui/Card.astro';
+import SectionDivider from '../../components/ui/SectionDivider.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import { experienceConfig, profileConfig } from '../../lib/site-config';
 
 const orderedExperience = [...experienceConfig.items].sort((left, right) =>
   right.start.localeCompare(left.start),
 );
+const accents = ['orange', 'green', 'yellow', 'purple'] as const;
+const bioParts = profileConfig.bio.match(/^(\S+(?:\s+\S+)?)([\s\S]*)$/);
 ---
 
 <BaseLayout title="About" description={profileConfig.bio} mode="tech">
-  <div class="shell-container feature-page about-page">
-    <SectionHeader title="ABOUT." eyebrow={profileConfig.role} description={profileConfig.bio} />
+  <div class="bg-grid">
+    <div class="shell-container feature-page about-hero">
+      <SectionHeader title="ABOUT." eyebrow={profileConfig.role}>
+        <p slot="description"><span class="squiggle-orange">{bioParts?.[1] ?? profileConfig.bio}</span>{bioParts?.[2]}</p>
+      </SectionHeader>
 
-    <div class="about-actions" aria-label="About page actions">
-      <a class="ui-button" href={profileConfig.resumePdf} download>DOWNLOAD RESUME (PDF)</a>
-      <a class="ui-button ui-button--secondary" href="#experience">EXPERIENCE</a>
-      <a class="ui-button ui-button--secondary" href="#hire-me">HIRE ME</a>
+      <div class="about-actions" aria-label="About page actions">
+        <a class="ui-button ui-button--primary" href={profileConfig.resumePdf} download>DOWNLOAD RESUME (PDF)</a>
+        <a class="ui-button ui-button--secondary" href="#experience">EXPERIENCE</a>
+        <a class="ui-button ui-button--secondary" href="#hire-me">HIRE ME</a>
+      </div>
     </div>
+  </div>
+  <SectionDivider to="--bg-canvas" />
 
-    <div class="about-dossier">
-      <section class="about-dossier__cell" aria-labelledby="likes-title">
-        <p id="likes-title" class="section-header__eyebrow">Likes</p>
+  <div class="bg-plain">
+  <div class="shell-container feature-page about-page">
+    <div class="about-dossier tilt-grid">
+      <Card class="about-dossier__cell tilt-grid__item" headerAccent="green" aria-labelledby="likes-title">
+        <h2 slot="header" id="likes-title">Likes</h2>
         <ul>{profileConfig.likes.map((like) => <li>{like}</li>)}</ul>
-      </section>
-      <section class="about-dossier__cell" aria-labelledby="dislikes-title">
-        <p id="dislikes-title" class="section-header__eyebrow">Dislikes</p>
+      </Card>
+      <Card class="about-dossier__cell tilt-grid__item" headerAccent="orange" aria-labelledby="dislikes-title">
+        <h2 slot="header" id="dislikes-title">Dislikes</h2>
         <ul>{profileConfig.dislikes.map((dislike) => <li>{dislike}</li>)}</ul>
-      </section>
-      <section class="about-dossier__cell about-dossier__cell--wide" aria-labelledby="confessional-title">
-        <p id="confessional-title" class="section-header__eyebrow">Commit confessional</p>
+      </Card>
+      <Card class="about-dossier__cell about-dossier__cell--wide tilt-grid__item" headerAccent="purple" aria-labelledby="confessional-title">
+        <h2 slot="header" id="confessional-title">Commit confessional</h2>
         <blockquote>{profileConfig.commitConfessional}</blockquote>
-      </section>
+      </Card>
     </div>
 
     <section class="about-experience" id="experience" aria-labelledby="experience-title">
@@ -40,36 +52,35 @@ const orderedExperience = [...experienceConfig.items].sort((left, right) =>
         <h2 id="experience-title">Experience timeline</h2>
       </div>
       <ol class="experience-timeline">
-        {orderedExperience.map((item) => (
+        {orderedExperience.map((item, index) => (
           <li class="experience-entry">
             <div class="experience-entry__rail">
-              <span class="experience-entry__mark" aria-hidden="true" data-logo-key={item.logoKey}>
+              <span class:list={['experience-entry__mark', `accent-${accents[index % accents.length]}`]} aria-hidden="true" data-logo-key={item.logoKey}>
                 {item.company.slice(0, 1)}
               </span>
             </div>
-            <div class="experience-entry__body">
-              <div class="experience-entry__heading">
+            <Card class="experience-entry__body" headerAccent={accents[index % accents.length]}>
+              <div slot="header" class="experience-entry__heading">
                 <div>
                   <p class="section-header__eyebrow">{item.company}</p>
                   <h3>{item.title}</h3>
                 </div>
-                <time class="tabular-nums" datetime={`${item.start}/${item.end}`}>
-                  {item.start} — {item.end}
-                </time>
+                <Badge shadow><span class="tabular-nums">{item.start} — {item.end}</span></Badge>
               </div>
               <ul class="experience-stack" aria-label="Technology stack">
-                {item.stack.map((itemName) => <li><Badge>{itemName}</Badge></li>)}
+                {item.stack.map((itemName) => <li><Badge shadow>{itemName}</Badge></li>)}
               </ul>
               <ul class="experience-impact">
                 {item.bullets.map((bullet) => <li>{bullet}</li>)}
               </ul>
-            </div>
+            </Card>
           </li>
         ))}
       </ol>
     </section>
 
     <section class="hire-me" id="hire-me" aria-labelledby="hire-me-title">
+      <span class="sticker sticker--right">HIRE ME!</span>
       <p class="section-header__eyebrow">#hire-me</p>
       <h2 id="hire-me-title">{profileConfig.hireMe.heading}</h2>
       <p>{profileConfig.hireMe.copy}</p>
@@ -78,5 +89,6 @@ const orderedExperience = [...experienceConfig.items].sort((left, right) =>
         <a class="ui-button ui-button--secondary" href="/uses">VIEW MY SETUP</a>
       </div>
     </section>
+  </div>
   </div>
 </BaseLayout>

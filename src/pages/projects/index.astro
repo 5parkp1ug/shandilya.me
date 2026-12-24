@@ -31,6 +31,7 @@ const projectDetails = projects
   .sort((left, right) => left.entry.data.name.localeCompare(right.entry.data.name));
 const stacks = [...new Set(projects.flatMap(({ data }) => data.stackLogos))].sort();
 const githubProfileUrl = `https://github.com/${encodeURIComponent(profileConfig.handle.replace(/^@/, ''))}`;
+const accents = ['orange', 'green', 'yellow', 'purple'] as const;
 ---
 
 <BaseLayout title="Projects" description="Open-source tools and experiments.">
@@ -46,8 +47,15 @@ const githubProfileUrl = `https://github.com/${encodeURIComponent(profileConfig.
     </div>
     <FilterChips groups={[{ key: 'stack', label: 'STACK', values: stacks }]} />
     <div class="project-list">
-      {projectDetails.map(({ entry, relatedPosts, relatedGuides }) => (
+      {projectDetails.map(({ entry, relatedPosts, relatedGuides }, index) => (
         <article class="project-card" data-filter-item data-filter-stack={entry.data.stackLogos.join(' ')}>
+          <div class:list={['project-card__heading', `accent-${accents[index % accents.length]}`]}>
+            <div>
+              <p class="section-header__eyebrow">PROJECT / {entry.id}</p>
+              <h2>{entry.data.name}</h2>
+            </div>
+            <Badge accent={entry.data.status === 'ACTIVE' ? 'green' : entry.data.status === 'UNDER DEV' ? 'purple' : 'neutral'} shadow>{entry.data.status}</Badge>
+          </div>
           {entry.data.cover && (
             <figure class="project-card__cover">
               <Image
@@ -58,21 +66,14 @@ const githubProfileUrl = `https://github.com/${encodeURIComponent(profileConfig.
               />
             </figure>
           )}
-          <div class="project-card__heading">
-            <div>
-              <p class="section-header__eyebrow">PROJECT / {entry.id}</p>
-              <h2>{entry.data.name}</h2>
-            </div>
-            <Badge variant={entry.data.status === 'ACTIVE' ? 'accent' : 'default'}>{entry.data.status}</Badge>
-          </div>
           <p class="project-card__outcome">{entry.data.outcomeSummary}</p>
           <p>{entry.data.description}</p>
-          <TechStack items={entry.data.stackLogos} />
+          <TechStack items={entry.data.stackLogos} badges />
 
           <div class="project-card__links">
-            <a href={entry.data.repoUrl} target="_blank" rel="noopener noreferrer">REPO ↗</a>
+            <a class="ui-button" href={entry.data.repoUrl} target="_blank" rel="noopener noreferrer">REPO ↗</a>
             {entry.data.demoUrl && (
-              <a href={entry.data.demoUrl} target="_blank" rel="noopener noreferrer">
+              <a class="ui-button" href={entry.data.demoUrl} target="_blank" rel="noopener noreferrer">
                 {entry.data.domainStage === 'subdomain' ? 'SUBDOMAIN DEMO ↗' : 'DEMO ↗'}
               </a>
             )}

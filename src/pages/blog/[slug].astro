@@ -25,6 +25,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props as { entry: BlogEntry };
 const { Content, headings } = await renderBlogEntry(entry);
+const hasToc = headings.some((heading) => heading.depth === 2 || heading.depth === 3);
 const minutesRead = await getMinutesRead(entry);
 const publicEntries = await getBlogEntries();
 const visibleIndex = publicEntries.findIndex((item) => item.id === entry.id);
@@ -87,147 +88,156 @@ const hasGiscus = Object.values(giscus).every((value) => typeof value === 'strin
   mode={entry.data.category}
 >
   <ReadingProgress />
-  <div class="shell-container post-shell" data-post-slug={entry.id} data-post-revision={revision}>
-    <header class="post-header" data-reveal>
-      <a class="post-header__back" href={entry.data.category === 'life' ? '/blog/life' : '/blog'}>
-        ← Back to {entry.data.category === 'life' ? 'Life' : 'Blog'}
-      </a>
-      <div class="post-header__labels">
-        <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}>{entry.data.category}</Badge>
+  <div data-post-slug={entry.id} data-post-revision={revision}>
+    <div class="bg-grid post-hero">
+      <div class:list={['post-header-layout', hasToc && 'post-header-layout--toc']}>
+        <header class="post-header">
+          <a class="post-header__back" href="/blog">← Back to Blog</a>
+          <div class="post-header__labels">
+            <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}>{entry.data.category}</Badge>
+          </div>
+          <h1>{entry.data.title}</h1>
+          <p class="post-header__description">{entry.data.description}</p>
+          <div class="post-header__meta">
+            <time class="tabular-nums" datetime={entry.data.pubDate.toISOString()}>{formattedDate}</time>
+            <span class="tabular-nums">{minutesRead} min read</span>
+            <ViewCount server:defer slug={entry.id}>
+              <span slot="fallback" class="view-count" data-view-count data-view-slug={entry.id}>
+                <span class="view-count__label">VIEWS</span>
+                <span class="view-count__value" data-view-value>—</span>
+              </span>
+            </ViewCount>
+            {entry.data.updatedDate && (
+              <span>
+                Updated <time class="tabular-nums" datetime={entry.data.updatedDate.toISOString()}>
+                  {entry.data.updatedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+                </time>
+              </span>
+            )}
+          </div>
+          {entry.data.tags.length > 0 && (
+            <div class="post-header__tags" aria-label="Tags">
+              {entry.data.tags.map((tag) => publicEntries.some((item) => item.data.tags.includes(tag)) ? (
+                <a href={`/tags/${encodeURIComponent(tag)}`}><Badge shadow>{tag}</Badge></a>
+              ) : (
+                <Badge shadow>{tag}</Badge>
+              ))}
+            </div>
+          )}
+          {entry.data.cover && (
+            <figure class="post-cover">
+              <Image
+                src={entry.data.cover}
+                alt={entry.data.coverAlt ?? entry.data.title}
+                width={1200}
+                height={675}
+                priority
+              />
+            </figure>
+          )}
+        </header>
       </div>
-      <h1>{entry.data.title}</h1>
-      <p class="post-header__description">{entry.data.description}</p>
-      <div class="post-header__meta">
-        <time class="tabular-nums" datetime={entry.data.pubDate.toISOString()}>{formattedDate}</time>
-        <span class="tabular-nums">{minutesRead} min read</span>
-        <ViewCount server:defer slug={entry.id}>
-          <span slot="fallback" class="view-count" data-view-count data-view-slug={entry.id}>
-            <span class="view-count__label">VIEWS</span>
-            <span class="view-count__value" data-view-value>—</span>
-          </span>
-        </ViewCount>
-        {entry.data.updatedDate && (
-          <span>
-            Updated <time class="tabular-nums" datetime={entry.data.updatedDate.toISOString()}>
-              {entry.data.updatedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
-            </time>
-          </span>
+    </div>
+    <div class="bg-plain post-reading-area">
+      <div class="post-shell">
+        {entry.data.guideSlug && seriesEntries.length > 0 && (
+          <aside class="post-series" aria-label="Guide series">
+            <span class="section-header__eyebrow">Series / {entry.data.guideSlug}</span>
+            <span>Part {entry.data.part ?? seriesIndex + 1} of {seriesEntries.length}</span>
+          </aside>
         )}
       </div>
-      {entry.data.tags.length > 0 && (
-        <div class="post-header__tags" aria-label="Tags">
-          {entry.data.tags.map((tag) => publicEntries.some((item) => item.data.tags.includes(tag)) ? (
-            <a href={`/tags/${encodeURIComponent(tag)}`}><Badge shadow>{tag}</Badge></a>
-          ) : (
-            <Badge shadow>{tag}</Badge>
-          ))}
-        </div>
-      )}
-      {entry.data.cover && (
-        <figure class="post-cover">
-          <Image
-            src={entry.data.cover}
-            alt={entry.data.coverAlt ?? entry.data.title}
-            width={1200}
-            height={675}
-            priority
-          />
-        </figure>
-      )}
-    </header>
 
-    {entry.data.guideSlug && seriesEntries.length > 0 && (
-      <aside class="post-series" aria-label="Guide series">
-        <span class="section-header__eyebrow">Series / {entry.data.guideSlug}</span>
-        <span>Part {entry.data.part ?? seriesIndex + 1} of {seriesEntries.length}</span>
-      </aside>
-    )}
-
-    <div class="post-content-layout">
-      <TableOfContents headings={headings} />
-      <article class="prose post-content" data-reveal>
-        <div class="post-tldr">
-          <Callout variant="info" icon="info" title="TL;DR">
-            <p>{entry.data.description}</p>
-          </Callout>
-        </div>
-        <Content components={mdxComponents} />
-      </article>
-    </div>
-
-    <DiagramLightbox />
-
-    {editUrl && (
-      <div class="post-edit-bar">
-        <p>Found a typo or issue? Suggest an edit on GitHub →</p>
-        <a class="ui-button" href={editUrl} target="_blank" rel="noopener noreferrer">SUGGEST AN EDIT ↗</a>
+      <div class:list={['post-content-layout', !hasToc && 'post-content-layout--no-toc']}>
+        <TableOfContents headings={headings} />
+        <article class="prose post-content" data-reveal>
+          {entry.data.tldr && entry.data.tldr !== entry.data.description && (
+            <div class="post-tldr">
+              <Callout variant="info" icon="info" title="TL;DR">
+                <p>{entry.data.tldr}</p>
+              </Callout>
+            </div>
+          )}
+          <Content components={mdxComponents} />
+        </article>
       </div>
-    )}
 
-    {(previousEntry || nextEntry) && (
-      <nav class="post-navigation" aria-label="Post navigation">
-        {previousEntry ? (
-          <a class="post-navigation__item" href={`/blog/${previousEntry.id}`}>
-            <span class="section-header__eyebrow">← Newer</span>
-            <span>{previousEntry.data.title}</span>
-          </a>
-        ) : <span />}
-        {nextEntry ? (
-          <a class="post-navigation__item post-navigation__item--next" href={`/blog/${nextEntry.id}`}>
-            <span class="section-header__eyebrow">Older →</span>
-            <span>{nextEntry.data.title}</span>
-          </a>
-        ) : <span />}
-      </nav>
-    )}
+      <DiagramLightbox />
 
-    {seriesEntries.length > 1 && (
-      <nav class="post-series-navigation" aria-label="Guide series navigation">
-        <h2>More in this series</h2>
-        <ul>
-          {seriesEntries.map((item, index) => (
-            <li>
-              {item.id === entry.id ? (
-                <span aria-current="page">Part {item.data.part ?? index + 1}: {item.data.title}</span>
-              ) : (
-                <a href={`/blog/${item.id}`}>Part {item.data.part ?? index + 1}: {item.data.title}</a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
+      <div class="post-shell">
+        {editUrl && (
+          <div class="post-edit-bar">
+            <p>Found a typo or issue? Suggest an edit on GitHub →</p>
+            <a class="ui-button" href={editUrl} target="_blank" rel="noopener noreferrer">SUGGEST AN EDIT ↗</a>
+          </div>
+        )}
 
-    {relatedEntries.length > 0 && (
-      <section class="post-related" aria-labelledby="post-related-title">
-        <div class="section-header">
-          <p class="section-header__eyebrow">Continue reading</p>
-          <h2 id="post-related-title">Related posts</h2>
-        </div>
-        <div class="article-list">
-          {relatedPreparedEntries.map((item) => (
-            <ArticleRow entry={item.entry} minutesRead={item.minutesRead} />
-          ))}
-        </div>
-      </section>
-    )}
+        {(previousEntry || nextEntry) && (
+          <nav class="post-navigation" aria-label="Post navigation">
+            {previousEntry ? (
+              <a class="post-navigation__item" href={`/blog/${previousEntry.id}`}>
+                <span class="section-header__eyebrow">← Newer</span>
+                <span>{previousEntry.data.title}</span>
+              </a>
+            ) : <span />}
+            {nextEntry ? (
+              <a class="post-navigation__item post-navigation__item--next" href={`/blog/${nextEntry.id}`}>
+                <span class="section-header__eyebrow">Older →</span>
+                <span>{nextEntry.data.title}</span>
+              </a>
+            ) : <span />}
+          </nav>
+        )}
 
-    {hasGiscus && (
-      <section class="post-comments" aria-labelledby="post-comments-title">
-        <div class="section-header">
-          <p class="section-header__eyebrow">Join the conversation</p>
-          <h2 id="post-comments-title">Comments</h2>
-        </div>
-        <div
-          class="giscus"
-          data-giscus-comments
-          data-repo={giscus.repo}
-          data-repo-id={giscus.repoId}
-          data-category={giscus.category}
-          data-category-id={giscus.categoryId}
-        ></div>
-      </section>
-    )}
+        {seriesEntries.length > 1 && (
+          <nav class="post-series-navigation" aria-label="Guide series navigation">
+            <h2>More in this series</h2>
+            <ul>
+              {seriesEntries.map((item, index) => (
+                <li>
+                  {item.id === entry.id ? (
+                    <span aria-current="page">Part {item.data.part ?? index + 1}: {item.data.title}</span>
+                  ) : (
+                    <a href={`/blog/${item.id}`}>Part {item.data.part ?? index + 1}: {item.data.title}</a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {relatedEntries.length > 0 && (
+          <section class="post-related" aria-labelledby="post-related-title">
+            <div class="section-header">
+              <p class="section-header__eyebrow">Continue reading</p>
+              <h2 id="post-related-title">Related posts</h2>
+            </div>
+            <div class="article-list">
+              {relatedPreparedEntries.map((item) => (
+                <ArticleRow entry={item.entry} minutesRead={item.minutesRead} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {hasGiscus && (
+          <section class="post-comments" aria-labelledby="post-comments-title">
+            <div class="section-header">
+              <p class="section-header__eyebrow">Join the conversation</p>
+              <h2 id="post-comments-title">Comments</h2>
+            </div>
+            <div
+              class="giscus"
+              data-giscus-comments
+              data-repo={giscus.repo}
+              data-repo-id={giscus.repoId}
+              data-category={giscus.category}
+              data-category-id={giscus.categoryId}
+            ></div>
+          </section>
+        )}
+      </div>
+    </div>
   </div>
 </BaseLayout>
 

@@ -16,7 +16,7 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
 {tocHeadings.length > 0 && (
   <>
     <details class="post-toc-mobile" data-toc>
-      <summary>On this page</summary>
+      <summary class="post-toc__heading">ON THIS PAGE</summary>
       <ul class="post-toc__list">
         {tocHeadings.map((heading) => (
           <li class:list={{ 'post-toc__nested': heading.depth === 3 }}>
@@ -44,9 +44,9 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
   function initializeTableOfContents() {
     headingObserver?.disconnect();
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-    const headings = links
+    const headings = [...new Set(links
       .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
-      .filter((heading): heading is HTMLElement => heading instanceof HTMLElement);
+      .filter((heading): heading is HTMLElement => heading instanceof HTMLElement))];
     if (headings.length === 0 || !('IntersectionObserver' in window)) return;
 
     headingObserver = new IntersectionObserver(

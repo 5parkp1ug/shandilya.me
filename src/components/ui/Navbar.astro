@@ -10,7 +10,7 @@ const currentPath = normalizePagePath(Astro.url.pathname);
 <header class="site-header">
   <div class="site-header__inner shell-container">
     <a class="site-brand" href="/" aria-label={`${profileConfig.name} home`}>
-      <span class="accent-dot" aria-hidden="true"></span>
+      <span class="site-brand__mark" aria-hidden="true">S</span>
       {profileConfig.name}
     </a>
     <nav class="site-nav" aria-label="Primary navigation">
@@ -19,8 +19,8 @@ const currentPath = normalizePagePath(Astro.url.pathname);
           const itemPath = item.href.split('#')[0].replace(/\/$/, '') || '/';
           return (
             <li>
-              <a href={item.href} aria-current={currentPath === itemPath ? 'page' : undefined}>
-                {item.label}
+              <a href={item.href} data-label={item.label} aria-current={currentPath === itemPath ? 'page' : undefined}>
+                <span>{item.label}</span>
               </a>
             </li>
           );

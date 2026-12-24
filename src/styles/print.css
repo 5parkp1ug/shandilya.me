@@ -38,6 +38,10 @@
   .ui-badge,
   .ui-button,
   .sticker,
+  .post-toc-mobile,
+  .post-toc-desktop,
+  .post-tldr .callout,
+  .post-shell .post-edit-bar,
   input,
   select,
   textarea {
@@ -47,6 +51,17 @@
   .shell-container {
     width: 100%;
     max-width: none;
+  }
+
+  .post-toc-mobile,
+  .post-toc-desktop {
+    display: none !important;
+  }
+
+  .post-header-layout,
+  .post-content-layout {
+    display: block;
+    width: 100% !important;
   }
 
   a {

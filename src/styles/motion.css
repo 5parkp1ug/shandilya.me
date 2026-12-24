@@ -54,6 +54,14 @@
     scroll-behavior: auto;
   }
 
+  .site-nav a[aria-current='page']::before {
+    transform: none;
+  }
+
+  .reading-progress {
+    display: none;
+  }
+
   .ui-button,
   :is(a, button, [role='button']).ui-badge--shadow,
   :is(a, button).ui-card,

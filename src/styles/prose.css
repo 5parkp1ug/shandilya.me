@@ -147,26 +147,63 @@
 }
 
 .code-tabs {
+  min-width: 0;
   margin-block: 1.5rem;
-  border: var(--border-width) solid var(--border-strong);
+  border: var(--border-thick) solid var(--ink-primary);
   background: var(--bg-surface);
+}
+
+.code-tabs__header {
+  min-width: 0;
+  border-block-end: var(--border-thick) solid var(--ink-primary);
+}
+
+.code-tabs__filename {
+  overflow: auto;
+  padding: 0.55rem 0.8rem;
+  border-block-end: var(--border-thick) solid var(--ink-primary);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.code-tabs__toolbar {
+  display: flex;
+  min-width: 0;
 }
 
 .code-tabs__list {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
   overflow-x: auto;
-  border-block-end: var(--border-width) solid var(--border-strong);
 }
 
-.code-tabs__tab {
+.code-tabs__tab,
+.code-tabs__copy {
+  flex: none;
   min-height: 44px;
   padding-inline: 0.8rem;
   border: 0;
-  border-inline-end: var(--border-width) solid var(--border-subtle);
   background: transparent;
   color: var(--ink-muted);
   font-family: var(--font-mono);
   font-size: 0.75rem;
+}
+
+.code-tabs__tab {
+  border-inline-end: var(--border-width) solid var(--border-subtle);
+}
+
+.code-tabs__copy {
+  min-width: 5.5rem;
+  border-inline-start: var(--border-width) solid var(--border-subtle);
+}
+
+.code-tabs__copy[hidden] {
+  display: none;
 }
 
 .code-tabs__tab[aria-selected='true'] {
@@ -183,12 +220,6 @@
   display: none;
 }
 
-@media (max-width: 47.999rem) {
-  .post-content-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .prose code,
 .prose kbd {
   font-family: var(--font-mono);
@@ -197,7 +228,7 @@
 .prose :not(pre) > code {
   padding: 0.08em 0.25em;
   border: var(--border-width) solid var(--border-subtle);
-  background: var(--bg-surface-muted);
+  background: var(--bg-surface);
   overflow-wrap: anywhere;
 }
 
@@ -219,8 +250,10 @@
 
 .prose blockquote {
   margin-inline: 0;
-  padding-inline-start: 1rem;
-  border-inline-start: var(--border-width-strong) solid var(--accent);
+  padding: 1rem;
+  border-inline-start: 4px solid var(--accent-orange);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
   color: var(--ink-muted);
 }
 

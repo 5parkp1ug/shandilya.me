@@ -1,0 +1,36 @@
+.squiggle,
+.squiggle-orange,
+.squiggle-purple,
+.squiggle-green {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
+  font-weight: 700;
+}
+
+.squiggle-orange { text-decoration-color: var(--accent-orange); }
+.squiggle-purple { text-decoration-color: var(--accent-purple); }
+.squiggle-green { text-decoration-color: var(--accent-green); }
+
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .tilt-grid > .tilt-grid__item {
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+
+  .tilt-grid > .tilt-grid__item:nth-child(odd) {
+    transform: rotate(-0.75deg);
+  }
+
+  .tilt-grid > .tilt-grid__item:nth-child(even) {
+    transform: rotate(0.75deg);
+  }
+
+  @media (hover: hover) {
+    .tilt-grid > .tilt-grid__item:hover {
+      transform: rotate(0deg) translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--shadow-ink);
+    }
+  }
+}

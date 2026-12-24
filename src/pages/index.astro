@@ -43,7 +43,7 @@ const socials = socialsSupportConfig.socials;
         <h1 id="home-title">Hello, I’m {profileConfig.name}.</h1>
         <p class="home-hero__tagline">{siteConfig.tagline}</p>
         <p class="home-hero__bio">
-          {profileConfig.role} based on Earth, interested in <mark class="highlight-mark">building useful software</mark> and learning how systems work.
+          {profileConfig.role} based on Earth, interested in <mark class="highlight-mark"><span class="squiggle-purple">building useful</span> software</mark> and learning how systems work.
         </p>
         <div class="home-hero__actions">
           <a class="ui-button" href="/blog">READ THE NOTES</a>
@@ -57,12 +57,12 @@ const socials = socialsSupportConfig.socials;
     </section>
     </div>
   </div>
-  <SectionDivider from="--bg-canvas" to="--bg-surface" />
+  <SectionDivider to="--bg-surface" />
 
   <div class="bg-plain bg-plain--surface">
     <div class="shell-container">
-    <section class="home-bento" aria-label="A few things about this site">
-      <Card class="home-bento__card home-bento__image" headerAccent="orange">
+    <section class="home-bento tilt-grid" aria-label="A few things about this site">
+      <Card class="home-bento__card home-bento__image tilt-grid__item" headerAccent="orange">
         <div slot="header" class="home-bento__card-heading">
           <p class="section-header__eyebrow">01 / Collected work</p>
           <h2>Notes from the workbench</h2>
@@ -71,7 +71,7 @@ const socials = socialsSupportConfig.socials;
         <a class="home-bento__link" href="/blog">Browse the writing <span aria-hidden="true">→</span></a>
       </Card>
 
-      <Card class="home-bento__card home-bento__project" variant="muted" headerAccent="green">
+      <Card class="home-bento__card home-bento__project tilt-grid__item" variant="muted" headerAccent="green">
         <div slot="header" class="home-bento__card-heading">
           <p class="section-header__eyebrow">02 / GitHub snapshot</p>
           <h2>{featuredProject?.data.name ?? 'Built in the open'}</h2>
@@ -87,7 +87,7 @@ const socials = socialsSupportConfig.socials;
         )}
       </Card>
 
-      <Card class="home-bento__card home-bento__focus" headerAccent="yellow">
+      <Card class="home-bento__card home-bento__focus tilt-grid__item" headerAccent="yellow">
         <div slot="header" class="home-bento__card-heading">
           <p class="section-header__eyebrow">03 / Current focus</p>
           <h2>Curiosity, made concrete.</h2>
@@ -110,7 +110,7 @@ const socials = socialsSupportConfig.socials;
     </section>
     </div>
   </div>
-  <SectionDivider angle="left" from="--bg-surface" to="--bg-canvas" />
+  <SectionDivider angle="left" to="--bg-canvas" />
 
   <div class="bg-dots">
     <div class="shell-container">

@@ -9,6 +9,7 @@ export const blogSchema = z
   .object({
     title: nonEmptyString,
     description: nonEmptyString,
+    tldr: nonEmptyString.optional(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     category: blogCategorySchema,

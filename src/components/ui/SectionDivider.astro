@@ -1,11 +1,10 @@
 ---
 interface Props {
   angle?: 'left' | 'right';
-  from?: `--${string}`;
   to?: `--${string}`;
 }
 
-const { angle = 'right', from = '--bg-canvas', to = '--bg-surface' } = Astro.props;
+const { angle = 'right', to = '--bg-surface' } = Astro.props;
 ---
 
 <svg
@@ -15,8 +14,7 @@ const { angle = 'right', from = '--bg-canvas', to = '--bg-surface' } = Astro.pro
   height="6"
   preserveAspectRatio="none"
   aria-hidden="true"
-  style={`--divider-from: var(${from}); --divider-to: var(${to});`}
+  style={`--divider-to: var(${to});`}
 >
-  <rect width="100" height="6" fill="var(--divider-from)" />
-  <path d={angle === 'right' ? 'M0 6 L100 0 L100 6 Z' : 'M0 0 L100 6 L0 6 Z'} fill="var(--divider-to)" />
+  <path class="section-divider__fill" d={angle === 'right' ? 'M0 6 L100 0 L100 6 Z' : 'M0 0 L100 6 L0 6 Z'} />
 </svg>

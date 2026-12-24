@@ -1,18 +1,26 @@
 ---
 import TechLogo from './TechLogo.astro';
+import Badge from './Badge.astro';
 import { resolveTechLogo } from '../../lib/art-resolvers';
 
 interface Props {
   items: string[];
+  badges?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, badges = false } = Astro.props;
 ---
 
 {items.length > 0 && (
-  <ul class="tech-stack" aria-label="Technology stack">
+  <ul class:list={['tech-stack', badges && 'tech-stack--badges']} aria-label="Technology stack">
     {items.map((item) => (
-      <li><TechLogo name={item} logoKey={resolveTechLogo(item) ?? 'default'} /></li>
+      <li>
+        {badges ? (
+          <Badge shadow><TechLogo name={item} logoKey={resolveTechLogo(item) ?? 'default'} /></Badge>
+        ) : (
+          <TechLogo name={item} logoKey={resolveTechLogo(item) ?? 'default'} />
+        )}
+      </li>
     ))}
   </ul>
 )}

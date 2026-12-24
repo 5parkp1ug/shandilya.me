@@ -1,14 +1,17 @@
 ---
 import { siteConfig } from '../../lib/site-config';
+import SectionDivider from './SectionDivider.astro';
 
 const newsletterAction = siteConfig.forms.newsletter;
 const turnstileSiteKey = siteConfig.turnstileSiteKey;
 ---
 
-<footer class="site-footer">
+<footer class="site-footer bg-dots">
+  <SectionDivider to="--bg-canvas" />
   <div class="site-footer__inner shell-container">
     <section class="site-footer__newsletter" data-newsletter-form-hook aria-label="Newsletter sign-up">
-      {newsletterAction && turnstileSiteKey && (
+      <h2>Newsletter</h2>
+      {newsletterAction && turnstileSiteKey ? (
         <form class="newsletter-form" action={newsletterAction} method="post">
           <label class="visually-hidden" for="newsletter-email">Email address</label>
           <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Email address" />
@@ -19,7 +22,7 @@ const turnstileSiteKey = siteConfig.turnstileSiteKey;
           <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
           <button class="ui-button" type="submit">SUBSCRIBE</button>
         </form>
-      )}
+      ) : <p>Newsletter updates are not available yet.</p>}
     </section>
     <small class="font-mono tabular-nums">
       {siteConfig.footer.copyright} {new Date().getFullYear()}

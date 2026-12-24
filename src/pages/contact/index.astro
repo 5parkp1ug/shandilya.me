@@ -15,7 +15,9 @@ const turnstileConfigured = Boolean(siteConfig.turnstileSiteKey);
       description="For project work, collaborations, or a good technical question."
     />
 
-    <div class="contact-layout">
+  </div>
+  <div class="bg-dots contact-band">
+    <div class="shell-container contact-layout">
       <section class="contact-form-card" aria-labelledby="contact-form-title">
         <h2 id="contact-form-title">Send a message</h2>
         <form
@@ -39,8 +41,8 @@ const turnstileConfigured = Boolean(siteConfig.turnstileSiteKey);
           {turnstileConfigured && (
             <div class="cf-turnstile" data-sitekey={siteConfig.turnstileSiteKey}></div>
           )}
-          <button class="ui-button" type="submit" disabled={!contactEndpoint || !turnstileConfigured}>
-            SEND MESSAGE
+          <button class="ui-button ui-button--primary" type="submit" disabled={!contactEndpoint || !turnstileConfigured}>
+            SEND MESSAGE →
           </button>
           <p class="contact-form__status" data-contact-status aria-live="polite">
             {!contactEndpoint || !turnstileConfigured

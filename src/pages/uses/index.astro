@@ -1,7 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Card from '../../components/ui/Card.astro';
 import { usesConfig } from '../../lib/site-config';
+
+const accents = ['orange', 'green', 'yellow', 'purple'] as const;
 ---
 
 <BaseLayout title="Uses" description="Hardware, software, and workspace inventory.">
@@ -11,10 +14,10 @@ import { usesConfig } from '../../lib/site-config';
       eyebrow="Current setup"
       description="The tools and equipment used to build and write."
     />
-    <div class="uses-grid">
-      {usesConfig.groups.map((group) => (
-        <section class="uses-group" aria-labelledby={`uses-${group.id}`}>
-          <h2 id={`uses-${group.id}`}>{group.label}</h2>
+    <div class="uses-grid tilt-grid">
+      {usesConfig.groups.map((group, index) => (
+        <Card class="uses-group tilt-grid__item" headerAccent={accents[index % accents.length]} aria-labelledby={`uses-${group.id}`}>
+          <h2 slot="header" id={`uses-${group.id}`}>{group.label}</h2>
           <ul class="uses-list">
             {group.items.map((item) => (
               <li class="uses-list__item">
@@ -26,7 +29,7 @@ import { usesConfig } from '../../lib/site-config';
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       ))}
     </div>
   </div>

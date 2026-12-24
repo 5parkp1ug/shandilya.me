@@ -1,5 +1,20 @@
+---
+interface Props {
+  filename?: string;
+}
+
+const { filename } = Astro.props;
+---
+
 <div class="code-tabs" data-code-tabs>
-  <div class="code-tabs__list" role="tablist" aria-label="Code examples"></div>
+  <div class="code-tabs__header">
+    {filename && <div class="code-tabs__filename">{filename}</div>}
+    <div class="code-tabs__toolbar">
+      <div class="code-tabs__list" role="tablist" aria-label="Code examples"></div>
+      <button class="code-tabs__copy" type="button" data-code-copy hidden>COPY</button>
+      <span class="visually-hidden" data-code-copy-status aria-live="polite"></span>
+    </div>
+  </div>
   <div class="code-tabs__panels" data-code-panels>
     <slot />
   </div>
@@ -13,9 +28,12 @@
       if (group.dataset.codeTabsReady) return;
       const tabList = group.querySelector<HTMLElement>('[role="tablist"]');
       const panels = Array.from(group.querySelectorAll<HTMLElement>('[data-code-panels] pre'));
-      if (!tabList || panels.length < 2) return;
+      const copyButton = group.querySelector<HTMLButtonElement>('[data-code-copy]');
+      const copyStatus = group.querySelector<HTMLElement>('[data-code-copy-status]');
+      if (!tabList || !copyButton || !copyStatus || panels.length === 0) return;
 
       group.dataset.codeTabsReady = 'true';
+      copyButton.hidden = false;
       const groupId = nextTabGroupId++;
       const buttons = panels.map((panel, index) => {
         const code = panel.querySelector('code');
@@ -36,7 +54,9 @@
         return tab;
       });
 
-      function selectTab(selectedIndex: number, focus = false) {
+      const selectTab = (selectedIndex: number, focus = false) => {
+        copyButton.textContent = 'COPY';
+        copyStatus.textContent = '';
         buttons.forEach((button, index) => {
           const active = index === selectedIndex;
           button.setAttribute('aria-selected', String(active));
@@ -44,7 +64,7 @@
           panels[index].hidden = !active;
         });
         if (focus) buttons[selectedIndex].focus();
-      }
+      };
 
       buttons.forEach((button, index) => {
         button.addEventListener('click', () => selectTab(index));
@@ -54,6 +74,19 @@
           const offset = event.key === 'ArrowRight' ? 1 : -1;
           selectTab((index + offset + buttons.length) % buttons.length, true);
         });
+      });
+      copyButton.addEventListener('click', async () => {
+        const activePanel = panels.find((panel) => !panel.hidden);
+        if (!activePanel) return;
+        copyStatus.textContent = '';
+        try {
+          await navigator.clipboard.writeText(activePanel.querySelector('code')?.textContent ?? activePanel.textContent ?? '');
+          copyButton.textContent = 'COPIED';
+          copyStatus.textContent = 'Copied to clipboard.';
+        } catch {
+          copyButton.textContent = 'FAILED';
+          copyStatus.textContent = 'Copy failed. Select and copy the code manually.';
+        }
       });
       selectTab(0);
     });
