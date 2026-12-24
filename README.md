@@ -4,3 +4,5 @@ MDX posts can use `<CodeTabs filename="src/lib/config.ts">` around fenced code e
 
 Blog frontmatter may include a `tldr` summary. It appears only when it differs from the post description.
 
+The homepage Space Shooter loads the GitHub contribution calendar for the profile handle at build time. Set `GITHUB_TOKEN` for GitHub's authenticated GraphQL calendar; without it the public calendar is used. If GitHub is unavailable, the build uses a clearly labeled deterministic sample. The game loads only after PLAY; automatic play pauses off-screen.
+

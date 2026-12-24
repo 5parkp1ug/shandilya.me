@@ -1,151 +1,193 @@
-interface Bullet {
-  x: number;
-  y: number;
-}
+import type { ContributionLevel, ContributionMatrix } from './github-contributions';
 
-interface Target {
-  x: number;
-  y: number;
-  alive: boolean;
-}
+type Direction = 'left' | 'right' | 'fire';
+interface Particle { x: number; y: number; vx: number; vy: number; life: number }
+interface Bullet { x: number; y: number }
+interface Target { level: ContributionLevel; hp: number }
 
 export function mountSpaceShooter(
   canvas: HTMLCanvasElement,
-  onScore: (score: number) => void,
-): () => void {
+  matrix: ContributionMatrix,
+  onUpdate: (score: number, cleared: number) => void,
+) {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas 2D context is unavailable.');
-
-  const keys = new Set<string>();
+  const ctx = context;
+  const width = 960;
+  const height = 540;
+  const gridX = 12;
+  const gridY = 48;
+  const cellWidth = 18;
+  const cellHeight = 32;
+  const total = matrix.flat().filter(Boolean).length;
   const bullets: Bullet[] = [];
-  const targets: Target[] = [];
-  const colors = getComputedStyle(document.documentElement);
-  const ink = colors.getPropertyValue('--ink-primary').trim();
-  const accent = colors.getPropertyValue('--accent').trim();
-  const muted = colors.getPropertyValue('--bg-surface-muted').trim();
-  let width = 0;
-  let height = 0;
-  let playerX = 0;
+  const particles: Particle[] = [];
+  const held = new Set<Direction>();
+  let targets: Target[][] = [];
+  let ship = width / 2;
   let score = 0;
-  let lastTime = 0;
-  let animationFrame = 0;
-  let active = true;
+  let cleared = 0;
+  let playing = true;
+  let visible = true;
+  let auto = true;
+  let last = 0;
+  let cooldown = 0;
+  let frame = 0;
+  let colors: string[] = [];
+
+  function readColors() {
+    const style = getComputedStyle(canvas);
+    colors = ['--bg-surface', '--border-subtle', '--accent-green', '--accent-orange', '--accent-yellow', '--ink-primary']
+      .map((name) => style.getPropertyValue(name).trim());
+  }
 
   function resize() {
     const bounds = canvas.getBoundingClientRect();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(1, bounds.width);
-    height = Math.max(1, bounds.height);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    context?.setTransform(ratio, 0, 0, ratio, 0, 0);
-    playerX = Math.min(width - 22, Math.max(22, playerX || width / 2));
-    if (targets.length === 0) {
-      for (let index = 0; index < 5; index += 1) {
-        targets.push({
-          x: width * (0.18 + index * 0.16),
-          y: Math.max(32, height * 0.18),
-          alive: true,
-        });
-      }
-    } else {
-      targets.forEach((target, index) => {
-        target.x = width * (0.18 + index * 0.16);
-      });
-    }
+    canvas.width = Math.max(1, Math.round(bounds.width * ratio));
+    canvas.height = Math.max(1, Math.round(bounds.height * ratio));
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    render();
   }
 
   function shoot() {
-    bullets.push({ x: playerX, y: height - 52 });
+    if (cooldown > 0) return;
+    bullets.push({ x: ship, y: 460 });
+    cooldown = 0.13;
   }
 
-  function onKeyDown(event: KeyboardEvent) {
-    if (['ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(event.key)) event.preventDefault();
-    keys.add(event.key);
-    if (event.key === ' ' || event.key === 'Spacebar') shoot();
+  function reset() {
+    targets = matrix.map((week) => week.map((level) => ({ level, hp: level })));
+    bullets.length = 0;
+    particles.length = 0;
+    held.clear();
+    ship = width / 2;
+    score = 0;
+    cleared = 0;
+    cooldown = 0;
+    onUpdate(score, cleared);
+    render();
   }
 
-  function onKeyUp(event: KeyboardEvent) {
-    keys.delete(event.key);
-  }
-
-  function onPointerDown(event: PointerEvent) {
-    const bounds = canvas.getBoundingClientRect();
-    playerX = Math.max(16, Math.min(width - 16, event.clientX - bounds.left));
-    shoot();
-  }
-
-  function draw(time: number) {
-    if (!active || !context) return;
-    const delta = Math.min(0.04, (time - lastTime) / 1000 || 0);
-    lastTime = time;
-
-    if (keys.has('ArrowLeft') || keys.has('a') || keys.has('A')) playerX -= delta * 270;
-    if (keys.has('ArrowRight') || keys.has('d') || keys.has('D')) playerX += delta * 270;
-    playerX = Math.max(18, Math.min(width - 18, playerX));
-
-    context.clearRect(0, 0, width, height);
-    context.fillStyle = muted;
-    context.fillRect(0, 0, width, height);
-
-    targets.forEach((target) => {
-      if (!target.alive) return;
-      context.fillStyle = accent;
-      context.fillRect(target.x - 12, target.y - 10, 24, 20);
-      context.strokeStyle = ink;
-      context.lineWidth = 2;
-      context.strokeRect(target.x - 12, target.y - 10, 24, 20);
-    });
-
-    context.fillStyle = ink;
-    context.beginPath();
-    context.moveTo(playerX, height - 54);
-    context.lineTo(playerX - 16, height - 24);
-    context.lineTo(playerX + 16, height - 24);
-    context.closePath();
-    context.fill();
-
-    context.fillStyle = accent;
-    for (let index = bullets.length - 1; index >= 0; index -= 1) {
-      const bullet = bullets[index];
-      bullet.y -= delta * 420;
-      context.fillRect(bullet.x - 2, bullet.y - 8, 4, 12);
-      const hit = targets.find(
-        (target) => target.alive && Math.abs(target.x - bullet.x) < 18 && Math.abs(target.y - bullet.y) < 16,
-      );
-      if (hit) {
-        hit.alive = false;
-        score += 1;
-        onScore(score);
-        bullets.splice(index, 1);
-      } else if (bullet.y < 0) {
-        bullets.splice(index, 1);
+  function render() {
+    ctx.fillStyle = colors[0];
+    ctx.fillRect(0, 0, width, height);
+    targets.forEach((week, x) => week.forEach((target, y) => {
+      ctx.fillStyle = colors[1];
+      ctx.fillRect(gridX + x * cellWidth, gridY + y * cellHeight, 15, 27);
+      if (target.hp > 0) {
+        ctx.globalAlpha = 0.32 + target.level * 0.17;
+        ctx.fillStyle = colors[2];
+        ctx.fillRect(gridX + x * cellWidth, gridY + y * cellHeight, 15, 27);
+        ctx.globalAlpha = 1;
       }
-    }
-
-    if (targets.every((target) => !target.alive)) {
-      targets.forEach((target) => {
-        target.alive = true;
-      });
-    }
-    animationFrame = requestAnimationFrame(draw);
+    }));
+    ctx.fillStyle = colors[3];
+    ctx.fillRect(ship - 5, 455, 10, 32);
+    ctx.fillRect(ship - 18, 474, 36, 13);
+    ctx.fillStyle = colors[4];
+    bullets.forEach((bullet) => ctx.fillRect(bullet.x - 3, bullet.y - 12, 6, 18));
+    particles.forEach((particle) => ctx.fillRect(particle.x, particle.y, 5, 5));
   }
 
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('keyup', onKeyUp);
-  canvas.addEventListener('pointerdown', onPointerDown);
-  canvas.focus();
-  animationFrame = requestAnimationFrame(draw);
+  function tick(time: number) {
+    frame = 0;
+    if (!playing || !visible || document.hidden) { last = 0; return; }
+    const delta = Math.min(0.04, last ? (time - last) / 1000 : 0);
+    last = time;
+    cooldown = Math.max(0, cooldown - delta);
+    if (auto && cleared < total) {
+      const candidates = targets.flatMap((week, index) => week.some((target) => target.hp > 0) ? [gridX + index * cellWidth + 7] : []);
+      const destination = candidates.reduce((nearest, candidate) =>
+        Math.abs(candidate - ship) < Math.abs(nearest - ship) ? candidate : nearest, candidates[0]);
+      if (Math.abs(destination - ship) < 5) { ship = destination; shoot(); }
+      else ship += Math.sign(destination - ship) * Math.min(Math.abs(destination - ship), delta * 210);
+    } else if (!auto) {
+      ship += ((held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0)) * delta * 300;
+      if (held.has('fire')) shoot();
+    }
+    ship = Math.max(18, Math.min(width - 18, ship));
+    for (let index = bullets.length - 1; index >= 0; index--) {
+      const bullet = bullets[index];
+      const oldY = bullet.y;
+      bullet.y -= delta * 480;
+      const column = Math.floor((bullet.x - gridX) / cellWidth);
+      const week = targets[column];
+      let hit = false;
+      if (week && (bullet.x - gridX) % cellWidth < 15) {
+        for (let row = week.length - 1; row >= 0; row--) {
+          const target = week[row];
+          const bottom = gridY + row * cellHeight + 27;
+          if (target.hp > 0 && bullet.y - 12 <= bottom && oldY >= gridY + row * cellHeight) {
+            target.hp--;
+            if (!target.hp) {
+              score += target.level * 10;
+              cleared++;
+              for (let part = 0; part < 4; part++) {
+                particles.push({ x: bullet.x, y: bottom, vx: (part % 2 ? 1 : -1) * (35 + part * 12), vy: (part < 2 ? -1 : 1) * 55, life: 0.4 });
+              }
+              onUpdate(score, cleared);
+            }
+            hit = true;
+            break;
+          }
+        }
+      }
+      if (hit || bullet.y < 0) bullets.splice(index, 1);
+    }
+    for (let index = particles.length - 1; index >= 0; index--) {
+      const particle = particles[index];
+      particle.x += particle.vx * delta;
+      particle.y += particle.vy * delta;
+      particle.life -= delta;
+      if (particle.life <= 0) particles.splice(index, 1);
+    }
+    render();
+    frame = requestAnimationFrame(tick);
+  }
 
-  return () => {
-    active = false;
-    cancelAnimationFrame(animationFrame);
-    window.removeEventListener('resize', resize);
-    window.removeEventListener('keydown', onKeyDown);
-    window.removeEventListener('keyup', onKeyUp);
-    canvas.removeEventListener('pointerdown', onPointerDown);
-    keys.clear();
+  function schedule() {
+    if (playing && visible && !document.hidden && !frame) {
+      last = 0;
+      frame = requestAnimationFrame(tick);
+    } else if ((!playing || !visible || document.hidden) && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+      held.clear();
+    }
+  }
+
+  const onVisibility = () => schedule();
+  const themeObserver = new MutationObserver(() => { readColors(); render(); });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', onVisibility);
+  readColors();
+  reset();
+  resize();
+  schedule();
+
+  return {
+    reset,
+    setPlaying(value: boolean) { playing = value; schedule(); },
+    setVisible(value: boolean) { visible = value; schedule(); },
+    setAuto(value: boolean) { auto = value; held.clear(); },
+    setHeld(direction: Direction, value: boolean) { if (value) held.add(direction); else held.delete(direction); },
+    tap(direction: Direction) {
+      if (!playing || !visible || auto) return;
+      if (direction === 'fire') shoot();
+      else ship = Math.max(18, Math.min(width - 18, ship + (direction === 'left' ? -35 : 35)));
+      render();
+    },
+    destroy() {
+      playing = false;
+      schedule();
+      themeObserver.disconnect();
+      window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibility);
+      held.clear();
+    },
   };
 }

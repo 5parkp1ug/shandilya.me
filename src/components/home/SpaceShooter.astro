@@ -1,121 +1,150 @@
 ---
-import { Image } from 'astro:assets';
-import poster from '../../assets/space-shooter-poster.svg';
+import { getContributions } from '../../lib/github-contributions';
+import { profileConfig } from '../../lib/site-config';
+
+const username = profileConfig.handle.replace(/^@/, '');
+const { matrix, source } = await getContributions(username, process.env.GITHUB_TOKEN);
+const targetCount = matrix.flat().filter(Boolean).length;
 ---
 
-<section class="space-shooter" data-space-shooter aria-label="Space Shooter">
+<section class="space-shooter" data-space-shooter data-matrix={JSON.stringify(matrix)} aria-label="GitHub contributions Space Shooter">
+  <div class="space-shooter__hud">
+    <span>SCORE <strong data-game-score>0</strong></span>
+    <span>CLEARED <strong data-game-cleared>0</strong> / {targetCount}</span>
+    <button class="ui-button" type="button" data-game-play>PLAY</button>
+    <button class="ui-button" type="button" data-game-reset disabled>RESET</button>
+    <button class="ui-button" type="button" data-game-mode disabled aria-pressed="false">AUTO</button>
+  </div>
   <div class="space-shooter__screen">
-    <Image
-      class="space-shooter__poster"
-      src={poster}
-      alt="Static preview of a tiny space shooter: a ship facing a row of targets."
-      width={960}
-      height={540}
-    />
-    <canvas class="space-shooter__canvas" data-game-canvas width="960" height="540" hidden aria-label="Space Shooter game"></canvas>
-    <div class="space-shooter__hud" aria-hidden="true">1-BIT ARCADE / BUILD 001</div>
+    <svg class="space-shooter__poster" viewBox="0 0 960 540" role="img" aria-label={`Static contribution grid for ${username}${source === 'sample' ? ' (sample data)' : ''}`}>
+      <rect width="960" height="540" fill="var(--bg-surface)" />
+      {matrix.map((week, x) => week.map((level, y) => (
+        <g>
+          <rect x={12 + x * 18} y={48 + y * 32} width="15" height="27" fill="var(--border-subtle)" />
+          {level > 0 && <rect x={12 + x * 18} y={48 + y * 32} width="15" height="27" fill="var(--accent-green)" opacity={0.32 + level * 0.17} />}
+        </g>
+      )))}
+      <path d="M475 455h10v19h13v13h-36v-13h13z" fill="var(--accent-orange)" />
+    </svg>
+    <canvas class="space-shooter__canvas" data-game-canvas width="960" height="540" hidden tabindex="0" aria-label="Space Shooter game. Focus here and use arrow keys or A and D to move, space to fire."></canvas>
   </div>
-  <div class="space-shooter__controls">
-    <p class="space-shooter__status" data-game-status aria-live="polite">A tiny game, loaded only when you choose to play.</p>
-    <div class="space-shooter__buttons">
-      <button class="ui-button" type="button" data-game-start>PLAY</button>
-      <button class="ui-button" type="button" data-game-stop hidden>STOP</button>
-      <span class="space-shooter__score" data-game-score hidden>Score <span class="tabular-nums">0</span></span>
-    </div>
-    <p class="space-shooter__instructions">Move with ← / → or A / D. Fire with Space or tap the screen.</p>
-    <p class="space-shooter__reduced" data-reduced-motion-message hidden>
-      The playable game is disabled while reduced motion is on. The static preview remains available.
-    </p>
+  <div class="space-shooter__touch" data-game-touch hidden aria-label="Game controls">
+    <button class="ui-button" type="button" data-game-direction="left" aria-label="Move left">←</button>
+    <button class="ui-button" type="button" data-game-direction="right" aria-label="Move right">→</button>
+    <button class="ui-button" type="button" data-game-direction="fire">FIRE</button>
   </div>
+  <p class="space-shooter__source">{source === 'sample' ? 'Sample contribution data; GitHub calendar unavailable.' : `GitHub contributions for ${username}.`}</p>
+  <p class="space-shooter__status" data-game-status aria-live="polite">Press PLAY to start the auto demo.</p>
+  <p class="space-shooter__instructions">Switch to MANUAL and focus the game to move with ← / → or A / D and fire with Space. Touch controls are also available.</p>
 </section>
 
 <script>
+  import type { ContributionMatrix } from '../../lib/github-contributions';
+  type Game = ReturnType<typeof import('../../lib/space-shooter').mountSpaceShooter>;
+  type Direction = 'left' | 'right' | 'fire';
+
   function initializeSpaceShooter() {
     document.querySelectorAll<HTMLElement>('[data-space-shooter]').forEach((root) => {
       if (root.dataset.gameReady) return;
-      root.dataset.gameReady = 'true';
-      const start = root.querySelector<HTMLButtonElement>('[data-game-start]');
-      const stop = root.querySelector<HTMLButtonElement>('[data-game-stop]');
+      const play = root.querySelector<HTMLButtonElement>('[data-game-play]');
+      const reset = root.querySelector<HTMLButtonElement>('[data-game-reset]');
+      const mode = root.querySelector<HTMLButtonElement>('[data-game-mode]');
       const canvas = root.querySelector<HTMLCanvasElement>('[data-game-canvas]');
       const poster = root.querySelector<HTMLElement>('.space-shooter__poster');
       const status = root.querySelector<HTMLElement>('[data-game-status]');
       const score = root.querySelector<HTMLElement>('[data-game-score]');
-      const scoreValue = score?.querySelector<HTMLElement>('span');
-      const reducedMessage = root.querySelector<HTMLElement>('[data-reduced-motion-message]');
-      if (!start || !stop || !canvas || !poster || !status || !score || !scoreValue || !reducedMessage) return;
-      const startButton = start;
-      const stopButton = stop;
-      const gameCanvas = canvas;
-      const posterImage = poster;
-      const gameStatus = status;
-      const gameScore = score;
-      const gameScoreValue = scoreValue;
-      const reducedMotionMessage = reducedMessage;
-
-      const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+      const cleared = root.querySelector<HTMLElement>('[data-game-cleared]');
+      const touch = root.querySelector<HTMLElement>('[data-game-touch]');
+      if (!play || !reset || !mode || !canvas || !poster || !status || !score || !cleared || !touch || !root.dataset.matrix) return;
+      root.dataset.gameReady = 'true';
+      const matrix: ContributionMatrix = JSON.parse(root.dataset.matrix);
       const controller = new AbortController();
-      let stopGame: (() => void) | undefined;
-      let currentScore = 0;
+      const { signal } = controller;
+      let game: Game | undefined;
+      let playing = false;
+      let manual = false;
+      let observer: IntersectionObserver | undefined;
 
-      function stopPlaying(message: string) {
-        stopGame?.();
-        stopGame = undefined;
-        gameCanvas.hidden = true;
-        posterImage.hidden = false;
-        startButton.hidden = false;
-        stopButton.hidden = true;
-        gameScore.hidden = true;
-        gameStatus.textContent = message;
-      }
-
-      const onMotionChange = () => {
-        startButton.disabled = motionPreference.matches;
-        reducedMotionMessage.hidden = !motionPreference.matches;
-        if (motionPreference.matches && stopGame) {
-          stopPlaying('Game paused because reduced motion is enabled.');
+      play.addEventListener('click', async () => {
+        if (!game) {
+          play.disabled = true;
+          try {
+            const { mountSpaceShooter } = await import('../../lib/space-shooter');
+            if (signal.aborted || !root.isConnected) return;
+            poster.setAttribute('hidden', '');
+            canvas.hidden = false;
+            game = mountSpaceShooter(canvas, matrix, (nextScore, nextCleared) => {
+              score.textContent = String(nextScore);
+              cleared.textContent = String(nextCleared);
+            });
+            if ('IntersectionObserver' in window) {
+              observer = new IntersectionObserver(([entry]) => game?.setVisible(entry.isIntersecting));
+              observer.observe(root);
+            }
+            reset.disabled = false;
+            mode.disabled = false;
+            playing = true;
+          } catch (error) {
+            poster.removeAttribute('hidden');
+            canvas.hidden = true;
+            status.textContent = 'The game could not start. The static grid remains available.';
+            console.error('Unable to start Space Shooter.', error);
+          } finally {
+            play.disabled = false;
+          }
+        } else {
+          playing = !playing;
+          game.setPlaying(playing);
         }
+        if (game) {
+          play.textContent = playing ? 'PAUSE' : 'PLAY';
+          status.textContent = playing ? `${manual ? 'Manual game' : 'Auto demo'} running.` : 'Game paused.';
+        }
+      }, { signal });
+      reset.addEventListener('click', () => { game?.reset(); status.textContent = 'Game reset.'; }, { signal });
+      mode.addEventListener('click', () => {
+        manual = !manual;
+        game?.setAuto(!manual);
+        mode.textContent = manual ? 'MANUAL' : 'AUTO';
+        mode.setAttribute('aria-pressed', String(manual));
+        touch.hidden = !manual;
+        status.textContent = manual ? 'Manual mode. Focus the game screen to use the keyboard.' : 'Auto demo mode.';
+      }, { signal });
+      const keyDirection = (key: string): Direction | undefined => {
+        if (key === 'ArrowLeft' || key.toLowerCase() === 'a') return 'left';
+        if (key === 'ArrowRight' || key.toLowerCase() === 'd') return 'right';
+        if (key === ' ' || key === 'Spacebar') return 'fire';
       };
-
-      onMotionChange();
-      motionPreference.addEventListener('change', onMotionChange, { signal: controller.signal });
-      root.addEventListener('click', async (event) => {
-        const origin = event.target;
-        if (!(origin instanceof Element)) return;
-        if (origin.closest('[data-game-stop]')) {
-          stopPlaying('Game stopped. The static preview is ready.');
-          return;
+      for (const eventName of ['keydown', 'keyup'] as const) {
+        canvas.addEventListener(eventName, (event) => {
+          const direction = keyDirection(event.key);
+          if (!manual || !direction) return;
+          event.preventDefault();
+          game?.setHeld(direction, eventName === 'keydown');
+        }, { signal });
+      }
+      canvas.addEventListener('blur', () => {
+        for (const direction of ['left', 'right', 'fire'] as const) game?.setHeld(direction, false);
+      }, { signal });
+      touch.querySelectorAll<HTMLButtonElement>('[data-game-direction]').forEach((button) => {
+        const direction = button.dataset.gameDirection as Direction;
+        button.addEventListener('pointerdown', (event) => {
+          button.setPointerCapture(event.pointerId);
+          game?.setHeld(direction, true);
+        }, { signal });
+        for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+          button.addEventListener(eventName, () => game?.setHeld(direction, false), { signal });
         }
-        if (!origin.closest('[data-game-start]') || motionPreference.matches || stopGame) return;
-
-        try {
-          const { mountSpaceShooter } = await import('../../lib/space-shooter');
-          if (motionPreference.matches || !root.isConnected) return;
-          startButton.hidden = true;
-          stopButton.hidden = false;
-          posterImage.hidden = true;
-          gameCanvas.hidden = false;
-          gameScore.hidden = false;
-          currentScore = 0;
-          gameScoreValue.textContent = String(currentScore);
-          gameStatus.textContent = 'Game running. Clear the targets!';
-          stopGame = mountSpaceShooter(gameCanvas, (nextScore) => {
-            currentScore = nextScore;
-            gameScoreValue.textContent = String(currentScore);
-            if (nextScore > 0) gameStatus.textContent = `Score ${nextScore}. Keep going!`;
-          });
-        } catch (error) {
-          stopPlaying('The game could not start. The static preview is still available.');
-          console.error('Unable to start Space Shooter.', error);
-        }
-      }, { signal: controller.signal });
+        button.addEventListener('click', (event) => { if (event.detail === 0) game?.tap(direction); }, { signal });
+      });
       document.addEventListener('astro:before-swap', () => {
-        delete root.dataset.gameReady;
-        stopGame?.();
+        observer?.disconnect();
+        game?.destroy();
         controller.abort();
-      }, { once: true, signal: controller.signal });
+        delete root.dataset.gameReady;
+      }, { once: true, signal });
     });
   }
-
   document.addEventListener('astro:page-load', initializeSpaceShooter);
   initializeSpaceShooter();
 </script>

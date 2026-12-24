@@ -10,7 +10,12 @@ const currentPath = normalizePagePath(Astro.url.pathname);
 <header class="site-header">
   <div class="site-header__inner shell-container">
     <a class="site-brand" href="/" aria-label={`${profileConfig.name} home`}>
-      <span class="site-brand__mark" aria-hidden="true">S</span>
+      <span class="site-brand__mark" aria-hidden="true">
+        <svg viewBox="18 18 64 66" width="22" height="22" fill="currentColor">
+          <path fill-rule="evenodd" d="M20 20H47V82L38 73V54L29 45V64L20 55V20ZM29 30V34L38 43V30H29Z" />
+          <path d="M53 20H80V45L71 36V30H62V34L80 52V55L53 82V43L62 52V62L70 54L53 37V20Z" />
+        </svg>
+      </span>
       {profileConfig.name}
     </a>
     <nav class="site-nav" aria-label="Primary navigation">

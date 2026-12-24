@@ -11,6 +11,7 @@ import DiagramLightbox from '../../components/blog/DiagramLightbox.astro';
 import ReadingProgress from '../../components/blog/ReadingProgress.astro';
 import TableOfContents from '../../components/blog/TableOfContents.astro';
 import ViewCount from '../../components/blog/ViewCount.astro';
+import PixelStar from '../../components/art/PixelStar.astro';
 import Callout from '../../components/mdx/Callout.astro';
 import Badge from '../../components/ui/Badge.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -92,9 +93,10 @@ const hasGiscus = Object.values(giscus).every((value) => typeof value === 'strin
     <div class="bg-grid post-hero">
       <div class:list={['post-header-layout', hasToc && 'post-header-layout--toc']}>
         <header class="post-header">
-          <a class="post-header__back" href="/blog">← Back to Blog</a>
+          <a class="ui-button post-header__back" href="/blog">← Back to Blog</a>
           <div class="post-header__labels">
             <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}>{entry.data.category}</Badge>
+            <PixelStar size={16} class="post-header__star" />
           </div>
           <h1>{entry.data.title}</h1>
           <p class="post-header__description">{entry.data.description}</p>

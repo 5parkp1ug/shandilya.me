@@ -1,4 +1,5 @@
 .ui-button,
+.site-brand__mark,
 :is(a, button, [role='button']).ui-badge--shadow,
 :is(a, button).ui-card,
 .ui-card--clickable {
@@ -6,6 +7,11 @@
 }
 
 @media (hover: hover) {
+  .site-brand:hover .site-brand__mark {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--shadow-ink);
+  }
+
   .ui-button:not(:disabled):not([aria-disabled='true']):hover,
   :is(a, button, [role='button']).ui-badge--shadow:hover,
   :is(a, button):hover .ui-badge--shadow,
@@ -13,6 +19,11 @@
   .ui-card--clickable:hover {
     transform: translate(-1px, -1px);
     box-shadow: 4px 4px 0 var(--shadow-ink);
+  }
+
+  .site-brand:active .site-brand__mark {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--shadow-ink);
   }
 
   :is(a, button).ui-card:hover,
@@ -63,6 +74,7 @@
   }
 
   .ui-button,
+  .site-brand__mark,
   :is(a, button, [role='button']).ui-badge--shadow,
   :is(a, button).ui-card,
   .ui-card--clickable,

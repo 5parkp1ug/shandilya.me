@@ -362,17 +362,15 @@ video {
 
 .site-brand__mark {
   display: inline-grid;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 34px;
+  height: 34px;
   margin-inline-end: 0.3rem;
   place-items: center;
   border: var(--border-thick) solid var(--ink-primary);
-  background: var(--accent-yellow);
+  background: var(--accent-orange);
   box-shadow: var(--shadow-sm);
-  color: var(--accent-yellow-ink);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  vertical-align: 0.05em;
+  color: var(--accent-orange-ink);
+  vertical-align: middle;
 }
 
 .site-nav {
@@ -772,41 +770,39 @@ video {
 }
 
 .space-shooter__hud {
-  position: absolute;
-  inset: 0.4rem auto auto 0.5rem;
-  padding: 0.2rem 0.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.5rem;
+  border: var(--border-thick) solid var(--ink-primary);
   background: var(--bg-surface);
   color: var(--ink-primary);
   font-family: var(--font-mono);
-  font-size: clamp(0.55rem, 1.8vw, 0.7rem);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.space-shooter__controls {
-  display: grid;
-  gap: 0.5rem;
+.space-shooter__hud .ui-button {
+  font-size: 0.7rem;
 }
 
-.space-shooter__controls p {
+.space-shooter__status,
+.space-shooter__source,
+.space-shooter__instructions {
   margin: 0;
   color: var(--ink-muted);
   font-size: 0.85rem;
 }
 
-.space-shooter__buttons {
+.space-shooter__touch {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 0.6rem;
+  touch-action: manipulation;
 }
 
-.space-shooter__score {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.space-shooter__score[hidden],
-.space-shooter__reduced[hidden] {
+.space-shooter__touch[hidden] {
   display: none;
 }
 
@@ -1172,7 +1168,7 @@ video {
 .post-hero {
   position: relative;
   isolation: isolate;
-  padding-block: clamp(2.5rem, 6vw, 5rem);
+  padding-block: clamp(2.5rem, 6vw, 5rem) 1.5rem;
 }
 
 .post-header-layout {
@@ -1200,7 +1196,21 @@ video {
 .post-header__labels {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
+}
+
+.post-header__star {
+  color: var(--accent-orange);
+}
+
+.post-header::after {
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin-block-start: 1.5rem;
+  background: var(--accent-orange);
+  content: '';
 }
 
 .post-header__description {
@@ -1275,6 +1285,10 @@ video {
 
 .post-header-layout {
   margin-block-start: 0;
+}
+
+.post-content-layout {
+  margin-block-start: 1rem;
 }
 
 .post-content {
@@ -3008,6 +3022,7 @@ video {
     display: block;
     grid-column: 2;
     grid-row: 1;
+    margin-block-start: -1rem;
     max-height: calc(100vh - 7rem);
     overflow-y: auto;
   }
