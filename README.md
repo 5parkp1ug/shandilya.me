@@ -2,7 +2,11 @@
 
 MDX posts can use `<CodeTabs filename="src/lib/config.ts">` around fenced code examples. The filename is optional; the tabs and copy button operate on the selected example.
 
+Blog posts use `category: tech` or `category: life`; use tags for more specific topics.
+
 Blog frontmatter may include a `tldr` summary. It appears only when it differs from the post description.
 
 The homepage Space Shooter loads the GitHub contribution calendar for the profile handle at build time. Set `GITHUB_TOKEN` for GitHub's authenticated GraphQL calendar; without it the public calendar is used. If GitHub is unavailable, the build uses a clearly labeled deterministic sample. The game loads only after PLAY; automatic play pauses off-screen.
+
+The stats globe loads on entering the viewport and marks approximate country centers from the cached snapshot. It pauses off-screen and respects reduced-motion preferences; drag or use the arrow keys to rotate it.
 

@@ -92,7 +92,6 @@
   }
 
   .experience-entry__mark,
-  .stats-globe__dot,
   .stats-skeleton {
     animation: none !important;
   }

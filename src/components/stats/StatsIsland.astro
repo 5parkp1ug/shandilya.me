@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import snapshotImport from '../../data/stats-snapshot.json';
 import { getUmamiConfig } from '../../lib/adapters/views';
 import { siteConfig } from '../../lib/site-config';
+import Card from '../ui/Card.astro';
 
 interface CountItem {
   label: string;
@@ -204,6 +205,12 @@ const maxMonthly = Math.max(...data.monthly.map((item) => item.views), 1);
 const maxYearly = Math.max(...data.yearly.map((item) => item.views), 1);
 const maxReferrer = Math.max(...data.referrers.map((item) => item.views), 1);
 const maxCountry = Math.max(...data.countries.map((item) => item.views), 1);
+const kpis = [
+  { label: 'PAGE VIEWS', value: data.pageviews, accent: 'orange' },
+  { label: 'VISITORS', value: data.visitors, accent: 'green' },
+  { label: 'PUBLISHED POSTS', value: publicPosts.length, accent: 'yellow' },
+  { label: 'PUBLISHED GUIDES', value: publicGuides.length, accent: 'purple' },
+] as const;
 ---
 
 <div class="stats-live" data-stats-status={status}>
@@ -213,15 +220,17 @@ const maxCountry = Math.max(...data.countries.map((item) => item.views), 1);
   </div>
 
   <div class="stats-kpis" aria-label="Public statistics summary">
-    <section class="stats-kpi"><span>PAGE VIEWS</span><strong class="tabular-nums">{data.pageviews.toLocaleString('en-US')}</strong></section>
-    <section class="stats-kpi"><span>VISITORS</span><strong class="tabular-nums">{data.visitors.toLocaleString('en-US')}</strong></section>
-    <section class="stats-kpi"><span>PUBLISHED POSTS</span><strong class="tabular-nums">{publicPosts.length}</strong></section>
-    <section class="stats-kpi"><span>PUBLISHED GUIDES</span><strong class="tabular-nums">{publicGuides.length}</strong></section>
+    {kpis.map((item) => (
+      <Card class="stats-kpi" headerAccent={item.accent} aria-label={item.label}>
+        <span slot="header">{item.label}</span>
+        <strong class="tabular-nums">{item.value.toLocaleString('en-US')}</strong>
+      </Card>
+    ))}
   </div>
 
   <div class="stats-ranking-grid">
-    <section class="stats-ranking" aria-labelledby="top-posts-title">
-      <h2 id="top-posts-title">Top posts</h2>
+    <Card class="stats-ranking" headerAccent="green" aria-labelledby="top-posts-title">
+      <h2 slot="header" id="top-posts-title">Top posts</h2>
       <ol>
         {data.topPosts.map((item, index) => (
           <li>
@@ -231,9 +240,9 @@ const maxCountry = Math.max(...data.countries.map((item) => item.views), 1);
           </li>
         ))}
       </ol>
-    </section>
-    <section class="stats-ranking" aria-labelledby="top-guides-title">
-      <h2 id="top-guides-title">Top guides</h2>
+    </Card>
+    <Card class="stats-ranking" headerAccent="purple" aria-labelledby="top-guides-title">
+      <h2 slot="header" id="top-guides-title">Top guides</h2>
       <ol>
         {data.topGuides.map((item, index) => (
           <li>
@@ -243,17 +252,12 @@ const maxCountry = Math.max(...data.countries.map((item) => item.views), 1);
           </li>
         ))}
       </ol>
-    </section>
+    </Card>
   </div>
 
   <div class="stats-detail-grid">
-    <section class="stats-globe-section" aria-labelledby="stats-globe-title">
-      <h2 id="stats-globe-title">Top countries</h2>
-      <div class="stats-globe" aria-hidden="true">
-        <span class="stats-globe__dot stats-globe__dot--one"></span>
-        <span class="stats-globe__dot stats-globe__dot--two"></span>
-        <span class="stats-globe__dot stats-globe__dot--three"></span>
-      </div>
+    <Card class="stats-globe-section" headerAccent="yellow" aria-labelledby="stats-countries-title">
+      <h2 slot="header" id="stats-countries-title">Top countries</h2>
       <table class="stats-table">
         <caption class="visually-hidden">Country view totals</caption>
         <thead><tr><th scope="col">Country</th><th scope="col">Views</th></tr></thead>
@@ -274,10 +278,10 @@ const maxCountry = Math.max(...data.countries.map((item) => item.views), 1);
           </div>
         ))}
       </div>
-    </section>
+    </Card>
 
-    <section class="stats-referrers" aria-labelledby="stats-referrers-title">
-      <h2 id="stats-referrers-title">Referrers</h2>
+    <Card class="stats-referrers" headerAccent="orange" aria-labelledby="stats-referrers-title">
+      <h2 slot="header" id="stats-referrers-title">Referrers</h2>
       <table class="stats-table">
         <caption class="visually-hidden">Referrer totals</caption>
         <thead><tr><th scope="col">Source</th><th scope="col">Views</th></tr></thead>
@@ -299,12 +303,12 @@ const maxCountry = Math.max(...data.countries.map((item) => item.views), 1);
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   </div>
 
   <div class="stats-trends">
-    <section aria-labelledby="monthly-title">
-      <h2 id="monthly-title">Monthly trend</h2>
+    <Card class="stats-trend" headerAccent="green" aria-labelledby="monthly-title">
+      <h2 slot="header" id="monthly-title">Monthly trend</h2>
       <div class="stats-bars stats-bars--monthly">
         {data.monthly.map((item) => (
           <div>
@@ -314,9 +318,9 @@ const maxCountry = Math.max(...data.countries.map((item) => item.views), 1);
           </div>
         ))}
       </div>
-    </section>
-    <section aria-labelledby="yearly-title">
-      <h2 id="yearly-title">Yearly totals</h2>
+    </Card>
+    <Card class="stats-trend" headerAccent="purple" aria-labelledby="yearly-title">
+      <h2 slot="header" id="yearly-title">Yearly totals</h2>
       <div class="stats-bars stats-bars--yearly">
         {data.yearly.map((item) => (
           <div>
@@ -326,6 +330,6 @@ const maxCountry = Math.max(...data.countries.map((item) => item.views), 1);
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   </div>
 </div>

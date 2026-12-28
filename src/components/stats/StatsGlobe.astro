@@ -1,0 +1,219 @@
+---
+import snapshot from '../../data/stats-snapshot.json';
+import Card from '../ui/Card.astro';
+
+const locations: Record<string, [number, number]> = {
+  'united states': [39.8, -98.6],
+  us: [39.8, -98.6],
+  india: [22.6, 79.0],
+  in: [22.6, 79.0],
+  germany: [51.2, 10.4],
+  de: [51.2, 10.4],
+};
+const pins = snapshot.countries.flatMap(({ label }) => {
+  const location = locations[label.toLowerCase().trim()];
+  return location ? [{ label, location }] : [];
+});
+---
+
+<Card class="stats-globe-card" headerAccent="orange" aria-labelledby="stats-globe-title">
+  <h2 slot="header" id="stats-globe-title">Audience globe</h2>
+  <div class="stats-globe-layout" data-stats-globe data-pins={JSON.stringify(pins)}>
+    <div class="stats-globe-frame">
+      <div class="stats-globe-placeholder" data-globe-placeholder aria-hidden="true"></div>
+      <canvas class="stats-globe-canvas" data-globe-canvas tabindex="0" role="img"
+        aria-label="Interactive globe showing approximate snapshot country locations. Drag or use arrow keys to rotate."
+        aria-describedby="stats-globe-instructions"></canvas>
+    </div>
+    <div class="stats-globe-info">
+      <p id="stats-globe-instructions">Drag or use arrow keys to rotate. Pins mark approximate country centers from the cached snapshot, not individual visitors.</p>
+      <p class="section-header__eyebrow">Snapshot locations</p>
+      {pins.length ? (
+        <ul class="stats-globe-legend">
+          {pins.map((pin) => <li>{pin.label}</li>)}
+        </ul>
+      ) : <p>No mapped snapshot locations available.</p>}
+      <p class="stats-globe-status" data-globe-status aria-live="polite"></p>
+    </div>
+  </div>
+</Card>
+
+<script>
+  import type { Globe, COBEOptions } from 'cobe';
+
+  type Pin = { location: [number, number] };
+
+  function initializeGlobes() {
+    document.querySelectorAll<HTMLElement>('[data-stats-globe]').forEach((root) => {
+      if (root.dataset.globeReady) return;
+      const canvasElement = root.querySelector<HTMLCanvasElement>('[data-globe-canvas]');
+      const placeholderElement = root.querySelector<HTMLElement>('[data-globe-placeholder]');
+      const statusElement = root.querySelector<HTMLElement>('[data-globe-status]');
+      if (!canvasElement || !placeholderElement || !statusElement || !root.dataset.pins) return;
+      const canvas = canvasElement;
+      const placeholder = placeholderElement;
+      const status = statusElement;
+      root.dataset.globeReady = 'true';
+      if (!('IntersectionObserver' in window) || !('ResizeObserver' in window)) {
+        status.textContent = 'Interactive globe unavailable. Snapshot locations are listed above.';
+        return;
+      }
+      const pins: Pin[] = JSON.parse(root.dataset.pins);
+      const controller = new AbortController();
+      const { signal } = controller;
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      let globe: Globe | undefined;
+      let visible = false;
+      let loading = false;
+      let failed = false;
+      let frame = 0;
+      let lastTime = 0;
+      let phi = 0.6;
+      let theta = 0.25;
+      let velocity = 0;
+      let lastSize = 0;
+      let paletteDirty = true;
+      let pointer: { id: number; x: number; y: number; time: number } | undefined;
+
+      function color(name: string): [number, number, number] {
+        const values = getComputedStyle(root).getPropertyValue(name).trim().split(/\s+/).map(Number);
+        if (values.length !== 3 || values.some((value) => !Number.isFinite(value))) {
+          throw new Error(`Invalid globe color token: ${name}`);
+        }
+        return [values[0], values[1], values[2]];
+      }
+
+      function palette(): Pick<COBEOptions, 'dark' | 'baseColor' | 'mapColor' | 'markerColor' | 'glowColor'> {
+        return {
+          dark: document.documentElement.dataset.theme === 'terminal' ? 1 : 0,
+          baseColor: color('--globe-base-rgb'),
+          mapColor: color('--globe-dots-rgb'),
+          markerColor: color('--globe-marker-rgb'),
+          glowColor: color('--globe-glow-rgb'),
+        };
+      }
+
+      function draw() {
+        if (!globe || !visible || document.hidden) return;
+        const size = Math.max(1, Math.round(canvas.getBoundingClientRect().width));
+        const dimensions = size !== lastSize ? { width: size, height: size } : {};
+        const colors = paletteDirty ? palette() : {};
+        lastSize = size;
+        paletteDirty = false;
+        globe.update({ ...dimensions, phi, theta, ...colors });
+      }
+
+      function tick(time: number) {
+        frame = 0;
+        if (!globe || !visible || document.hidden || motion.matches) { lastTime = 0; return; }
+        const delta = Math.min(0.05, lastTime ? (time - lastTime) / 1000 : 0);
+        lastTime = time;
+        if (!pointer) {
+          phi += (0.06 + velocity) * delta;
+          velocity *= Math.exp(-4 * delta);
+        }
+        draw();
+        frame = requestAnimationFrame(tick);
+      }
+
+      function schedule() {
+        if (globe && visible && !document.hidden && !motion.matches) {
+          if (!frame) { lastTime = 0; frame = requestAnimationFrame(tick); }
+        } else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          lastTime = 0;
+        }
+      }
+
+      async function mount() {
+        if (!visible || document.hidden || loading || failed || globe) return;
+        loading = true;
+        try {
+          const { default: createGlobe } = await import('cobe');
+          if (signal.aborted || !visible || document.hidden) return;
+          const context = canvas.getContext('webgl2', { alpha: true, stencil: false, antialias: true, depth: false })
+            ?? canvas.getContext('webgl', { alpha: true, stencil: false, antialias: true, depth: false });
+          if (!context) throw new Error('WebGL is unavailable.');
+          const size = Math.max(1, Math.round(canvas.getBoundingClientRect().width));
+          globe = createGlobe(canvas, {
+            width: size, height: size, devicePixelRatio: Math.min(devicePixelRatio || 1, 1.5),
+            phi, theta, mapSamples: 12000, mapBrightness: 1, diffuse: 1,
+            shading: 0, mapFade: 0.15, markerElevation: 0, scale: 0.9,
+            markers: pins.map(({ location }) => ({ location, size: 0.06 })),
+            ...palette(),
+          });
+          lastSize = size;
+          paletteDirty = false;
+          placeholder.hidden = true;
+          draw();
+          schedule();
+        } catch (error) {
+          failed = true;
+          status.textContent = 'Interactive globe unavailable. Snapshot locations are listed above.';
+          console.error('Unable to initialize the stats globe.', error);
+        } finally {
+          loading = false;
+          if (!globe && visible && !document.hidden && !failed && !signal.aborted) void mount();
+        }
+      }
+
+      const intersection = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) { void mount(); draw(); }
+        schedule();
+      });
+      intersection.observe(root);
+      const resize = new ResizeObserver(() => draw());
+      resize.observe(canvas);
+      const theme = new MutationObserver(() => { paletteDirty = true; draw(); });
+      theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) { void mount(); draw(); }
+        schedule();
+      }, { signal });
+      motion.addEventListener('change', () => { velocity = 0; draw(); schedule(); }, { signal });
+
+      canvas.addEventListener('pointerdown', (event) => {
+        if (!globe) return;
+        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+        velocity = 0;
+        canvas.setPointerCapture(event.pointerId);
+      }, { signal });
+      canvas.addEventListener('pointermove', (event) => {
+        if (!pointer || pointer.id !== event.pointerId) return;
+        const dx = event.clientX - pointer.x;
+        const dy = event.clientY - pointer.y;
+        phi += dx * 0.008;
+        theta = Math.max(-1.2, Math.min(1.2, theta + dy * 0.008));
+        velocity = motion.matches ? 0 : Math.max(-2, Math.min(2, dx * 8 / Math.max(16, event.timeStamp - pointer.time)));
+        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+        draw();
+      }, { signal });
+      for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+        canvas.addEventListener(eventName, () => { pointer = undefined; }, { signal });
+      }
+      canvas.addEventListener('keydown', (event) => {
+        if (!globe || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === 'ArrowLeft') phi -= 0.15;
+        if (event.key === 'ArrowRight') phi += 0.15;
+        if (event.key === 'ArrowUp') theta = Math.max(-1.2, theta - 0.15);
+        if (event.key === 'ArrowDown') theta = Math.min(1.2, theta + 0.15);
+        velocity = 0;
+        draw();
+      }, { signal });
+      document.addEventListener('astro:before-swap', () => {
+        controller.abort();
+        intersection.disconnect();
+        resize.disconnect();
+        theme.disconnect();
+        if (frame) cancelAnimationFrame(frame);
+        globe?.destroy();
+        delete root.dataset.globeReady;
+      }, { once: true, signal });
+    });
+  }
+  document.addEventListener('astro:page-load', initializeGlobes);
+  initializeGlobes();
+</script>

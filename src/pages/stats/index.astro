@@ -2,21 +2,32 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import StatsIsland from '../../components/stats/StatsIsland.astro';
+import StatsGlobe from '../../components/stats/StatsGlobe.astro';
+import Card from '../../components/ui/Card.astro';
+import SectionDivider from '../../components/ui/SectionDivider.astro';
 ---
 
 <BaseLayout title="Stats" description="Public page, guide, and audience totals.">
+  <div class="bg-grid">
+    <div class="shell-container feature-page stats-hero">
+      <SectionHeader
+        title="STATS."
+        eyebrow="Public traffic"
+        description="A lightweight public view of where published work is being read."
+      />
+    </div>
+  </div>
+  <SectionDivider to="--bg-canvas" />
+  <div class="bg-plain">
   <div class="shell-container feature-page stats-page">
-    <SectionHeader
-      title="STATS."
-      eyebrow="Public traffic"
-      description="A lightweight public view of where published work is being read."
-    />
     <aside class="stats-methodology" aria-label="Stats methodology">
       <p class="section-header__eyebrow">Methodology</p>
       <p>
         These totals reflect Umami page opens for public routes. They do not attempt to measure individual attention, scroll depth, or reading completion.
       </p>
     </aside>
+
+    <StatsGlobe />
 
     <StatsIsland server:defer>
       <div slot="fallback" class="stats-fallback" aria-label="Loading public statistics">
@@ -25,24 +36,25 @@ import StatsIsland from '../../components/stats/StatsIsland.astro';
           <span class="stats-skeleton stats-skeleton--short"></span>
         </div>
         <div class="stats-kpis" aria-hidden="true">
-          {Array.from({ length: 4 }).map(() => (
-            <section class="stats-kpi">
-              <span class="stats-skeleton stats-skeleton--label"></span>
+          {(['orange', 'green', 'yellow', 'purple'] as const).map((accent) => (
+            <Card class="stats-kpi" headerAccent={accent}>
+              <span slot="header" class="stats-skeleton stats-skeleton--label"></span>
               <strong class="stats-skeleton stats-skeleton--value"></strong>
-            </section>
+            </Card>
           ))}
         </div>
         <div class="stats-fallback__tables">
           {Array.from({ length: 2 }).map(() => (
-            <div class="stats-ranking" aria-hidden="true">
-              <span class="stats-skeleton stats-skeleton--heading"></span>
+            <Card class="stats-ranking" headerAccent="orange" aria-hidden="true">
+              <span slot="header" class="stats-skeleton stats-skeleton--heading"></span>
               {Array.from({ length: 4 }).map(() => (
                 <span class="stats-skeleton stats-skeleton--row"></span>
               ))}
-            </div>
+            </Card>
           ))}
         </div>
       </div>
     </StatsIsland>
+  </div>
   </div>
 </BaseLayout>
