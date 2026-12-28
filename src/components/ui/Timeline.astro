@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'ol'>;
+const { class: className, ...attrs } = Astro.props;
+---
+<ol class:list={['bp-timeline', className]} {...attrs}><slot /></ol>

@@ -1,0 +1,5 @@
+---
+interface Props { href: string; label: string; active?: boolean; }
+const { href, label, active = false } = Astro.props;
+---
+<li><a href={href} data-label={label} aria-current={active ? 'page' : undefined}><span>{label}</span></a></li>

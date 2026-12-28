@@ -5,6 +5,10 @@ import Card from '../../components/ui/Card.astro';
 import SectionDivider from '../../components/ui/SectionDivider.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import { experienceConfig, profileConfig } from '../../lib/site-config';
+import Timeline from '../../components/ui/Timeline.astro';
+import TimelineItem from '../../components/ui/TimelineItem.astro';
+import TimelineNode from '../../components/ui/TimelineNode.astro';
+import TimelineContent from '../../components/ui/TimelineContent.astro';
 
 const orderedExperience = [...experienceConfig.items].sort((left, right) =>
   right.start.localeCompare(left.start),
@@ -51,14 +55,15 @@ const bioParts = profileConfig.bio.match(/^(\S+(?:\s+\S+)?)([\s\S]*)$/);
         <p class="section-header__eyebrow">Work history</p>
         <h2 id="experience-title">Experience timeline</h2>
       </div>
-      <ol class="experience-timeline">
+      <Timeline class="experience-timeline">
         {orderedExperience.map((item, index) => (
-          <li class="experience-entry">
-            <div class="experience-entry__rail">
+          <TimelineItem class="experience-entry">
+            <TimelineNode>
               <span class:list={['experience-entry__mark', `accent-${accents[index % accents.length]}`]} aria-hidden="true" data-logo-key={item.logoKey}>
                 {item.company.slice(0, 1)}
               </span>
-            </div>
+            </TimelineNode>
+            <TimelineContent>
             <Card class="experience-entry__body" headerAccent={accents[index % accents.length]}>
               <div slot="header" class="experience-entry__heading">
                 <div>
@@ -74,9 +79,10 @@ const bioParts = profileConfig.bio.match(/^(\S+(?:\s+\S+)?)([\s\S]*)$/);
                 {item.bullets.map((bullet) => <li>{bullet}</li>)}
               </ul>
             </Card>
-          </li>
+            </TimelineContent>
+          </TimelineItem>
         ))}
-      </ol>
+      </Timeline>
     </section>
 
     <section class="hire-me" id="hire-me" aria-labelledby="hire-me-title">

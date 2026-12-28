@@ -41,11 +41,13 @@
 
     const theme = root.dataset.theme === 'terminal' ? 'paper' : 'terminal';
     root.dataset.theme = theme;
+    root.dataset.bpPalette = theme;
     storeTheme(theme);
     updateThemeToggle();
     document.dispatchEvent(new CustomEvent('site:theme-change', { detail: { theme } }));
   });
 
   document.addEventListener('astro:page-load', updateThemeToggle);
+  document.addEventListener('site:theme-change', updateThemeToggle);
   updateThemeToggle();
 </script>

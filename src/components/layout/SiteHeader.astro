@@ -1,0 +1,52 @@
+---
+import Navbar from '../ui/Navbar.astro';
+import NavbarBrand from '../ui/NavbarBrand.astro';
+import NavbarNav from '../ui/NavbarNav.astro';
+import NavbarItem from '../ui/NavbarItem.astro';
+import NavbarActions from '../ui/NavbarActions.astro';
+import ThemeToggle from '../ui/ThemeToggle.astro';
+import SearchModal from '../ui/SearchModal.astro';
+import { profileConfig, siteConfig } from '../../lib/site-config';
+import { isPrimaryNavActive } from '../../lib/navigation';
+
+const active = (href: string) => isPrimaryNavActive(Astro.url.pathname, href);
+---
+<Navbar>
+  <NavbarBrand href="/" label={`${profileConfig.name} home`}>
+    <span class="site-brand__mark" aria-hidden="true">
+      <svg viewBox="18 18 64 66" width="22" height="22" fill="currentColor">
+        <path fill-rule="evenodd" d="M20 20H47V82L38 73V54L29 45V64L20 55V20ZM29 30V34L38 43V30H29Z" />
+        <path d="M53 20H80V45L71 36V30H62V34L80 52V55L53 82V43L62 52V62L70 54L53 37V20Z" />
+      </svg>
+    </span>
+    <span class="site-brand__name">{profileConfig.name}</span>
+  </NavbarBrand>
+  <div class="site-header__desktop-nav">
+    <NavbarNav>
+      {siteConfig.nav.map((item) => <NavbarItem href={item.href} label={item.label} active={active(item.href)} />)}
+    </NavbarNav>
+  </div>
+  <NavbarActions>
+    <SearchModal />
+    <ThemeToggle />
+    <details class="site-menu" data-site-menu>
+      <summary class="site-menu__toggle" aria-label="Toggle navigation menu"><span aria-hidden="true">☰</span></summary>
+      <div class="site-menu__drawer">
+        <NavbarNav label="Mobile navigation">
+          {siteConfig.nav.map((item) => <NavbarItem href={item.href} label={item.label} active={active(item.href)} />)}
+        </NavbarNav>
+      </div>
+    </details>
+  </NavbarActions>
+</Navbar>
+
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const menu = document.querySelector<HTMLDetailsElement>('[data-site-menu][open]');
+    if (menu) {
+      menu.open = false;
+      menu.querySelector<HTMLElement>('summary')?.focus();
+    }
+  });
+</script>

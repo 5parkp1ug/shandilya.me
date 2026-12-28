@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Privacy Policy" description="Information about this site's local preferences and optional services.">
+  <div class="shell-container feature-page">
+    <article class="prose privacy-page">
+      <h1>Privacy Policy</h1>
+      <p>This site stores theme preferences, reading state, and view-count state in your browser's local storage. You can clear these in your browser settings.</p>
+      <h2>Statistics</h2>
+      <p>The public stats page displays aggregate page-view and visitor totals. View counts and stats may be retrieved from the site's configured analytics service.</p>
+      <h2>Contact and third-party services</h2>
+      <p>When contact delivery is configured, messages are sent to the configured endpoint and protected by Cloudflare Turnstile. If comments are enabled on a post, Giscus uses GitHub authentication. These services process information under their own privacy policies.</p>
+      <p>The contact form is unavailable until its delivery endpoint and verification are configured.</p>
+    </article>
+  </div>
+</BaseLayout>

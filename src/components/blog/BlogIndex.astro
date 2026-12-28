@@ -1,7 +1,7 @@
 ---
 import type { PreparedBlogEntry } from '../../lib/editorial';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleRow from './ArticleRow.astro';
+import PostCard from './PostCard.astro';
 import ModeSwitcher from './ModeSwitcher.astro';
 import Pagination from './Pagination.astro';
 import ReadStateFilter from './ReadStateFilter.astro';
@@ -44,7 +44,7 @@ const title = mode === 'all' ? 'The Blog' : `${mode === 'tech' ? 'Tech' : 'Life'
     </div>
     <div class="article-list" data-read-filter-list>
       {entries.length ? (
-        entries.map((item) => <ArticleRow entry={item.entry} minutesRead={item.minutesRead} />)
+        entries.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} />)
       ) : (
         <p class="empty-state">No posts are published in this view yet.</p>
       )}

@@ -1,0 +1,5 @@
+---
+interface Props { label?: string; }
+const { label = 'Primary navigation' } = Astro.props;
+---
+<nav class="site-nav" aria-label={label}><ul class="site-nav__list"><slot /></ul></nav>

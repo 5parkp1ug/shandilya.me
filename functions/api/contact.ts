@@ -5,5 +5,5 @@ export const onRequestPost: PagesFunction<EdgeEnvironment> = async (context) => 
   if (!await verifyTurnstile(context.request.clone(), context.env)) {
     return jsonError('Turnstile or honeypot validation failed.', 400);
   }
-  return Response.json({ ok: true });
+  return jsonError('Contact delivery is not configured.', 503);
 };

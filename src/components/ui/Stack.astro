@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'>;
+const { class: className, ...attrs } = Astro.props;
+---
+<div class:list={['bp-stack', className]} {...attrs}><slot /></div>

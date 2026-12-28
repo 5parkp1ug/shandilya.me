@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'section'>;
+const { class: className, ...attrs } = Astro.props;
+---
+<section class:list={['bp-section', className]} {...attrs}><slot /></section>

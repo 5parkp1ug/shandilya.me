@@ -18,8 +18,6 @@ nav:
     href: "/about"
   - label: "Uses"
     href: "/uses"
-  - label: "Contact"
-    href: "/contact"
   - label: "Stats"
     href: "/stats"
 footer:

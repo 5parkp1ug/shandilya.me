@@ -1,0 +1,5 @@
+---
+interface Props { stack: string[]; }
+const { stack } = Astro.props;
+---
+<article class="project-card" data-filter-item data-filter-stack={stack.join(' ')}><slot /></article>

@@ -2,9 +2,10 @@
 import { ClientRouter } from 'astro:transitions';
 import BackToTop from '../components/ui/BackToTop.astro';
 import Footer from '../components/ui/Footer.astro';
-import Navbar from '../components/ui/Navbar.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
 import SEOHead from '../components/ui/SEOHead.astro';
 import '../styles/tokens.css';
+import '../styles/surfaces.css';
 import '../styles/patterns.css';
 import '../styles/motion.css';
 import '../styles/utilities.css';
@@ -28,7 +29,7 @@ const {
 ---
 
 <!doctype html>
-<html lang="en" data-theme-key="shandilya_theme_v1">
+<html lang="en" data-theme-key="shandilya_theme_v1" data-bp-strength="solid" data-bp-radius="sharp">
   <head>
     <meta charset="utf-8" />
     <script is:inline>
@@ -48,6 +49,7 @@ const {
             : prefersTerminal
               ? 'terminal'
               : 'paper';
+        root.dataset.bpPalette = root.dataset.theme;
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -58,7 +60,7 @@ const {
   </head>
   <body class="blueprint-canvas" data-mode={mode}>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <Navbar />
+    <SiteHeader />
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
@@ -98,8 +100,24 @@ const {
         const theme = document.documentElement.dataset.theme;
         if (theme && swapEvent.newDocument) {
           swapEvent.newDocument.documentElement.dataset.theme = theme;
+          swapEvent.newDocument.documentElement.dataset.bpPalette = theme;
+          swapEvent.newDocument.documentElement.dataset.bpStrength = document.documentElement.dataset.bpStrength;
+          swapEvent.newDocument.documentElement.dataset.bpRadius = document.documentElement.dataset.bpRadius;
         }
       });
+
+      const paletteObserver = new MutationObserver((changes) => {
+        const root = document.documentElement;
+        const lastChange = changes[changes.length - 1]?.attributeName;
+        const value = lastChange === 'data-bp-palette' ? root.dataset.bpPalette : root.dataset.theme;
+        if (value !== 'paper' && value !== 'terminal') return;
+        if (root.dataset.theme !== value) {
+          root.dataset.theme = value;
+          document.dispatchEvent(new CustomEvent('site:theme-change', { detail: { theme: value } }));
+        }
+        if (root.dataset.bpPalette !== value) root.dataset.bpPalette = value;
+      });
+      paletteObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-bp-palette'] });
 
       document.addEventListener('astro:page-load', () => {
         initializeScrollReveals();

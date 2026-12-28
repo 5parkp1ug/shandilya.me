@@ -1,53 +1,102 @@
 ---
 import { siteConfig } from '../../lib/site-config';
 import SectionDivider from './SectionDivider.astro';
+import ContactForm from '../shared/ContactForm.astro';
 
-const newsletterAction = siteConfig.forms.newsletter;
-const turnstileSiteKey = siteConfig.turnstileSiteKey;
+const explore = [
+  { label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' },
+  { label: 'Projects', href: '/projects' }, { label: 'Scratchpad', href: '/scratchpad' },
+  { label: 'Homelab', href: '/uses#homelab' },
+];
+const more = [
+  { label: 'About', href: '/about' }, { label: 'Uses', href: '/uses' },
+  { label: 'Stats', href: '/stats' }, { label: 'Tags', href: '/tags' },
+  { label: 'Privacy Policy', href: '/privacy' },
+];
 ---
-
 <footer class="site-footer bg-dots">
   <SectionDivider to="--bg-canvas" />
-  <div class="site-footer__inner shell-container">
-    <section class="site-footer__newsletter" data-newsletter-form-hook aria-label="Newsletter sign-up">
-      <h2>Newsletter</h2>
-      {newsletterAction && turnstileSiteKey ? (
-        <form class="newsletter-form" action={newsletterAction} method="post">
-          <label class="visually-hidden" for="newsletter-email">Email address</label>
-          <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Email address" />
-          <label class="newsletter-form__honeypot" aria-hidden="true">
-            Leave this field empty
-            <input name="website" type="text" tabindex="-1" autocomplete="off" />
-          </label>
-          <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
-          <button class="ui-button" type="submit">SUBSCRIBE</button>
-        </form>
-      ) : <p>Newsletter updates are not available yet.</p>}
-    </section>
-    <small class="font-mono tabular-nums">
-      {siteConfig.footer.copyright} {new Date().getFullYear()}
-    </small>
-    {siteConfig.footer.links.length > 0 && (
-      <ul class="site-footer__links" aria-label="Footer links">
-        {siteConfig.footer.links.map((link) => (
-          <li><a href={link.href}>{link.label}</a></li>
-        ))}
-      </ul>
-    )}
+  <div class="shell-container">
+    <div class="site-footer__main">
+      <div class="site-footer__navigation">
+        <nav aria-label="Explore">
+          <h2>Explore</h2>
+          <ul>{explore.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+        </nav>
+        <nav aria-label="More">
+          <h2>More</h2>
+          <ul>{more.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+        </nav>
+        {siteConfig.footer.links.length > 0 && (
+          <div class="site-footer__social">
+            {siteConfig.footer.links.map((link) => <a href={link.href}>{link.label} ↗</a>)}
+          </div>
+        )}
+        {siteConfig.forms.newsletter && siteConfig.turnstileSiteKey && (
+          <section class="site-footer__newsletter" data-newsletter-form-hook aria-label="Newsletter sign-up">
+            <h2>Newsletter</h2>
+            <form class="newsletter-form" action={siteConfig.forms.newsletter} method="post">
+              <label class="visually-hidden" for="newsletter-email">Email address</label>
+              <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Email address" />
+              <label class="newsletter-form__honeypot" aria-hidden="true">Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+              <div class="cf-turnstile" data-sitekey={siteConfig.turnstileSiteKey}></div>
+              <button class="ui-button" type="submit">SUBSCRIBE</button>
+            </form>
+          </section>
+        )}
+      </div>
+      <section id="footer-connect" class="site-footer__connect bp-panel" aria-labelledby="footer-connect-title">
+        <h2 id="footer-connect-title">Connect With Me</h2>
+        <ContactForm id="footer-contact" compact />
+      </section>
+    </div>
+    <div class="site-footer__bottom">
+      <small>© Abhishek Shandilya {new Date().getFullYear()}</small>
+      <small>MADE WITH ♥ USING ASTRO + BRUTEPRESS</small>
+    </div>
   </div>
 </footer>
 
 <script>
-  function initializeTurnstile() {
-    if (!document.querySelector('.cf-turnstile') || document.querySelector('[data-turnstile-script]')) return;
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-    script.async = true;
-    script.defer = true;
-    script.dataset.turnstileScript = 'true';
-    document.head.append(script);
+  type Turnstile = { render: (element: HTMLElement, options: { sitekey: string }) => string; remove: (id: string) => void };
+  const getTurnstile = () => (window as Window & { turnstile?: Turnstile }).turnstile;
+
+  function renderTurnstile() {
+    const api = getTurnstile();
+    if (!api) return;
+    document.querySelectorAll<HTMLElement>('.cf-turnstile[data-sitekey]:not([data-widget-id])').forEach((element) => {
+      const sitekey = element.dataset.sitekey;
+      if (sitekey) element.dataset.widgetId = api.render(element, { sitekey });
+    });
   }
 
+  function initializeTurnstile() {
+    if (!document.querySelector('.cf-turnstile')) return;
+    if (getTurnstile()) { renderTurnstile(); return; }
+    if (document.querySelector('[data-turnstile-script]')) return;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.dataset.turnstileScript = 'true';
+    script.onload = renderTurnstile;
+    script.onerror = () => {
+      document.querySelectorAll<HTMLFormElement>('form:has(.cf-turnstile)').forEach((form) => {
+        const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        const status = form.querySelector<HTMLElement>('[data-contact-status]');
+        if (submit) submit.disabled = true;
+        if (status) status.textContent = 'Verification could not load. Please try again later.';
+      });
+      console.error('Unable to load Cloudflare Turnstile.');
+      script.remove();
+    };
+    document.head.append(script);
+  }
+  document.addEventListener('astro:before-swap', () => {
+    const api = getTurnstile();
+    document.querySelectorAll<HTMLElement>('.cf-turnstile[data-widget-id]').forEach((element) => {
+      if (api && element.dataset.widgetId) api.remove(element.dataset.widgetId);
+    });
+  });
   document.addEventListener('astro:page-load', initializeTurnstile);
   initializeTurnstile();
 </script>

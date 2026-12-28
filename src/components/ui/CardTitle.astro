@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'h2'>;
+const { class: className, ...attrs } = Astro.props;
+---
+<h2 class:list={['bp-card-title', className]} {...attrs}><slot /></h2>

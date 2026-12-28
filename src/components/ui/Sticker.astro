@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'>;
+const { class: className, ...attrs } = Astro.props;
+---
+<span class:list={['bp-chip', 'bp-sticker', className]} {...attrs}><slot /></span>

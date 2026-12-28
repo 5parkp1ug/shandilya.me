@@ -1,0 +1,55 @@
+---
+import { siteConfig } from '../../lib/site-config';
+
+interface Props { id: string; compact?: boolean; }
+const { id, compact = false } = Astro.props;
+const configured = Boolean(siteConfig.forms.contact && siteConfig.turnstileSiteKey);
+---
+<form class:list={['contact-form', compact && 'contact-form--compact']} data-contact-form data-endpoint={siteConfig.forms.contact} data-configured={String(configured)}>
+  <label for={`${id}-name`}>Name</label>
+  <input id={`${id}-name`} name="name" type="text" autocomplete="name" required />
+  <label for={`${id}-email`}>Email</label>
+  <input id={`${id}-email`} name="email" type="email" autocomplete="email" required />
+  <label for={`${id}-message`}>Message</label>
+  <textarea id={`${id}-message`} name="message" rows={compact ? 3 : 6} required></textarea>
+  <label class="contact-form__honeypot" aria-hidden="true">
+    Leave this field empty
+    <input name="website" type="text" tabindex="-1" autocomplete="off" />
+  </label>
+  {siteConfig.turnstileSiteKey && <div class="cf-turnstile" data-sitekey={siteConfig.turnstileSiteKey}></div>}
+  <button class="ui-button ui-button--primary" type="submit" disabled={!configured}>{compact ? 'SEND →' : 'SEND MESSAGE →'}</button>
+  <p class="contact-form__status" data-contact-status aria-live="polite">
+    {!configured ? 'Contact delivery is not configured yet.' : ''}
+  </p>
+</form>
+
+<script>
+  import { submitContactRequest } from '../../lib/adapters/contact';
+
+  document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-contact-form]')) return;
+    event.preventDefault();
+    const status = form.querySelector<HTMLElement>('[data-contact-status]');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const endpoint = form.dataset.endpoint;
+    if (!status || !submit) return;
+    if (!endpoint || form.dataset.configured !== 'true') {
+      status.textContent = 'Contact delivery is not configured yet.';
+      return;
+    }
+    submit.disabled = true;
+    status.textContent = 'Sending message…';
+    try {
+      await submitContactRequest({ endpoint, payload: new FormData(form) });
+      form.reset();
+      status.textContent = 'Message sent.';
+      const turnstile = window as Window & { turnstile?: { reset: (element?: HTMLElement) => void } };
+      turnstile.turnstile?.reset(form.querySelector<HTMLElement>('.cf-turnstile') ?? undefined);
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'The message could not be sent.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>

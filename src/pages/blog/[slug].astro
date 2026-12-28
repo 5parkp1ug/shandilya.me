@@ -6,7 +6,7 @@ import {
   type BlogEntry,
 } from '../../lib/editorial';
 import { Image } from 'astro:assets';
-import ArticleRow from '../../components/blog/ArticleRow.astro';
+import BlogFooter from '../../components/blog/BlogFooter.astro';
 import DiagramLightbox from '../../components/blog/DiagramLightbox.astro';
 import ReadingProgress from '../../components/blog/ReadingProgress.astro';
 import TableOfContents from '../../components/blog/TableOfContents.astro';
@@ -167,60 +167,7 @@ const hasGiscus = Object.values(giscus).every((value) => typeof value === 'strin
       <DiagramLightbox />
 
       <div class="post-shell">
-        {editUrl && (
-          <div class="post-edit-bar">
-            <p>Found a typo or issue? Suggest an edit on GitHub →</p>
-            <a class="ui-button" href={editUrl} target="_blank" rel="noopener noreferrer">SUGGEST AN EDIT ↗</a>
-          </div>
-        )}
-
-        {(previousEntry || nextEntry) && (
-          <nav class="post-navigation" aria-label="Post navigation">
-            {previousEntry ? (
-              <a class="post-navigation__item" href={`/blog/${previousEntry.id}`}>
-                <span class="section-header__eyebrow">← Newer</span>
-                <span>{previousEntry.data.title}</span>
-              </a>
-            ) : <span />}
-            {nextEntry ? (
-              <a class="post-navigation__item post-navigation__item--next" href={`/blog/${nextEntry.id}`}>
-                <span class="section-header__eyebrow">Older →</span>
-                <span>{nextEntry.data.title}</span>
-              </a>
-            ) : <span />}
-          </nav>
-        )}
-
-        {seriesEntries.length > 1 && (
-          <nav class="post-series-navigation" aria-label="Guide series navigation">
-            <h2>More in this series</h2>
-            <ul>
-              {seriesEntries.map((item, index) => (
-                <li>
-                  {item.id === entry.id ? (
-                    <span aria-current="page">Part {item.data.part ?? index + 1}: {item.data.title}</span>
-                  ) : (
-                    <a href={`/blog/${item.id}`}>Part {item.data.part ?? index + 1}: {item.data.title}</a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-
-        {relatedEntries.length > 0 && (
-          <section class="post-related" aria-labelledby="post-related-title">
-            <div class="section-header">
-              <p class="section-header__eyebrow">Continue reading</p>
-              <h2 id="post-related-title">Related posts</h2>
-            </div>
-            <div class="article-list">
-              {relatedPreparedEntries.map((item) => (
-                <ArticleRow entry={item.entry} minutesRead={item.minutesRead} />
-              ))}
-            </div>
-          </section>
-        )}
+        <BlogFooter entry={entry} editUrl={editUrl} previousEntry={previousEntry} nextEntry={nextEntry} seriesEntries={seriesEntries} relatedEntries={relatedPreparedEntries} />
 
         {hasGiscus && (
           <section class="post-comments" aria-labelledby="post-comments-title">

@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import CardHeader from './CardHeader.astro';
 
 interface Props extends HTMLAttributes<'article'> {
   variant?: 'default' | 'muted';
@@ -12,11 +13,11 @@ interface Props extends HTMLAttributes<'article'> {
 const { variant = 'default', headerAccent, class: className, ...attributes } = Astro.props;
 ---
 
-<article class:list={['ui-card', `ui-card--${variant}`, className]} {...attributes}>
+<article class:list={['ui-card', 'bp-panel', `ui-card--${variant}`, className]} {...attributes}>
   {headerAccent && (
-    <header class:list={['ui-card__header', `accent-${headerAccent}`]}>
+    <CardHeader accent={headerAccent}>
       <slot name="header" />
-    </header>
+    </CardHeader>
   )}
   <slot />
 </article>

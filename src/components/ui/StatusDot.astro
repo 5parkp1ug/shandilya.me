@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'span'>;
+const { class: className, ...attrs } = Astro.props;
+---
+<span class:list={['bp-status-dot', className]} aria-hidden="true" {...attrs}></span>

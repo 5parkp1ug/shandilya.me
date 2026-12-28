@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Badge from '../../components/ui/Badge.astro';
+import { getBlogEntries } from '../../lib/editorial';
+
+const tags = [...new Set((await getBlogEntries()).flatMap((entry) => entry.data.tags))].sort((a, b) => a.localeCompare(b));
+---
+<BaseLayout title="Tags" description="Browse posts by topic.">
+  <div class="shell-container feature-page">
+    <SectionHeader title="TAGS." description="Browse posts by topic." />
+    <div class="bp-cluster">
+      {tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}`}><Badge shadow>{tag}</Badge></a>)}
+    </div>
+  </div>
+</BaseLayout>

@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { getBlogEntries, prepareBlogEntries } from '../../../lib/editorial';
 import type { EditorialPage, PreparedBlogEntry } from '../../../lib/editorial';
 import { siteConfig } from '../../../lib/site-config';
-import ArticleRow from '../../../components/blog/ArticleRow.astro';
+import PostCard from '../../../components/blog/PostCard.astro';
 import ModeSwitcher from '../../../components/blog/ModeSwitcher.astro';
 import Pagination from '../../../components/blog/Pagination.astro';
 import ReadStateFilter from '../../../components/blog/ReadStateFilter.astro';
@@ -51,7 +51,7 @@ const title = `Posts tagged “${tag}”`;
     </div>
     <div class="article-list" data-read-filter-list>
       {page.data.length ? (
-        page.data.map((item) => <ArticleRow entry={item.entry} minutesRead={item.minutesRead} />)
+        page.data.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} />)
       ) : (
         <p class="empty-state">No posts are published with this tag yet.</p>
       )}

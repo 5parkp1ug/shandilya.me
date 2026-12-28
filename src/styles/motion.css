@@ -8,7 +8,7 @@
 
 @media (hover: hover) {
   .site-brand:hover .site-brand__mark {
-    transform: translate(-1px, -1px);
+    transform: translate(var(--bp-hover), var(--bp-hover));
     box-shadow: 4px 4px 0 var(--shadow-ink);
   }
 
@@ -17,12 +17,12 @@
   :is(a, button):hover .ui-badge--shadow,
   :is(a, button).ui-card:hover,
   .ui-card--clickable:hover {
-    transform: translate(-1px, -1px);
+    transform: translate(var(--bp-hover), var(--bp-hover));
     box-shadow: 4px 4px 0 var(--shadow-ink);
   }
 
   .site-brand:active .site-brand__mark {
-    transform: translate(3px, 3px);
+    transform: translate(var(--bp-press), var(--bp-press));
     box-shadow: 0 0 0 var(--shadow-ink);
   }
 
@@ -37,7 +37,7 @@
 :is(a, button):active .ui-badge--shadow,
 :is(a, button).ui-card:active,
 .ui-card--clickable:active {
-  transform: translate(3px, 3px);
+  transform: translate(var(--bp-press), var(--bp-press));
   box-shadow: 0 0 0 var(--shadow-ink);
 }
 

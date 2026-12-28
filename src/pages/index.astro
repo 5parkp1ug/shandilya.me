@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import ArticleRow from '../components/blog/ArticleRow.astro';
+import PostCard from '../components/blog/PostCard.astro';
 import PixelStar from '../components/art/PixelStar.astro';
 import SpaceShooter from '../components/home/SpaceShooter.astro';
 import Badge from '../components/ui/Badge.astro';
@@ -138,7 +138,7 @@ const socials = socialsSupportConfig.socials;
         </div>
         <div class="article-list">
           {recentPosts.length ? (
-            recentPosts.map((item) => <ArticleRow entry={item.entry} minutesRead={item.minutesRead} />)
+            recentPosts.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} />)
           ) : (
             <p class="empty-state">New writing is on its way.</p>
           )}

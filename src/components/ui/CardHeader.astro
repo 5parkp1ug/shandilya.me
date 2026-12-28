@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+interface Props extends HTMLAttributes<'header'> { accent?: 'orange' | 'yellow' | 'green' | 'purple'; }
+const { accent, class: className, ...attrs } = Astro.props;
+---
+<header class:list={['ui-card__header', accent && `accent-${accent}`, className]} {...attrs}><slot /></header>

@@ -53,9 +53,35 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --content-width: 72rem;
   --page-gutter: clamp(1rem, 4vw, 2rem);
+  --bp-border: 2px;
+  --bp-shadow-x: 3px;
+  --bp-shadow-y: 3px;
+  --bp-panel-shadow-x: 5px;
+  --bp-panel-shadow-y: 5px;
+  --bp-hover: -1px;
+  --bp-press: 3px;
+  --bp-weight: 600;
+  --bp-radius: 0px;
+  --bp-orange: var(--accent-orange);
+  --bp-yellow: var(--accent-yellow);
+  --bp-green: var(--accent-green);
+  --bp-purple: var(--accent-purple);
+  --bp-cyan: #38bdf8;
+  --bp-pink: #fb7185;
+  --background: var(--bg-canvas);
+  --foreground: var(--ink-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--ink-primary);
+  --muted: var(--bg-surface-muted);
+  --muted-foreground: var(--ink-muted);
+  --border: var(--ink-primary);
+  --ring: var(--accent-orange);
+  --primary: var(--accent-orange);
+  --primary-foreground: var(--accent-orange-ink);
 }
 
-:root[data-theme='terminal'] {
+:root[data-theme='terminal']:not([data-bp-palette='paper']),
+:root[data-bp-palette='terminal'] {
   color-scheme: dark;
   --bg-canvas: #0c0c0e;
   --bg-surface: #16161a;
@@ -91,6 +117,31 @@
   --callout-note: #342d40;
   --callout-note-ink: #e5d8ff;
 }
+
+:root[data-bp-strength='soft'] {
+  --bp-border: 1px;
+  --bp-shadow-x: 2px;
+  --bp-shadow-y: 2px;
+  --bp-panel-shadow-x: 3px;
+  --bp-panel-shadow-y: 3px;
+  --bp-hover: 0px;
+  --bp-press: 2px;
+  --bp-weight: 500;
+}
+
+:root[data-bp-strength='loud'] {
+  --bp-border: 2px;
+  --bp-shadow-x: 4px;
+  --bp-shadow-y: 4px;
+  --bp-panel-shadow-x: 6px;
+  --bp-panel-shadow-y: 6px;
+  --bp-hover: -2px;
+  --bp-press: 4px;
+  --bp-weight: 700;
+}
+
+:root[data-bp-radius='cut'] { --bp-radius: 2px; }
+:root[data-bp-radius='chunky'] { --bp-radius: 8px; }
 
 *,
 *::before,
@@ -255,9 +306,9 @@ video {
 .ui-card {
   min-width: 0;
   padding: 1rem;
-  border: var(--border-thick) solid var(--ink-primary);
+  border: var(--bp-border) solid var(--ink-primary);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--bp-panel-shadow-x) var(--bp-panel-shadow-y) 0 var(--shadow-ink);
 }
 
 .ui-card--muted {
@@ -321,13 +372,13 @@ video {
   min-inline-size: 44px;
   min-block-size: 44px;
   padding: 0.55rem 0.75rem;
-  border: var(--border-thick) solid var(--ink-primary);
+  border: var(--bp-border) solid var(--ink-primary);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--bp-shadow-x) var(--bp-shadow-y) 0 var(--shadow-ink);
   color: var(--ink-primary);
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: var(--bp-weight);
   text-decoration: none;
 }
 
@@ -2174,7 +2225,7 @@ video {
 
 .search-trigger kbd {
   display: none;
-  color: var(--ink-muted);
+  color: var(--accent-green-ink);
   font-family: var(--font-mono);
   font-size: 0.7rem;
 }

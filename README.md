@@ -10,3 +10,5 @@ The homepage Space Shooter loads the GitHub contribution calendar for the profil
 
 The stats globe loads on entering the viewport and marks approximate country centers from the cached snapshot. It pauses off-screen and respects reduced-motion preferences; drag or use the arrow keys to rotate it.
 
+BrutePress surfaces use `data-bp-palette`, `data-bp-strength`, and `data-bp-radius` on the root. Strength scales borders and hard shadows; radius variants apply to decorative chips while structural controls remain square. The footer contact form uses the same protected endpoint as `/contact` and remains disabled until configured.
+

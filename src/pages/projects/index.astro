@@ -8,6 +8,7 @@ import SectionHeader from '../../components/ui/SectionHeader.astro';
 import TechStack from '../../components/ui/TechStack.astro';
 import { profileConfig } from '../../lib/site-config';
 import { getBlogEntries } from '../../lib/editorial';
+import ProjectCard from '../../components/projects/ProjectCard.astro';
 
 const projects = await getCollection('projects');
 const blogEntries = await getBlogEntries();
@@ -48,7 +49,7 @@ const accents = ['orange', 'green', 'yellow', 'purple'] as const;
     <FilterChips groups={[{ key: 'stack', label: 'STACK', values: stacks }]} />
     <div class="project-list">
       {projectDetails.map(({ entry, relatedPosts, relatedGuides }, index) => (
-        <article class="project-card" data-filter-item data-filter-stack={entry.data.stackLogos.join(' ')}>
+        <ProjectCard stack={entry.data.stackLogos}>
           <div class:list={['project-card__heading', `accent-${accents[index % accents.length]}`]}>
             <div>
               <p class="section-header__eyebrow">PROJECT / {entry.id}</p>
@@ -110,7 +111,7 @@ const accents = ['orange', 'green', 'yellow', 'purple'] as const;
               )}
             </div>
           )}
-        </article>
+        </ProjectCard>
       ))}
       <p class="empty-state" data-filter-empty hidden>No projects match these filters.</p>
     </div>
