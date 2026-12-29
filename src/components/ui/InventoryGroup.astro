@@ -1,0 +1,16 @@
+---
+import type { Group } from '../../data/profile-pages';
+import Card from './Card.astro';
+import InlineIcon from './InlineIcon.astro';
+interface Props { group: Group; compact?: boolean; }
+const { group, compact = false } = Astro.props;
+---
+<Card class:list={['inventory-group', compact && 'inventory-group--compact']} headerAccent={group.accent}>
+  <h3 slot="header">{group.title}</h3>
+  <ul class="inventory-list">
+    {group.items.map((item) => <li>
+      <span class="profile-icon-box"><InlineIcon name={item.icon} /></span>
+      <span><strong>{item.name}</strong>{(item.detail || item.badge) && <small>{item.detail} {item.badge && <span class="inventory-micro-badge">{item.badge}</span>}</small>}</span>
+    </li>)}
+  </ul>
+</Card>

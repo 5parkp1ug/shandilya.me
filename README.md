@@ -11,6 +11,8 @@ Scratchpad entries can use `til`, `snippet`, `link`, `thought`, or `tool`; exist
 
 Projects require at least one of `demoUrl`, `repoUrl`, or `docsUrl`. Optional `flagship`, `license`, and `year` fields control the spec-sheet flag and footer stamp; absent metadata is not inferred.
 
+The About and Uses photo carousels show labeled placeholders until photos are supplied. Add imported Astro image assets and descriptive `alt` text to their slide arrays in `src/pages/about/index.astro` and `src/pages/uses/index.astro`. Skills, setup items, and homelab inventory live in `src/data/profile-pages.ts`.
+
 The homepage Space Shooter loads the GitHub contribution calendar for the profile handle at build time. Set `GITHUB_TOKEN` for GitHub's authenticated GraphQL calendar; without it the public calendar is used. If GitHub is unavailable, the build uses a clearly labeled deterministic sample. The game loads only after PLAY; automatic play pauses off-screen.
 
 The stats globe loads on entering the viewport and marks approximate country centers from the cached snapshot. It pauses off-screen and respects reduced-motion preferences; drag or use the arrow keys to rotate it.

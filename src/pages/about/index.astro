@@ -1,100 +1,106 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Badge from '../../components/ui/Badge.astro';
 import Card from '../../components/ui/Card.astro';
+import InlineIcon from '../../components/ui/InlineIcon.astro';
+import PhotoCarousel from '../../components/ui/PhotoCarousel.astro';
 import SectionDivider from '../../components/ui/SectionDivider.astro';
-import SectionHeader from '../../components/ui/SectionHeader.astro';
-import { experienceConfig, profileConfig } from '../../lib/site-config';
-import Timeline from '../../components/ui/Timeline.astro';
-import TimelineItem from '../../components/ui/TimelineItem.astro';
-import TimelineNode from '../../components/ui/TimelineNode.astro';
-import TimelineContent from '../../components/ui/TimelineContent.astro';
+import Sticker from '../../components/ui/Sticker.astro';
+import decathlonLogo from '../../assets/logos/decathlon-logo.svg';
+import microlandLogo from '../../assets/logos/microland-logo.png';
+import prepstudyLogo from '../../assets/logos/prepstudy-logo.png';
+import petsearchLogo from '../../assets/logos/petsearch-logo.png';
+import { skills } from '../../data/profile-pages';
 
-const orderedExperience = [...experienceConfig.items].sort((left, right) =>
-  right.start.localeCompare(left.start),
-);
-const accents = ['orange', 'green', 'yellow', 'purple'] as const;
-const bioParts = profileConfig.bio.match(/^(\S+(?:\s+\S+)?)([\s\S]*)$/);
+const photos = [
+  { topic: 'LONDON', caption: 'Life and work in London.' },
+  { topic: 'HOMELAB', caption: 'Building and learning in the homelab.' },
+  { topic: 'MOTORBIKES', caption: 'Two wheels and the open road.' },
+  { topic: 'LEH', caption: 'The long ride from Bangalore to Leh.' },
+  { topic: 'ROAD TRIPS', caption: 'Exploring by road.' },
+  { topic: 'OFF THE CLOCK', caption: 'Interests beyond the terminal.' },
+];
+const facts = [
+  { icon: 'lucide:handshake', text: 'I value high-trust autonomy and ownership.' },
+  { icon: 'lucide:layers', text: 'Backend first, DevOps next, frontend after that.' },
+  { icon: 'lucide:file-check', text: 'Documentation deserves the same care as the code.' },
+  { icon: 'lucide:scan-search', text: 'Details matter. I notice the small things.' },
+  { icon: 'lucide:git-commit-horizontal', text: 'A good commit message is worth the effort.' },
+  { icon: 'lucide:hammer', text: 'I learn by breaking things and putting them back together.' },
+  { icon: 'lucide:book-open', text: 'An impatient reader with four favorites: Project Hail Mary, A Brief History of Time, The Time Machine, and The Oath of the Vayuputras.' },
+  { icon: 'lucide:rocket', text: 'Sci-fi fan. Interstellar is a favorite.' },
+  { icon: 'lucide:bike', text: 'Motorbikes, metal, travel, and food keep me busy off the clock.' },
+];
+const milestones = [
+  { year: '2025', title: 'Decathlon', subtitle: 'Software engineering · London, UK', summary: 'Building software at Decathlon in London.', accent: 'orange', stack: ['GCP'] },
+  { year: '2016', title: 'Software Engineering', subtitle: 'A new direction', summary: 'Pivoted from security engineering to software engineering in mid-2016.', accent: 'green', stack: ['GCP'] },
+  { year: '2012', title: 'Security Engineering', subtitle: 'The beginning', summary: 'Started the journey as a security engineer.', accent: 'yellow', stack: [] },
+] as const;
+const organizations = [
+  { name: 'Microland', logo: microlandLogo },
+  { name: 'Prep.Study', logo: prepstudyLogo },
+  { name: 'Petsearch', logo: petsearchLogo },
+];
 ---
 
-<BaseLayout title="About" description={profileConfig.bio} mode="tech">
+<BaseLayout title="About" description="Software, homelab experiments, and life beyond the keyboard.">
   <div class="bg-grid">
-    <div class="shell-container feature-page about-hero">
-      <SectionHeader title="ABOUT." eyebrow={profileConfig.role}>
-        <p slot="description"><span class="squiggle-orange">{bioParts?.[1] ?? profileConfig.bio}</span>{bioParts?.[2]}</p>
-      </SectionHeader>
-
-      <div class="about-actions" aria-label="About page actions">
-        <a class="ui-button ui-button--primary" href={profileConfig.resumePdf} download>DOWNLOAD RESUME (PDF)</a>
-        <a class="ui-button ui-button--secondary" href="#experience">EXPERIENCE</a>
-        <a class="ui-button ui-button--secondary" href="#hire-me">HIRE ME</a>
+    <div class="shell-container profile-hero">
+      <div class="profile-hero__copy">
+        <p class="section-header__eyebrow">A little about me</p>
+        <h1>ABOUT <span class="squiggle-orange">ME</span></h1>
+        <p>I’m Abhishek, a software engineer at Decathlon in London, UK, since 2025. I hold a B.E. in Computer Science from Visvesvaraya Technological University.</p>
+        <p>I started as a security engineer in 2012 and pivoted to software engineering in mid-2016. Along the way, my <a href="/homelab">homelab</a> grew with my curiosity. I also enjoy open source and newsletters.</p>
+        <p>On a KTM Duke, I rode 5,500 km from Bangalore to Delhi to Leh and back to Delhi over 19 days. I also enjoy road trips in my MG Hector.</p>
       </div>
+      <PhotoCarousel label="Field Polaroid photo topics" slides={photos} />
     </div>
   </div>
   <SectionDivider to="--bg-canvas" />
-
   <div class="bg-plain">
-  <div class="shell-container feature-page about-page">
-    <div class="about-dossier tilt-grid">
-      <Card class="about-dossier__cell tilt-grid__item" headerAccent="green" aria-labelledby="likes-title">
-        <h2 slot="header" id="likes-title">Likes</h2>
-        <ul>{profileConfig.likes.map((like) => <li>{like}</li>)}</ul>
-      </Card>
-      <Card class="about-dossier__cell tilt-grid__item" headerAccent="orange" aria-labelledby="dislikes-title">
-        <h2 slot="header" id="dislikes-title">Dislikes</h2>
-        <ul>{profileConfig.dislikes.map((dislike) => <li>{dislike}</li>)}</ul>
-      </Card>
-      <Card class="about-dossier__cell about-dossier__cell--wide tilt-grid__item" headerAccent="purple" aria-labelledby="confessional-title">
-        <h2 slot="header" id="confessional-title">Commit confessional</h2>
-        <blockquote>{profileConfig.commitConfessional}</blockquote>
-      </Card>
-    </div>
-
-    <section class="about-experience" id="experience" aria-labelledby="experience-title">
-      <div class="section-header">
-        <p class="section-header__eyebrow">Work history</p>
-        <h2 id="experience-title">Experience timeline</h2>
-      </div>
-      <Timeline class="experience-timeline">
-        {orderedExperience.map((item, index) => (
-          <TimelineItem class="experience-entry">
-            <TimelineNode>
-              <span class:list={['experience-entry__mark', `accent-${accents[index % accents.length]}`]} aria-hidden="true" data-logo-key={item.logoKey}>
-                {item.company.slice(0, 1)}
-              </span>
-            </TimelineNode>
-            <TimelineContent>
-            <Card class="experience-entry__body" headerAccent={accents[index % accents.length]}>
-              <div slot="header" class="experience-entry__heading">
-                <div>
-                  <p class="section-header__eyebrow">{item.company}</p>
-                  <h3>{item.title}</h3>
-                </div>
-                <Badge shadow><span class="tabular-nums">{item.start} — {item.end}</span></Badge>
+    <div class="shell-container profile-page">
+      <section aria-labelledby="skills-heading" class="profile-section">
+        <p class="section-header__eyebrow">The toolkit</p><h2 id="skills-heading">SKILLS &amp; SYSTEMS</h2>
+        <div class="profile-grid">
+          {skills.map((group) => <Card class="profile-group" headerAccent={group.accent}>
+            <h3 slot="header">{group.title}</h3>
+            <div class="profile-chips">{group.items.map((item) => <span class="bp-chip profile-chip"><InlineIcon name={item.icon} /> {item.name}</span>)}</div>
+          </Card>)}
+        </div>
+      </section>
+      <section class="profile-section profile-facts bp-panel" aria-labelledby="facts-heading">
+        <Sticker class="profile-facts__sticker">NO CORPORATE FLUFF</Sticker>
+        <p class="section-header__eyebrow">The human behind the keyboard</p><h2 id="facts-heading">README.MD // THE UNFILTERED SPEC</h2>
+        <ul class="profile-facts__grid">{facts.map((fact) => <li><span class="profile-icon-box"><InlineIcon name={fact.icon} /></span><span>{fact.text}</span></li>)}</ul>
+      </section>
+      <section class="profile-section" id="experience" aria-labelledby="career-heading">
+        <p class="section-header__eyebrow">The journey</p><h2 id="career-heading">CAREER TIMELINE</h2>
+        <ol class="career-timeline">
+          {milestones.map((item, index) => <li class="career-timeline__item">
+            <span class:list={['career-timeline__year', `profile-accent--${item.accent}`]}>{item.year}</span>
+            <article class="career-card bp-panel">
+              <div class="career-card__heading">
+                <span class="profile-icon-box career-card__logo">{index === 0 ? <Image src={decathlonLogo} alt="" width={40} height={40} /> : <InlineIcon name={index === 1 ? 'lucide:code-2' : 'lucide:shield'} />}</span>
+                <div><h3>{item.title}</h3><p>{item.subtitle}</p></div>
               </div>
-              <ul class="experience-stack" aria-label="Technology stack">
-                {item.stack.map((itemName) => <li><Badge shadow>{itemName}</Badge></li>)}
-              </ul>
-              <ul class="experience-impact">
-                {item.bullets.map((bullet) => <li>{bullet}</li>)}
-              </ul>
-            </Card>
-            </TimelineContent>
-          </TimelineItem>
-        ))}
-      </Timeline>
-    </section>
-
-    <section class="hire-me" id="hire-me" aria-labelledby="hire-me-title">
-      <span class="sticker sticker--right">HIRE ME!</span>
-      <p class="section-header__eyebrow">#hire-me</p>
-      <h2 id="hire-me-title">{profileConfig.hireMe.heading}</h2>
-      <p>{profileConfig.hireMe.copy}</p>
-      <div class="hire-me__actions">
-        <a class="ui-button" href="/contact">{profileConfig.hireMe.ctaLabel}</a>
-        <a class="ui-button ui-button--secondary" href="/uses">VIEW MY SETUP</a>
-      </div>
-    </section>
-  </div>
+              {index === 0 && <span class="bp-chip career-card__location"><InlineIcon name="lucide:map-pin" /> LONDON, UK</span>}
+              <p>{item.summary}</p>
+              {item.stack.length > 0 && <div class="profile-chips" aria-label="Known technologies">{item.stack.map((tech) => <span class="bp-chip profile-chip"><InlineIcon name="simple-icons:googlecloud" /> {tech}</span>)}</div>}
+            </article>
+          </li>)}
+        </ol>
+        <div class="career-organizations" aria-label="Other organizations">
+          <span>OTHER ORGANIZATIONS</span>
+          <span class="career-organization"><span class="profile-icon-box"><InlineIcon name="lucide:building-2" /></span> Recruiterbox</span>
+          {organizations.map((org) => <span class="career-organization"><span class="profile-icon-box"><Image src={org.logo} alt="" width={40} height={40} loading="lazy" /></span> {org.name}</span>)}
+        </div>
+      </section>
+      <section class="profile-cta bp-panel" aria-labelledby="coffee-heading">
+        <Sticker>OPEN FOR COFFEE &amp; CODE</Sticker>
+        <h2 id="coffee-heading">NOT JOB HUNTING — ALWAYS BUILDING.</h2>
+        <p>Have an idea, a question, or something interesting to share?</p>
+        <a class="ui-button profile-primary" href="#footer-connect">SEND A NOTE →</a>
+      </section>
+    </div>
   </div>
 </BaseLayout>

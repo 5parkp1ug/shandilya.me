@@ -1,0 +1,60 @@
+---
+import MediaFrame from './MediaFrame.astro';
+import Sticker from './Sticker.astro';
+import { Image } from 'astro:assets';
+
+interface Slide { topic: string; caption: string; image?: ImageMetadata; alt?: string; }
+interface Props { label: string; slides: Slide[]; }
+const { label, slides } = Astro.props;
+---
+<div class="photo-carousel" data-photo-carousel aria-label={label}>
+  <div class="photo-carousel__top">
+    <span class="photo-carousel__counter tabular-nums" data-photo-counter aria-live="polite">01 / {String(slides.length).padStart(2, '0')}</span>
+    <Sticker data-photo-topic>{slides[0].topic}</Sticker>
+  </div>
+  <MediaFrame class="photo-carousel__frame">
+    <button class="photo-carousel__photo" type="button" data-photo-next disabled aria-label="Advance to next photo topic">
+      {slides.map((slide, index) => <span class="photo-carousel__slide" data-photo-slide hidden={index !== 0}>
+        {slide.image ? <Image src={slide.image} alt={slide.alt ?? slide.caption} width={800} height={600} loading="lazy" /> : <span class="photo-carousel__placeholder">PHOTO NOT YET PROVIDED</span>}
+      </span>)}
+    </button>
+    <p class="photo-carousel__caption" data-photo-caption aria-live="polite">{slides[0].caption}</p>
+  </MediaFrame>
+  <div class="photo-carousel__controls" data-photo-controls hidden>
+    <button class="ui-button" type="button" data-photo-previous aria-label="Previous photo topic">←</button>
+    <button class="ui-button" type="button" data-photo-next aria-label="Next photo topic">→</button>
+  </div>
+  <div class="photo-carousel__topics" data-photo-controls hidden aria-label="Choose a photo topic">
+    {slides.map((slide, index) => <button class="bp-chip" type="button" data-photo-select={index} data-caption={slide.caption} data-topic={slide.topic} aria-pressed={index === 0 ? 'true' : 'false'}>{slide.topic}</button>)}
+  </div>
+</div>
+<script>
+  function initializePhotoCarousels() {
+    document.querySelectorAll<HTMLElement>('[data-photo-carousel]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = 'true';
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-photo-select]'));
+      const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-photo-slide]'));
+      const counter = root.querySelector<HTMLElement>('[data-photo-counter]');
+      const topic = root.querySelector<HTMLElement>('[data-photo-topic]');
+      const caption = root.querySelector<HTMLElement>('[data-photo-caption]');
+      root.querySelectorAll<HTMLElement>('[data-photo-controls]').forEach((control) => { control.hidden = false; });
+      root.querySelectorAll<HTMLButtonElement>('[data-photo-next]').forEach((button) => { button.disabled = false; });
+      let current = 0;
+      function show(index: number) {
+        current = (index + buttons.length) % buttons.length;
+        const selected = buttons[current];
+        buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === current)));
+        slides.forEach((slide, i) => { slide.hidden = i !== current; });
+        if (counter) counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(buttons.length).padStart(2, '0')}`;
+        if (topic) topic.textContent = selected.dataset.topic ?? '';
+        if (caption) caption.textContent = selected.dataset.caption ?? '';
+      }
+      root.querySelectorAll<HTMLButtonElement>('[data-photo-next]').forEach((button) => button.addEventListener('click', () => show(current + 1)));
+      root.querySelector<HTMLButtonElement>('[data-photo-previous]')?.addEventListener('click', () => show(current - 1));
+      buttons.forEach((button, index) => button.addEventListener('click', () => show(index)));
+    });
+  }
+  document.addEventListener('astro:page-load', initializePhotoCarousels);
+  initializePhotoCarousels();
+</script>

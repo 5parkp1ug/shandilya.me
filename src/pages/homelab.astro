@@ -1,10 +1,36 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
+import InlineIcon from '../components/ui/InlineIcon.astro';
+import InventoryGroup from '../components/ui/InventoryGroup.astro';
+import { homelabLayers } from '../data/profile-pages';
+
+const telemetry = [
+  { value: '2+1', label: 'NODES · PROXMOX HA', icon: 'lucide:server' },
+  { value: 'K3S', label: 'ORCHESTRATION', icon: 'lucide:boxes' },
+  { value: '35+', label: 'SERVICES', icon: 'lucide:layers' },
+  { value: '3-2-1', label: 'BACKUPS', icon: 'lucide:hard-drive-download' },
+];
+const evolution = [
+  { version: 'V1', title: 'RASPBERRY PI', icon: 'simple-icons:raspberrypi' },
+  { version: 'V2', title: 'SACRIFICED GAMING PC', icon: 'lucide:pc-case' },
+  { version: 'V3', title: 'MINI-PC PROXMOX HA CLUSTER', icon: 'simple-icons:proxmox' },
+];
 ---
-<BaseLayout title="Homelab" description="Homelab notes and setup.">
-  <div class="shell-container feature-page">
-    <SectionHeader title="HOMELAB." description="Homelab details have not been published yet." />
-    <a class="ui-button" href="/uses">VIEW MY SETUP →</a>
+<BaseLayout title="Homelab" description="The infrastructure, tools, and evolution of my homelab.">
+  <div class="shell-container profile-page">
+    <header class="profile-page__header"><p class="section-header__eyebrow">Built to learn</p><h1>THE <span class="squiggle-orange">HOMELAB</span></h1><p>A place to break things, build them back, and learn how the pieces fit together.</p></header>
+    <section aria-label="Homelab telemetry" class="homelab-telemetry">
+      {telemetry.map((item) => <article class="homelab-stat bp-panel"><InlineIcon name={item.icon} /><strong class="tabular-nums">{item.value}</strong><span>{item.label}</span></article>)}
+    </section>
+    <section class="profile-section" aria-labelledby="evolution-heading">
+      <p class="section-header__eyebrow">How it started / how it’s going</p><h2 id="evolution-heading">THE EVOLUTION</h2>
+      <ol class="homelab-evolution">{evolution.map((item) => <li class="bp-panel"><span class="homelab-evolution__version">{item.version}</span><InlineIcon name={item.icon} /><strong>{item.title}</strong></li>)}</ol>
+    </section>
+    <section class="profile-section" aria-labelledby="architecture-heading">
+      <p class="section-header__eyebrow">The stack</p><h2 id="architecture-heading">ARCHITECTURE LAYERS</h2>
+      <p>Tools and services across the lab; slash-separated names reflect the supplied inventory.</p>
+      <div class="profile-grid">{homelabLayers.map((group) => <InventoryGroup group={group} compact />)}</div>
+    </section>
+    <a class="ui-button" href="/uses">← BACK TO THE SETUP</a>
   </div>
 </BaseLayout>

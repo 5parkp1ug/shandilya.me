@@ -1,40 +1,36 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionHeader from '../../components/ui/SectionHeader.astro';
-import Card from '../../components/ui/Card.astro';
-import { usesConfig } from '../../lib/site-config';
+import InlineIcon from '../../components/ui/InlineIcon.astro';
+import InventoryGroup from '../../components/ui/InventoryGroup.astro';
+import PhotoCarousel from '../../components/ui/PhotoCarousel.astro';
+import Sticker from '../../components/ui/Sticker.astro';
+import { hardware, software } from '../../data/profile-pages';
 
-const accents = ['orange', 'green', 'yellow', 'purple'] as const;
+const deskPhotos = [
+  { topic: 'NOW (LONDON)', caption: 'Current desk setup in London.' },
+  { topic: 'THE ARCHIVE', caption: 'An earlier desk setup.' },
+];
 ---
 
 <BaseLayout title="Uses" description="Hardware, software, and workspace inventory.">
-  <div class="shell-container feature-page uses-page">
-    <SectionHeader
-      title="USES."
-      eyebrow="Current setup"
-      description="The tools and equipment used to build and write."
-    />
-    <div class="uses-grid tilt-grid">
-      {usesConfig.groups.map((group, index) => (
-        <Card class="uses-group tilt-grid__item" headerAccent={accents[index % accents.length]} aria-labelledby={`uses-${group.id}`}>
-          <h2 slot="header" id={`uses-${group.id}`}>{group.label}</h2>
-          <ul class="uses-list">
-            {group.items.map((item) => (
-              <li class="uses-list__item">
-                <h3>{item.name}</h3>
-                {item.description && <p>{item.description}</p>}
-                {item.url && (
-                  <a href={item.url} target="_blank" rel="noopener noreferrer">PRODUCT ↗</a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ))}
-    </div>
-    <section id="homelab" class="uses-homelab" aria-labelledby="homelab-title">
-      <h2 id="homelab-title">Homelab</h2>
-      <p>Homelab details have not been published yet.</p>
+  <div class="shell-container profile-page">
+    <header class="profile-page__header"><p class="section-header__eyebrow">The setup</p><h1>WHAT I <span class="squiggle-orange">USE</span></h1><p>The tools and equipment I use to build and write.</p></header>
+    <section class="desk-spotlight bp-panel" aria-labelledby="desk-heading">
+      <div><p class="section-header__eyebrow">Desk setup spotlight</p><h2 id="desk-heading">THEN &amp; NOW</h2><p>Two snapshots of the workspace, from the archive to London.</p><Sticker>WORK IN PROGRESS</Sticker></div>
+      <PhotoCarousel label="Desk setup photo topics" slides={deskPhotos} />
+    </section>
+    <section class="profile-section" aria-labelledby="hardware-heading">
+      <p class="section-header__eyebrow">The physical setup</p><h2 id="hardware-heading">HARDWARE</h2>
+      <div class="profile-grid">{hardware.map((group) => <InventoryGroup group={group} />)}</div>
+    </section>
+    <section class="profile-section" aria-labelledby="software-heading">
+      <p class="section-header__eyebrow">The daily drivers</p><h2 id="software-heading">SOFTWARE</h2>
+      <div class="profile-grid">{software.map((group) => <InventoryGroup group={group} />)}</div>
+    </section>
+    <section id="homelab" class="profile-cta bp-panel" aria-labelledby="homelab-bridge-heading">
+      <p class="section-header__eyebrow">Beyond the desk</p><h2 id="homelab-bridge-heading">THE HOMELAB</h2>
+      <p>From a Raspberry Pi to a Proxmox HA cluster: explore the stack behind the experiments.</p>
+      <a class="ui-button profile-primary" href="/homelab"><InlineIcon name="lucide:server" /> EXPLORE THE HOMELAB →</a>
     </section>
   </div>
 </BaseLayout>
