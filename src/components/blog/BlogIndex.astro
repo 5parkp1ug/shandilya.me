@@ -1,54 +1,134 @@
 ---
 import type { PreparedBlogEntry } from '../../lib/editorial';
+import { getBlogEntries, prepareBlogEntries } from '../../lib/editorial';
+import { countPostTags } from '../../data/tags';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from './PostCard.astro';
-import ModeSwitcher from './ModeSwitcher.astro';
 import Pagination from './Pagination.astro';
 import ReadStateFilter from './ReadStateFilter.astro';
+import InlineIcon from '../ui/InlineIcon.astro';
+import TagBadge from '../ui/TagBadge.astro';
 
 type Mode = 'all' | 'tech' | 'life';
-
 interface Props {
   entries: PreparedBlogEntry[];
-  page: {
-    currentPage: number;
-    lastPage: number;
-    total: number;
-    url: {
-      prev?: string;
-      next?: string;
-    };
-  };
+  page: { currentPage: number; lastPage: number; total: number; url: { prev?: string; next?: string } };
   mode: Mode;
 }
 
 const { entries, page, mode } = Astro.props;
-const title = mode === 'all' ? 'The Blog' : `${mode === 'tech' ? 'Tech' : 'Life'} Notes`;
+const allEntries = await prepareBlogEntries(await getBlogEntries());
+const visibleIds = new Set(entries.map(({ entry }) => entry.id));
+const tags = countPostTags(allEntries.map(({ entry }) => ({ tags: entry.data.tags })));
 ---
 
-<BaseLayout title={title} mode={mode === 'life' ? 'life' : 'tech'}>
-  <div class="shell-container editorial-index" data-mode={mode === 'life' ? 'life' : 'tech'}>
-    <header class="editorial-index__header">
+<BaseLayout title="The Blog" mode={mode === 'life' ? 'life' : 'tech'}>
+  <div class="shell-container directory-page" data-blog-directory data-initial-category={mode}>
+    <header class="directory-header">
       <div>
         <p class="section-header__eyebrow">Writing and field notes</p>
-        <h1>{title}</h1>
+        <h1>THE <span class="squiggle-orange">BLOG</span></h1>
+        <a class="directory-rss" href="/rss.xml"><InlineIcon name="lucide:rss" /> RSS FEED</a>
+        <div class="directory-search-controls" data-blog-controls hidden>
+          <label for="blog-search">Search posts <kbd>/</kbd></label>
+          <input id="blog-search" type="search" placeholder="Search posts and tags" autocomplete="off" data-blog-search-input />
+          <label class="directory-category"><InlineIcon name="lucide:sliders-horizontal" /> Category:
+            <select data-blog-category-select>
+              <option value="all" selected={mode === 'all'}>All</option>
+              <option value="tech" selected={mode === 'tech'}>Tech</option>
+              <option value="life" selected={mode === 'life'}>Life</option>
+            </select>
+          </label>
+        </div>
+        <noscript><p>Browse categories: <a href="/blog">All</a> · <a href="/blog/tech">Tech</a> · <a href="/blog/life">Life</a></p></noscript>
       </div>
-      <ModeSwitcher selected={mode} />
+      <aside class="directory-filter bp-panel">
+        <div class="directory-filter__heading"><h2>FILTER BY TAGS</h2><button class="ui-button" type="button" data-blog-reset hidden><InlineIcon name="lucide:rotate-ccw" /> RESET</button></div>
+        <div class="directory-tags" data-blog-tag-controls hidden>
+          {tags.map(([tag, count]) => <button type="button" data-blog-tag={tag} aria-pressed="false"><TagBadge tag={tag} count={count} /></button>)}
+        </div>
+        <noscript><a href="/tags">Browse all tags →</a></noscript>
+      </aside>
     </header>
     <div class="editorial-index__controls">
-      <p class="editorial-index__count">
-        <span class="tabular-nums">{page.total}</span>
-        <span> posts</span>
-      </p>
+      <p class="editorial-index__count" data-blog-status aria-live="polite">{page.total} posts</p>
       <ReadStateFilter />
     </div>
-    <div class="article-list" data-read-filter-list>
-      {entries.length ? (
-        entries.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} />)
-      ) : (
-        <p class="empty-state">No posts are published in this view yet.</p>
-      )}
+    <div class="directory-grid" data-read-filter-list>
+      {allEntries.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} variant="grid" initiallyVisible={visibleIds.has(item.entry.id)} />)}
+      {allEntries.length === 0 && <p class="empty-state">No posts are published yet.</p>}
     </div>
-    <Pagination page={page} />
+    <p class="empty-state" data-blog-empty hidden>No posts match these filters.</p>
+    <div data-blog-pagination><Pagination page={page} /></div>
   </div>
 </BaseLayout>
+
+<script>
+  import { matchesTag } from '../../data/tags';
+
+  function updateBlogStatus(root: HTMLElement) {
+    const count = root.querySelectorAll<HTMLElement>('[data-read-filter-item]:not([hidden])').length;
+    const status = root.querySelector<HTMLElement>('[data-blog-status]');
+    const empty = root.querySelector<HTMLElement>('[data-blog-empty]');
+    if (status) status.textContent = `Showing ${count} ${count === 1 ? 'post' : 'posts'}.`;
+    if (empty) empty.hidden = count > 0;
+  }
+
+  function initializeBlogDirectory() {
+    const root = document.querySelector<HTMLElement>('[data-blog-directory]');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = 'true';
+    const search = root.querySelector<HTMLInputElement>('[data-blog-search-input]');
+    const category = root.querySelector<HTMLSelectElement>('[data-blog-category-select]');
+    const reset = root.querySelector<HTMLButtonElement>('[data-blog-reset]');
+    const pagination = root.querySelector<HTMLElement>('[data-blog-pagination]');
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-read-filter-item]'));
+    const tagButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-blog-tag]'));
+    if (!search || !category || !reset) return;
+    root.querySelectorAll<HTMLElement>('[data-blog-controls], [data-blog-tag-controls], [data-blog-reset]').forEach((el) => { el.hidden = false; });
+    let selectedTag = '';
+
+    function apply() {
+      const query = search!.value.trim().toLowerCase();
+      const selectedCategory = category!.value;
+      const filtering = Boolean(query || selectedTag || selectedCategory !== root!.dataset.initialCategory);
+      rows.forEach((row) => {
+        const tags: string[] = JSON.parse(row.dataset.blogTags ?? '[]');
+        const matches = (!query || row.dataset.blogSearch?.includes(query)) &&
+          (selectedCategory === 'all' || row.dataset.blogCategory === selectedCategory) &&
+          (!selectedTag || matchesTag(tags, selectedTag));
+        row.dataset.listVisible = String(filtering ? Boolean(matches) : row.dataset.initialVisible === 'true');
+        row.hidden = row.dataset.listVisible === 'false' || row.dataset.readVisible === 'false';
+      });
+      if (pagination) pagination.hidden = filtering;
+      updateBlogStatus(root!);
+    }
+    search.addEventListener('input', apply);
+    category.addEventListener('change', apply);
+    tagButtons.forEach((button) => button.addEventListener('click', () => {
+      selectedTag = selectedTag === button.dataset.blogTag ? '' : button.dataset.blogTag ?? '';
+      tagButtons.forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.blogTag === selectedTag)));
+      apply();
+    }));
+    reset.addEventListener('click', () => {
+      selectedTag = '';
+      tagButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
+      apply();
+    });
+    apply();
+  }
+
+  document.addEventListener('site:read-filter-updated', () => {
+    const root = document.querySelector<HTMLElement>('[data-blog-directory]');
+    if (root) updateBlogStatus(root);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], dialog[open]')) return;
+    const search = document.querySelector<HTMLInputElement>('[data-blog-search-input]');
+    if (search) { event.preventDefault(); search.focus(); }
+  });
+  document.addEventListener('astro:page-load', initializeBlogDirectory);
+  initializeBlogDirectory();
+</script>

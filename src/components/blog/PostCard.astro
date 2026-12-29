@@ -6,10 +6,14 @@ import Card from '../ui/Card.astro';
 import TagBadge from '../ui/TagBadge.astro';
 import InlineIcon from '../ui/InlineIcon.astro';
 import { tagHref } from '../../data/tags';
+import Sticker from '../ui/Sticker.astro';
 
-interface Props extends PreparedBlogEntry {}
+interface Props extends PreparedBlogEntry {
+  variant?: 'row' | 'grid';
+  initiallyVisible?: boolean;
+}
 
-const { entry, minutesRead } = Astro.props;
+const { entry, minutesRead, variant = 'row', initiallyVisible = true } = Astro.props;
 const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'short',
@@ -18,6 +22,39 @@ const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
 });
 ---
 
+{variant === 'grid' ? (
+<Card
+  class="post-tile"
+  data-read-filter-item
+  data-read-slug={entry.id}
+  data-updated={entry.data.updatedDate ? 'true' : 'false'}
+  data-blog-category={entry.data.category}
+  data-blog-search={[entry.data.title, entry.data.description, ...entry.data.tags].join(' ').toLowerCase()}
+  data-blog-tags={JSON.stringify(entry.data.tags)}
+  data-initial-visible={String(initiallyVisible)}
+  data-list-visible={String(initiallyVisible)}
+  hidden={!initiallyVisible}
+>
+  <div class:list={['post-tile__cover', !entry.data.cover && 'post-tile__cover--fallback']} aria-hidden={entry.data.cover ? undefined : 'true'}>
+    {entry.data.cover && <Image src={entry.data.cover} alt={entry.data.coverAlt ?? entry.data.title} width={720} height={405} loading="lazy" />}
+  </div>
+  <Sticker class:list={['post-tile__category', entry.data.category === 'tech' && 'post-tile__category--tech']}>
+    <InlineIcon name={entry.data.category === 'tech' ? 'lucide:code-2' : 'lucide:sun'} /> {entry.data.category}
+  </Sticker>
+  <div class="post-tile__body">
+    <h2 class="post-tile__title"><a href={`/blog/${entry.id}`}>{entry.data.title}</a></h2>
+    <p class="post-tile__description">{entry.data.description}</p>
+    <div class="post-tile__tags" aria-label="Tags">
+      {entry.data.tags.map((tag) => <a href={tagHref(tag)}><TagBadge tag={tag} small /></a>)}
+    </div>
+    <div class="post-tile__bottom">
+      <span><time datetime={entry.data.pubDate.toISOString()}>{dateLabel}</time> · {minutesRead} MIN</span>
+      <a href={`/blog/${entry.id}`}>READ →</a>
+      <span class="read-state-badge" data-read-badge hidden></span>
+    </div>
+  </div>
+</Card>
+) : (
 <Card
   class="article-row ui-card--clickable"
   data-read-filter-item
@@ -57,3 +94,4 @@ const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
     )}
   </div>
 </Card>
+)}

@@ -2,4 +2,4 @@
 interface Props { stack: string[]; }
 const { stack } = Astro.props;
 ---
-<article class="project-card" data-filter-item data-filter-stack={stack.join(' ')}><slot /></article>
+<article class="project-sheet bp-panel" data-project-item data-project-stack={JSON.stringify(stack)}><slot /></article>

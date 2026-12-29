@@ -47,14 +47,16 @@
       );
 
       items.forEach(({ row, slug }) => {
-        row.hidden = !visibleSlugs.has(slug);
+        row.dataset.readVisible = String(visibleSlugs.has(slug));
+        row.hidden = row.dataset.listVisible === 'false' || row.dataset.readVisible === 'false';
       });
 
       const status = select.parentElement?.querySelector<HTMLElement>('[data-read-filter-status]');
       if (status) {
-        const visibleCount = items.filter(({ slug }) => visibleSlugs.has(slug)).length;
+        const visibleCount = items.filter(({ row }) => !row.hidden).length;
         status.textContent = `Showing ${visibleCount} ${filter.toLowerCase()} posts.`;
       }
+      document.dispatchEvent(new CustomEvent('site:read-filter-updated'));
     });
   }
 

@@ -7,6 +7,10 @@ Tags use lowercase slugs such as `programming` or one level of nesting such as `
 
 Blog frontmatter may include a `tldr` summary. It appears only when it differs from the post description.
 
+Scratchpad entries can use `til`, `snippet`, `link`, `thought`, or `tool`; existing `script`, `code`, `note`, `idea`, and `decision` entries remain supported.
+
+Projects require at least one of `demoUrl`, `repoUrl`, or `docsUrl`. Optional `flagship`, `license`, and `year` fields control the spec-sheet flag and footer stamp; absent metadata is not inferred.
+
 The homepage Space Shooter loads the GitHub contribution calendar for the profile handle at build time. Set `GITHUB_TOKEN` for GitHub's authenticated GraphQL calendar; without it the public calendar is used. If GitHub is unavailable, the build uses a clearly labeled deterministic sample. The game loads only after PLAY; automatic play pauses off-screen.
 
 The stats globe loads on entering the viewport and marks approximate country centers from the cached snapshot. It pauses off-screen and respects reduced-motion preferences; drag or use the arrow keys to rotate it.

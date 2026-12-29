@@ -1,0 +1,12 @@
+---
+import TagBadge from '../ui/TagBadge.astro';
+import { tagHref } from '../../data/tags';
+interface Props { tags: Array<[string, number]>; selected?: string; }
+const { tags, selected } = Astro.props;
+---
+<aside class="directory-filter bp-panel">
+  <div class="directory-filter__heading"><h2>TAG SWITCHER</h2><a href="/tags">ALL TAGS</a></div>
+  <div class="directory-tags">
+    {tags.map(([tag, count]) => <a href={tagHref(tag)} aria-current={tag === selected ? 'page' : undefined}><TagBadge tag={tag} count={count} /></a>)}
+  </div>
+</aside>

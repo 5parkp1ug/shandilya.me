@@ -1,17 +1,28 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionHeader from '../../components/ui/SectionHeader.astro';
-import TagBadge from '../../components/ui/TagBadge.astro';
-import { getBlogEntries } from '../../lib/editorial';
-import { countPostTags, tagHref } from '../../data/tags';
+import PostCard from '../../components/blog/PostCard.astro';
+import ReadStateFilter from '../../components/blog/ReadStateFilter.astro';
+import TagSwitcher from '../../components/blog/TagSwitcher.astro';
+import { getBlogEntries, prepareBlogEntries } from '../../lib/editorial';
+import { countPostTags } from '../../data/tags';
 
-const tags = countPostTags((await getBlogEntries()).map((entry) => ({ tags: entry.data.tags })));
+const entries = await prepareBlogEntries(await getBlogEntries());
+const tags = countPostTags(entries.map(({ entry }) => ({ tags: entry.data.tags })));
 ---
 <BaseLayout title="Tags" description="Browse posts by topic.">
-  <div class="shell-container feature-page">
-    <SectionHeader title="TAGS." description="Browse posts by topic." />
-    <div class="bp-cluster">
-      {tags.map(([tag, count]) => <a href={tagHref(tag)}><TagBadge tag={tag} count={count} /></a>)}
+  <div class="shell-container directory-page">
+    <header class="directory-header">
+      <div>
+        <p class="section-header__eyebrow">Browse by topic</p>
+        <h1>ALL THINGS <span class="squiggle-orange">TAGS</span></h1>
+        <p class="editorial-index__count">{entries.length} {entries.length === 1 ? 'post' : 'posts'}</p>
+      </div>
+      <TagSwitcher tags={tags} />
+    </header>
+    <div class="editorial-index__controls"><p class="editorial-index__count">All posts</p><ReadStateFilter /></div>
+    <div class="directory-grid" data-read-filter-list>
+      {entries.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} variant="grid" />)}
+      {entries.length === 0 && <p class="empty-state">No posts are published yet.</p>}
     </div>
   </div>
 </BaseLayout>

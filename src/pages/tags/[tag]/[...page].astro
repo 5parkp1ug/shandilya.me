@@ -4,13 +4,11 @@ import { getBlogEntries, prepareBlogEntries } from '../../../lib/editorial';
 import type { EditorialPage, PreparedBlogEntry } from '../../../lib/editorial';
 import { siteConfig } from '../../../lib/site-config';
 import PostCard from '../../../components/blog/PostCard.astro';
-import ModeSwitcher from '../../../components/blog/ModeSwitcher.astro';
 import Pagination from '../../../components/blog/Pagination.astro';
 import ReadStateFilter from '../../../components/blog/ReadStateFilter.astro';
-import TagArtwork from '../../../components/blog/TagArtwork.astro';
+import TagSwitcher from '../../../components/blog/TagSwitcher.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { resolveTagArt } from '../../../lib/art-resolvers';
-import { getTag, matchesTag, tagHref } from '../../../data/tags';
+import { countPostTags, getTag, matchesTag, tagHref } from '../../../data/tags';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const entries = await prepareBlogEntries(await getBlogEntries());
@@ -31,7 +29,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       return {
         params: { tag: root, page: remainder || undefined },
         props: {
-          tag, mode, artKey: resolveTagArt(subtag ?? root, mode === 'all' ? undefined : mode),
+          tag, mode,
           page: {
             data: tagEntries.slice(index * siteConfig.pagination.pageSize, currentPage * siteConfig.pagination.pageSize),
             currentPage, lastPage, total: tagEntries.length,
@@ -43,32 +41,33 @@ export const getStaticPaths: GetStaticPaths = async () => {
   });
 };
 
-const { page, tag, mode, artKey } = Astro.props as {
+const { page, tag, mode } = Astro.props as {
   page: EditorialPage<PreparedBlogEntry>;
   tag: string;
   mode: 'all' | 'tech' | 'life';
-  artKey: string;
 };
 const title = `Posts tagged “${tag}”`;
+const tags = countPostTags((await getBlogEntries()).map((entry) => ({ tags: entry.data.tags })));
+const label = getTag(tag).label;
 ---
 
 <BaseLayout title={title} mode={mode === 'life' ? 'life' : 'tech'}>
-  <div class="shell-container editorial-index tag-index" data-mode={mode === 'life' ? 'life' : 'tech'}>
-    <header class="editorial-index__header tag-index__header">
+  <div class="shell-container directory-page" data-mode={mode === 'life' ? 'life' : 'tech'}>
+    <header class="directory-header">
       <div>
         <p class="section-header__eyebrow">Filed under</p>
-        <h1>{tag}</h1>
+        <h1>ALL THINGS <span class="squiggle-orange">{label}</span></h1>
+        <p class="editorial-index__count">{page.total} {page.total === 1 ? 'post' : 'posts'}</p>
       </div>
-      <TagArtwork tag={tag} artKey={artKey} />
-      <ModeSwitcher selected={mode} />
+      <TagSwitcher tags={tags} selected={tag} />
     </header>
     <div class="editorial-index__controls">
       <p class="editorial-index__count">{page.total} posts</p>
       <ReadStateFilter />
     </div>
-    <div class="article-list" data-read-filter-list>
+    <div class="directory-grid" data-read-filter-list>
       {page.data.length ? (
-        page.data.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} />)
+        page.data.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} variant="grid" />)
       ) : (
         <p class="empty-state">No posts are published with this tag yet.</p>
       )}

@@ -3,118 +3,130 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Badge from '../../components/ui/Badge.astro';
-import FilterChips from '../../components/shared/FilterChips.astro';
-import SectionHeader from '../../components/ui/SectionHeader.astro';
-import TechStack from '../../components/ui/TechStack.astro';
-import { profileConfig } from '../../lib/site-config';
-import { getBlogEntries } from '../../lib/editorial';
-import ProjectCard from '../../components/projects/ProjectCard.astro';
 import InlineIcon from '../../components/ui/InlineIcon.astro';
+import StatusDot from '../../components/ui/StatusDot.astro';
+import Sticker from '../../components/ui/Sticker.astro';
+import TagBadge from '../../components/ui/TagBadge.astro';
+import ProjectCard from '../../components/projects/ProjectCard.astro';
+import { getBlogEntries } from '../../lib/editorial';
+import { getTag } from '../../data/tags';
 
 const projects = await getCollection('projects');
 const blogEntries = await getBlogEntries();
 const guides = await getCollection('guides', ({ data }) => !data.draft);
 const postsById = new Map(blogEntries.map((entry) => [entry.id, entry]));
 const guidesById = new Map(guides.map((entry) => [entry.id, entry]));
-const projectDetails = projects
-  .map((entry) => {
-    const relatedPosts = entry.data.relatedPosts.map((slug) => {
-      const post = postsById.get(slug);
-      if (!post) throw new Error(`Project "${entry.id}" references unpublished or missing post "${slug}".`);
-      return post;
-    });
-    const relatedGuides = entry.data.relatedGuides.map((slug) => {
-      const guide = guidesById.get(slug);
-      if (!guide) throw new Error(`Project "${entry.id}" references draft or missing guide "${slug}".`);
-      return guide;
-    });
-    return { entry, relatedPosts, relatedGuides };
-  })
-  .sort((left, right) => left.entry.data.name.localeCompare(right.entry.data.name));
+const projectDetails = projects.map((entry) => {
+  const relatedPosts = entry.data.relatedPosts.map((slug) => {
+    const post = postsById.get(slug);
+    if (!post) throw new Error(`Project "${entry.id}" references unpublished or missing post "${slug}".`);
+    return post;
+  });
+  const relatedGuides = entry.data.relatedGuides.map((slug) => {
+    const guide = guidesById.get(slug);
+    if (!guide) throw new Error(`Project "${entry.id}" references draft or missing guide "${slug}".`);
+    return guide;
+  });
+  return { entry, relatedPosts, relatedGuides };
+}).sort((a, b) => a.entry.data.name.localeCompare(b.entry.data.name));
 const stacks = [...new Set(projects.flatMap(({ data }) => data.stackLogos))].sort();
-const githubProfileUrl = `https://github.com/${encodeURIComponent(profileConfig.handle.replace(/^@/, ''))}`;
-const accents = ['orange', 'green', 'yellow', 'purple'] as const;
+const stackTag = (stack: string) => {
+  const slug = stack.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return /^[a-z]/.test(slug) ? slug : `tech-${slug || 'stack'}`;
+};
+const accents = ['orange', 'green', 'yellow', 'purple', 'cyan', 'pink'] as const;
 ---
 
 <BaseLayout title="Projects" description="Open-source tools and experiments.">
-  <div class="shell-container feature-page" data-filter-scope>
-    <SectionHeader
-      title="PROJECTS."
-      eyebrow="Selected work"
-      description="Tools, experiments, and systems built in the open."
-    />
-    <div class="project-directory-meta">
-      <a href={githubProfileUrl} target="_blank" rel="noopener noreferrer">GITHUB PROFILE ↗</a>
-      <span class="tabular-nums">{projectDetails.length} PROJECTS</span>
+  <div class="shell-container directory-page" data-project-directory>
+    <header class="directory-simple-header">
+      <p class="section-header__eyebrow">Selected work</p>
+      <h1><span class="squiggle-orange">PROJECTS</span> <Badge accent="yellow">{projectDetails.length}</Badge></h1>
+      <p>Tools, experiments, and systems built in the open.</p>
+    </header>
+    <div class="project-filters bp-control" aria-label="Filter projects by stack" data-project-filters hidden>
+      <span>STACK</span>
+      <button type="button" class="filter-chip" data-project-filter="all" aria-pressed="true"><InlineIcon name="lucide:layers" /> ALL <span class="tabular-nums">{projects.length}</span></button>
+      {stacks.map((stack) => <button type="button" class="filter-chip" data-project-filter={stack} aria-pressed="false"><InlineIcon name={getTag(stackTag(stack)).icon} /> {stack} <span class="tabular-nums">{projects.filter(({ data }) => data.stackLogos.includes(stack)).length}</span></button>)}
     </div>
-    <FilterChips groups={[{ key: 'stack', label: 'STACK', values: stacks }]} />
-    <div class="project-list">
-      {projectDetails.map(({ entry, relatedPosts, relatedGuides }, index) => (
-        <ProjectCard stack={entry.data.stackLogos}>
-          <div class:list={['project-card__heading', `accent-${accents[index % accents.length]}`]}>
-            <div>
-              <p class="section-header__eyebrow">PROJECT / {entry.id}</p>
-              <h2>{entry.data.name}</h2>
-            </div>
-            <Badge accent={entry.data.status === 'ACTIVE' ? 'green' : entry.data.status === 'UNDER DEV' ? 'purple' : 'neutral'} shadow><InlineIcon name={entry.data.status === 'ACTIVE' ? 'lucide:check' : entry.data.status === 'UNDER DEV' ? 'lucide:construction' : 'lucide:archive'} />{entry.data.status}</Badge>
-          </div>
-          {entry.data.cover && (
-            <figure class="project-card__cover">
-              <Image
-                src={entry.data.cover}
-                alt={entry.data.coverAlt ?? entry.data.name}
-                width={1280}
-                height={720}
-              />
-            </figure>
-          )}
-          <p class="project-card__outcome">{entry.data.outcomeSummary}</p>
-          <p>{entry.data.description}</p>
-          <TechStack items={entry.data.stackLogos} badges />
-
-          <div class="project-card__links">
-            <a class="ui-button" href={entry.data.repoUrl} target="_blank" rel="noopener noreferrer">REPO ↗</a>
-            {entry.data.demoUrl && (
-              <a class="ui-button" href={entry.data.demoUrl} target="_blank" rel="noopener noreferrer">
-                {entry.data.domainStage === 'subdomain' ? 'SUBDOMAIN DEMO ↗' : 'DEMO ↗'}
-              </a>
-            )}
-          </div>
-
-          {entry.data.metrics && (
-            <dl class="project-metrics">
-              {entry.data.metrics.stars !== undefined && (
-                <div><dt>STARS</dt><dd class="tabular-nums">{entry.data.metrics.stars.toLocaleString('en')}</dd></div>
-              )}
-              {entry.data.metrics.forks !== undefined && (
-                <div><dt>FORKS</dt><dd class="tabular-nums">{entry.data.metrics.forks.toLocaleString('en')}</dd></div>
-              )}
-              <div>
-                <dt>SNAPSHOT</dt>
-                <dd class="tabular-nums">{entry.data.metrics.snapshotDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</dd>
+    <p class="visually-hidden" data-project-status aria-live="polite"></p>
+    <div class="project-sheets">
+      {projectDetails.map(({ entry, relatedPosts, relatedGuides }, index) => {
+        const project = entry.data;
+        const primaryUrl = project.demoUrl ?? project.repoUrl ?? project.docsUrl;
+        const primaryLabel = project.demoUrl ? 'DEMO' : project.repoUrl ? 'REPO' : 'DOCS';
+        const primaryIcon = project.demoUrl ? 'lucide:play' : project.repoUrl ? 'simple-icons:github' : 'lucide:file-text';
+        return (
+          <ProjectCard stack={project.stackLogos}>
+            {project.flagship && <Sticker class="project-sheet__flag">FLAGSHIP</Sticker>}
+            <div class="project-sheet__split">
+              <div class="project-sheet__main">
+                <div class="project-sheet__identity">
+                  <span class:list={['project-sheet__icon', `project-sheet__icon--${accents[index % accents.length]}`]}><InlineIcon name="lucide:box" /></span>
+                  <div><p class="section-header__eyebrow">PROJECT / {entry.id}</p><h2>{project.name}</h2></div>
+                </div>
+                <p class="project-sheet__outcome">{project.outcomeSummary}</p>
+                <p>{project.description}</p>
+                {project.cover && <figure class="project-sheet__cover"><Image src={project.cover} alt={project.coverAlt ?? project.name} width={1280} height={720} loading="lazy" /></figure>}
+                <div class="project-sheet__related-links">
+                  {relatedPosts.length > 0 && <a class="ui-button" href={`#project-${entry.id}-posts`}><InlineIcon name="lucide:book-open" /> {relatedPosts.length} POSTS →</a>}
+                  {relatedGuides.length > 0 && <a class="ui-button" href={`#project-${entry.id}-guides`}><InlineIcon name="lucide:file-text" /> {relatedGuides.length} GUIDES →</a>}
+                </div>
               </div>
-            </dl>
-          )}
-
-          {(relatedPosts.length > 0 || relatedGuides.length > 0) && (
-            <div class="project-related">
-              {relatedPosts.length > 0 && (
-                <div>
-                  <h3>Related posts</h3>
-                  <ul>{relatedPosts.map((post) => <li><a href={`/blog/${post.id}`}>{post.data.title}</a></li>)}</ul>
-                </div>
-              )}
-              {relatedGuides.length > 0 && (
-                <div>
-                  <h3>Related guides</h3>
-                  <ul>{relatedGuides.map((guide) => <li><a href={`/guides/${encodeURIComponent(guide.id)}`}>{guide.data.title}</a></li>)}</ul>
-                </div>
-              )}
+              <aside class="project-sheet__rail">
+                <Badge accent={project.status === 'ACTIVE' ? 'green' : project.status === 'UNDER DEV' ? 'purple' : 'neutral'} shadow><StatusDot class={project.status === 'ACTIVE' ? 'project-status--active' : project.status === 'UNDER DEV' ? 'project-status--development' : 'project-status--archived'} /> {project.status}</Badge>
+                <h3>BUILT WITH</h3>
+                <div class="directory-tags">{project.stackLogos.map((stack) => <TagBadge tag={stackTag(stack)} />)}</div>
+                {primaryUrl && <a class="ui-button project-sheet__primary" href={primaryUrl} target="_blank" rel="noopener noreferrer"><InlineIcon name={primaryIcon} /> {primaryLabel} ↗</a>}
+              </aside>
             </div>
-          )}
-        </ProjectCard>
-      ))}
-      <p class="empty-state" data-filter-empty hidden>No projects match these filters.</p>
+            {(relatedPosts.length > 0 || relatedGuides.length > 0 || project.metrics) && <div class="project-sheet__details">
+              {relatedPosts.length > 0 && <div id={`project-${entry.id}-posts`}><h3>RELATED POSTS</h3><ul>{relatedPosts.map((post) => <li><a href={`/blog/${post.id}`}>{post.data.title}</a></li>)}</ul></div>}
+              {relatedGuides.length > 0 && <div id={`project-${entry.id}-guides`}><h3>RELATED GUIDES</h3><ul>{relatedGuides.map((guide) => <li><a href={`/guides/${encodeURIComponent(guide.id)}`}>{guide.data.title}</a></li>)}</ul></div>}
+              {project.metrics && <dl class="project-metrics">
+                {project.metrics.stars !== undefined && <div><dt>STARS</dt><dd>{project.metrics.stars.toLocaleString('en')}</dd></div>}
+                {project.metrics.forks !== undefined && <div><dt>FORKS</dt><dd>{project.metrics.forks.toLocaleString('en')}</dd></div>}
+                <div><dt>SNAPSHOT</dt><dd>{project.metrics.snapshotDate.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</dd></div>
+              </dl>}
+            </div>}
+            <footer class="project-sheet__footer">
+              <div class="project-sheet__related-links">
+                {project.repoUrl && primaryLabel !== 'REPO' && <a class="ui-button project-sheet__repo" href={project.repoUrl} target="_blank" rel="noopener noreferrer"><InlineIcon name="simple-icons:github" /> REPO ↗</a>}
+                {project.docsUrl && primaryLabel !== 'DOCS' && <a class="ui-button" href={project.docsUrl} target="_blank" rel="noopener noreferrer"><InlineIcon name="lucide:file-text" /> DOCS ↗</a>}
+              </div>
+              {(project.license || project.year) && <span class="project-sheet__stamp">{[project.license, project.year].filter(Boolean).join(' / ')}</span>}
+            </footer>
+          </ProjectCard>
+        );
+      })}
+      <p class="empty-state" data-project-empty hidden>No projects match this stack.</p>
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  function initializeProjectFilters() {
+    const root = document.querySelector<HTMLElement>('[data-project-directory]');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = 'true';
+    const filters = root.querySelector<HTMLElement>('[data-project-filters]');
+    if (filters) filters.hidden = false;
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-project-filter]'));
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-project-item]'));
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      const selected = button.dataset.projectFilter;
+      buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      cards.forEach((card) => {
+        const stacks: string[] = JSON.parse(card.dataset.projectStack ?? '[]');
+        card.hidden = selected !== 'all' && !stacks.includes(selected ?? '');
+      });
+      const count = cards.filter((card) => !card.hidden).length;
+      const status = root.querySelector<HTMLElement>('[data-project-status]');
+      const empty = root.querySelector<HTMLElement>('[data-project-empty]');
+      if (status) status.textContent = `Showing ${count} ${count === 1 ? 'project' : 'projects'}.`;
+      if (empty) empty.hidden = count > 0;
+    }));
+  }
+  document.addEventListener('astro:page-load', initializeProjectFilters);
+  initializeProjectFilters();
+</script>

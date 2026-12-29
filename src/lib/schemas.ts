@@ -81,8 +81,12 @@ export const projectSchema = z
     name: nonEmptyString,
     outcomeSummary: nonEmptyString,
     description: nonEmptyString,
-    repoUrl: z.url(),
+    repoUrl: z.url().optional(),
     demoUrl: z.url().optional(),
+    docsUrl: z.url().optional(),
+    flagship: z.boolean().default(false),
+    license: nonEmptyString.optional(),
+    year: z.number().int().min(1900).max(9999).optional(),
     domainStage: z.enum(['subdomain', 'custom']).optional(),
     status: z.enum(['UNDER DEV', 'ACTIVE', 'ARCHIVED']),
     stackLogos: z.array(nonEmptyString).default([]),
@@ -99,6 +103,9 @@ export const projectSchema = z
     relatedGuides: z.array(nonEmptyString).default([]),
   })
   .superRefine((project, context) => {
+    if (!project.repoUrl && !project.demoUrl && !project.docsUrl) {
+      context.addIssue({ code: 'custom', path: ['repoUrl'], message: 'A project needs a repository, demo, or documentation URL' });
+    }
     if (project.cover && !project.coverAlt) {
       context.addIssue({
         code: 'custom',
@@ -110,7 +117,7 @@ export const projectSchema = z
 
 export const scratchpadSchema = z.object({
   title: nonEmptyString,
-  type: z.enum(['script', 'code', 'note', 'idea', 'decision']),
+  type: z.enum(['script', 'code', 'note', 'idea', 'decision', 'til', 'snippet', 'link', 'thought', 'tool']),
   date: z.coerce.date(),
   language: nonEmptyString.optional(),
   summary: nonEmptyString,
