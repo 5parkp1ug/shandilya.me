@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import cloudflare from '@astrojs/cloudflare';
 import mdx from '@astrojs/mdx';
+import icon from 'astro-icon';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
@@ -81,6 +82,7 @@ export default defineConfig({
   },
   session: false,
   integrations: [
+    icon({ iconDir: 'src/icons' }),
     mdx(),
     sitemap({
       filter: (page) => !excludedBlogPaths.has(new URL(page).pathname.replace(/\/+$/, '') || '/'),

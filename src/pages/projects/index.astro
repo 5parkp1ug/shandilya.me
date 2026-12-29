@@ -9,6 +9,7 @@ import TechStack from '../../components/ui/TechStack.astro';
 import { profileConfig } from '../../lib/site-config';
 import { getBlogEntries } from '../../lib/editorial';
 import ProjectCard from '../../components/projects/ProjectCard.astro';
+import InlineIcon from '../../components/ui/InlineIcon.astro';
 
 const projects = await getCollection('projects');
 const blogEntries = await getBlogEntries();
@@ -55,7 +56,7 @@ const accents = ['orange', 'green', 'yellow', 'purple'] as const;
               <p class="section-header__eyebrow">PROJECT / {entry.id}</p>
               <h2>{entry.data.name}</h2>
             </div>
-            <Badge accent={entry.data.status === 'ACTIVE' ? 'green' : entry.data.status === 'UNDER DEV' ? 'purple' : 'neutral'} shadow>{entry.data.status}</Badge>
+            <Badge accent={entry.data.status === 'ACTIVE' ? 'green' : entry.data.status === 'UNDER DEV' ? 'purple' : 'neutral'} shadow><InlineIcon name={entry.data.status === 'ACTIVE' ? 'lucide:check' : entry.data.status === 'UNDER DEV' ? 'lucide:construction' : 'lucide:archive'} />{entry.data.status}</Badge>
           </div>
           {entry.data.cover && (
             <figure class="project-card__cover">

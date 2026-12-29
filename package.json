@@ -36,6 +36,7 @@
     "@fontsource/space-grotesk": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.5.2",
+    "astro-icon": "^1.2.0",
     "cobe": "^2.2.1",
     "github-slugger": "^2.0.0",
     "js-yaml": "^5.6.1",
@@ -51,6 +52,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@iconify-json/devicon": "^1.2.95",
+    "@iconify-json/lucide": "^1.2.169",
+    "@iconify-json/simple-icons": "^1.2.107",
     "@types/js-yaml": "^4.0.9",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3"

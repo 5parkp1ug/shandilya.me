@@ -1,3 +1,6 @@
+---
+import InlineIcon from './InlineIcon.astro';
+---
 <button
   class="ui-button theme-toggle"
   type="button"
@@ -5,7 +8,7 @@
   aria-label="Paper theme, switch to Terminal"
   aria-pressed="false"
 >
-  <span data-theme-label>Paper</span>
+  <InlineIcon name="lucide:sun-moon" /><span data-theme-label>Paper</span>
 </button>
 
 <script>

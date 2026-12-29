@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FilterChips from '../../components/shared/FilterChips.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
+import TagBadge from '../../components/ui/TagBadge.astro';
 
 const entries = (await getCollection('scratchpad')).sort(
   (left, right) =>
@@ -66,7 +67,7 @@ const initialNote = notes[0]?.entry;
               </time>
             </header>
             <div class="scratchpad-tags">
-              {entry.data.tags.map((tag) => <span class="ui-badge">{tag}</span>)}
+              {entry.data.tags.map((tag) => <TagBadge tag={tag} small />)}
             </div>
             <div class="scratchpad-viewer__actions">
               <button class="ui-button" type="button" data-note-copy> COPY ENTRY </button>

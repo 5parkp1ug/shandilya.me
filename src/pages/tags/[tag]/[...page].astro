@@ -10,18 +10,35 @@ import ReadStateFilter from '../../../components/blog/ReadStateFilter.astro';
 import TagArtwork from '../../../components/blog/TagArtwork.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { resolveTagArt } from '../../../lib/art-resolvers';
+import { getTag, matchesTag, tagHref } from '../../../data/tags';
 
-export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
+export const getStaticPaths: GetStaticPaths = async () => {
   const entries = await prepareBlogEntries(await getBlogEntries());
-  const tags = [...new Set(entries.flatMap(({ entry }) => entry.data.tags))].sort();
+  const tags = [...new Set(entries.flatMap(({ entry }) => entry.data.tags.flatMap((tag) => {
+    const { root, subtag } = getTag(tag);
+    return subtag ? [root, tag] : [root];
+  })))].sort();
   return tags.flatMap((tag) => {
-    const tagEntries = entries.filter(({ entry }) => entry.data.tags.includes(tag));
+    const tagEntries = entries.filter(({ entry }) => matchesTag(entry.data.tags, tag));
     const modes = new Set(tagEntries.map(({ entry }) => entry.data.category));
     const mode = modes.size === 1 ? [...modes][0] : 'all';
-    return paginate(tagEntries, {
-      pageSize: siteConfig.pagination.pageSize,
-      params: { tag },
-      props: { tag, mode, artKey: resolveTagArt(tag, mode === 'all' ? undefined : mode) },
+    const { root, subtag } = getTag(tag);
+    const lastPage = Math.ceil(tagEntries.length / siteConfig.pagination.pageSize);
+    const url = (page: number) => `${tagHref(tag)}${page > 1 ? `/${page}` : ''}`;
+    return Array.from({ length: lastPage }, (_, index) => {
+      const currentPage = index + 1;
+      const remainder = [subtag, currentPage > 1 ? String(currentPage) : undefined].filter(Boolean).join('/');
+      return {
+        params: { tag: root, page: remainder || undefined },
+        props: {
+          tag, mode, artKey: resolveTagArt(subtag ?? root, mode === 'all' ? undefined : mode),
+          page: {
+            data: tagEntries.slice(index * siteConfig.pagination.pageSize, currentPage * siteConfig.pagination.pageSize),
+            currentPage, lastPage, total: tagEntries.length,
+            url: { prev: currentPage > 1 ? url(currentPage - 1) : undefined, next: currentPage < lastPage ? url(currentPage + 1) : undefined },
+          },
+        },
+      };
     });
   });
 };

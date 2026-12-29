@@ -3,6 +3,9 @@ import { Image } from 'astro:assets';
 import type { PreparedBlogEntry } from '../../lib/editorial';
 import Badge from '../ui/Badge.astro';
 import Card from '../ui/Card.astro';
+import TagBadge from '../ui/TagBadge.astro';
+import InlineIcon from '../ui/InlineIcon.astro';
+import { tagHref } from '../../data/tags';
 
 interface Props extends PreparedBlogEntry {}
 
@@ -34,7 +37,7 @@ const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
   )}
   <div class="article-row__body">
     <div class="article-row__labels">
-      <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}>{entry.data.category}</Badge>
+      <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}><InlineIcon name={entry.data.category === 'tech' ? 'lucide:code-2' : 'lucide:sun'} />{entry.data.category}</Badge>
     </div>
     <h2 class="article-row__title">
       <a href={`/blog/${entry.id}`}>{entry.data.title}</a>
@@ -48,7 +51,7 @@ const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
     {entry.data.tags.length > 0 && (
       <div class="article-row__tags" aria-label="Tags">
         {entry.data.tags.map((tag) => (
-          <a href={`/tags/${encodeURIComponent(tag)}`}><Badge shadow>{tag}</Badge></a>
+          <a href={tagHref(tag)}><TagBadge tag={tag} /></a>
         ))}
       </div>
     )}

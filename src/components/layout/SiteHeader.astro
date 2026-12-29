@@ -6,6 +6,7 @@ import NavbarItem from '../ui/NavbarItem.astro';
 import NavbarActions from '../ui/NavbarActions.astro';
 import ThemeToggle from '../ui/ThemeToggle.astro';
 import SearchModal from '../ui/SearchModal.astro';
+import InlineIcon from '../ui/InlineIcon.astro';
 import { profileConfig, siteConfig } from '../../lib/site-config';
 import { isPrimaryNavActive } from '../../lib/navigation';
 
@@ -30,7 +31,7 @@ const active = (href: string) => isPrimaryNavActive(Astro.url.pathname, href);
     <SearchModal />
     <ThemeToggle />
     <details class="site-menu" data-site-menu>
-      <summary class="site-menu__toggle" aria-label="Toggle navigation menu"><span aria-hidden="true">☰</span></summary>
+      <summary class="site-menu__toggle" aria-label="Toggle navigation menu"><InlineIcon name="lucide:menu" /></summary>
       <div class="site-menu__drawer">
         <NavbarNav label="Mobile navigation">
           {siteConfig.nav.map((item) => <NavbarItem href={item.href} label={item.label} active={active(item.href)} />)}

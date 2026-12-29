@@ -14,6 +14,9 @@ import ViewCount from '../../components/blog/ViewCount.astro';
 import PixelStar from '../../components/art/PixelStar.astro';
 import Callout from '../../components/mdx/Callout.astro';
 import Badge from '../../components/ui/Badge.astro';
+import TagBadge from '../../components/ui/TagBadge.astro';
+import InlineIcon from '../../components/ui/InlineIcon.astro';
+import { sharedTagRootCount, tagHref } from '../../data/tags';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { mdxComponents } from '../../components/mdx';
 import { siteConfig } from '../../lib/site-config';
@@ -43,7 +46,7 @@ const relatedEntries = (relatedIds.length
         (item) =>
           item.id !== entry.id &&
           (item.data.category === entry.data.category ||
-            item.data.tags.some((tag) => entry.data.tags.includes(tag))),
+            sharedTagRootCount(item.data.tags, entry.data.tags) > 0),
       )
 ).slice(0, 3);
 const revision = entry.data.updatedDate?.toISOString() ?? entry.data.pubDate.toISOString();
@@ -95,7 +98,7 @@ const hasGiscus = Object.values(giscus).every((value) => typeof value === 'strin
         <header class="post-header">
           <a class="ui-button post-header__back" href="/blog">← Back to Blog</a>
           <div class="post-header__labels">
-            <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}>{entry.data.category}</Badge>
+            <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}><InlineIcon name={entry.data.category === 'tech' ? 'lucide:code-2' : 'lucide:sun'} />{entry.data.category}</Badge>
             <PixelStar size={16} class="post-header__star" />
           </div>
           <h1>{entry.data.title}</h1>
@@ -120,9 +123,9 @@ const hasGiscus = Object.values(giscus).every((value) => typeof value === 'strin
           {entry.data.tags.length > 0 && (
             <div class="post-header__tags" aria-label="Tags">
               {entry.data.tags.map((tag) => publicEntries.some((item) => item.data.tags.includes(tag)) ? (
-                <a href={`/tags/${encodeURIComponent(tag)}`}><Badge shadow>{tag}</Badge></a>
+                <a href={tagHref(tag)}><TagBadge tag={tag} /></a>
               ) : (
-                <Badge shadow>{tag}</Badge>
+                <TagBadge tag={tag} />
               ))}
             </div>
           )}

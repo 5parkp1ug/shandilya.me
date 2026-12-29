@@ -1,0 +1,12 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { TagAccent } from '../../data/tags';
+interface Props {
+  name: string;
+  accent?: TagAccent;
+  label?: string;
+  class?: string;
+}
+const { name, accent, label, class: className } = Astro.props;
+---
+<Icon name={name} class:list={['inline-icon', accent && `inline-icon--${accent}`, className]} aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} />

@@ -1,0 +1,13 @@
+---
+import { getTag } from '../../data/tags';
+import InlineIcon from './InlineIcon.astro';
+interface Props { tag: string; small?: boolean; count?: number; }
+const { tag, small = false, count } = Astro.props;
+const { root, subtag, label, accent, icon } = getTag(tag);
+---
+<span class:list={['tag-pill', `tag-pill--${accent}`, subtag && 'tag-pill--nested', small && 'tag-pill--small']}>
+  <span class="tag-pill__icon"><InlineIcon name={icon} /></span>
+  {subtag && <span class="visually-hidden">{root.replaceAll('-', ' ')}: </span>}
+  <span class="tag-pill__label">{label}</span>
+  {count !== undefined && <span class="tag-pill__count tabular-nums">{count}</span>}
+</span>

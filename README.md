@@ -3,6 +3,7 @@
 MDX posts can use `<CodeTabs filename="src/lib/config.ts">` around fenced code examples. The filename is optional; the tabs and copy button operate on the selected example.
 
 Blog posts use `category: tech` or `category: life`; use tags for more specific topics.
+Tags use lowercase slugs such as `programming` or one level of nesting such as `programming/typescript`. Root tag pages include their subtags; unknown roots use a neutral fallback icon. MDX can use `<InlineIcon name="lucide:code-2" />` without an import.
 
 Blog frontmatter may include a `tldr` summary. It appears only when it differs from the post description.
 
@@ -11,4 +12,6 @@ The homepage Space Shooter loads the GitHub contribution calendar for the profil
 The stats globe loads on entering the viewport and marks approximate country centers from the cached snapshot. It pauses off-screen and respects reduced-motion preferences; drag or use the arrow keys to rotate it.
 
 BrutePress surfaces use `data-bp-palette`, `data-bp-strength`, and `data-bp-radius` on the root. Strength scales borders and hard shadows; radius variants apply to decorative chips while structural controls remain square. The footer contact form uses the same protected endpoint as `/contact` and remains disabled until configured.
+
+The homepage's NOW card is configured by `nowFocus` in `src/data/site.yaml`. Social profile URLs are configured in `src/data/socials-support.yaml`.
 

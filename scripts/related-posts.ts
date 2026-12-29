@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'js-yaml';
 import { collectMarkdownFiles, getFileContentId } from './content-files';
+import { sharedTagRootCount } from '../src/data/tags';
 
 const args = process.argv.slice(2);
 const slug = args[0];
@@ -45,7 +46,7 @@ const ranked = posts
   .filter((post) => post.id !== slug)
   .map((post) => {
     let score = post.category && post.category === target.category ? 3 : 0;
-    score += post.tags.filter((tag) => target.tags.includes(tag)).length * 2;
+    score += sharedTagRootCount(post.tags, target.tags) * 2;
     return { post, score };
   })
   .sort((left, right) => right.score - left.score || left.post.title.localeCompare(right.post.title));

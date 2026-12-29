@@ -93,7 +93,6 @@
   .site-header__actions .search-trigger, .site-header__actions .theme-toggle { width: 44px; min-width: 44px; padding: 0; }
   .site-header__actions .search-trigger kbd { display: none; }
   .site-header__actions .theme-toggle span { display: none; }
-  .site-header__actions .theme-toggle::after { content: '◐'; font-size: 1.1rem; }
   .site-menu { display: block; position: static; }
   .site-menu__toggle {
     display: grid;

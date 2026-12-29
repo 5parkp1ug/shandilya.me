@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { tagPattern } from '../data/tags';
 
 const nonEmptyString = z.string().trim().min(1);
 const publicPath = z.string().regex(/^\/(?!\/)/, 'Expected a root-relative public path');
+const tagSlug = nonEmptyString.regex(tagPattern, 'Use a lowercase root or root/subtag slug');
 
 export const blogCategorySchema = z.enum(['tech', 'life']);
 
@@ -13,7 +15,7 @@ export const blogSchema = z
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     category: blogCategorySchema,
-    tags: z.array(nonEmptyString).default([]),
+    tags: z.array(tagSlug).default([]),
     cover: publicPath.optional(),
     coverAlt: z.string().trim().optional(),
     minutesRead: z.number().int().positive().optional(),
@@ -112,7 +114,7 @@ export const scratchpadSchema = z.object({
   date: z.coerce.date(),
   language: nonEmptyString.optional(),
   summary: nonEmptyString,
-  tags: z.array(nonEmptyString).default([]),
+  tags: z.array(tagSlug).default([]),
   graduatedTo: z
     .object({
       kind: z.enum(['blog', 'handbook']),
@@ -129,6 +131,7 @@ const linkSchema = z.object({
 export const siteConfigSchema = z.object({
   title: nonEmptyString,
   tagline: nonEmptyString,
+  nowFocus: nonEmptyString,
   siteUrl: z.url(),
   repoEditBaseUrl: z.url(),
   pagination: z.object({ pageSize: z.number().int().positive() }),
