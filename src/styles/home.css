@@ -48,19 +48,22 @@ button[aria-pressed='true'] .tag-hash, a[aria-current='page'] .tag-hash { color:
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: radial-gradient(ellipse at 55% 30%, var(--hero-glow), transparent 68%);
+  background: radial-gradient(circle at 70% 45%, var(--hero-glow), transparent 65%);
   mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
   pointer-events: none;
   content: '';
 }
-.home-shell { padding-block: clamp(2rem, 5vw, 4rem); }
+.home-shell { padding-block: clamp(2.5rem, 6vh, 4.5rem); }
 .home-hero { padding-block: 0; }
+.home-hero__badge { display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; margin: 0; padding: 0.4rem 0.6rem; border: 2px solid var(--ink-primary); background: var(--bg-surface); box-shadow: var(--shadow-sm); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; }
 .home-hero h1 {
   max-width: none;
-  font-size: clamp(2.4rem, 8vw, 6.4rem);
+  font-size: clamp(3.25rem, 6vw, 5.25rem);
+  line-height: 0.95;
   letter-spacing: -0.055em;
   overflow-wrap: anywhere;
 }
+.home-hero__intro { display: block; margin-block-end: 0.5rem; font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.2; letter-spacing: normal; }
 .home-hero__period { color: var(--accent-orange); }
 .home-hero__actions { margin-block-start: 1.5rem; }
 .home-hero__actions .ui-button { gap: 0.5rem; min-height: 54px; padding: 0.8rem 1.2rem; font-size: 0.95rem; font-weight: 700; }
@@ -71,7 +74,7 @@ button[aria-pressed='true'] .tag-hash, a[aria-current='page'] .tag-hash { color:
 }
 .home-portrait {
   position: relative;
-  width: min(100% - 1rem, 28rem);
+  width: min(100% - 1rem, clamp(320px, 34vw, 460px));
   margin: 3rem auto 0;
   padding-block-start: 2rem;
 }
@@ -157,6 +160,9 @@ button[aria-pressed='true'] .tag-hash, a[aria-current='page'] .tag-hash { color:
 .space-shooter__help-content { position: absolute; top: 100%; right: 0; width: min(17rem, 75vw); padding: 0.75rem; border: 2px solid var(--ink-primary); background: var(--bg-surface); box-shadow: var(--shadow-sm); font-size: 0.85rem; }
 .home-editorial { padding-block: 2.5rem 4rem; }
 .home-recent .article-row__title { text-transform: uppercase; }
+.home-recent .article-row__title a { text-decoration: none; }
+.home-recent .article-row__title a:hover, .home-scratchpad__note a:hover { color: var(--ink-link); }
+.home-recent .article-row__footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding-block-start: 0.75rem; border-block-start: 1px solid var(--border-subtle); }
 .article-row__heading--inline { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .article-row__heading--inline .ui-badge { flex: none; }
 :is(.home-scratchpad, .home-tag-sidebar) .ui-card__header { display: block; margin: 0 0 0.75rem; padding: 0; border: 0; font-family: inherit; }
@@ -165,13 +171,13 @@ button[aria-pressed='true'] .tag-hash, a[aria-current='page'] .tag-hash { color:
 :is(.home-scratchpad, .home-tag-sidebar) .ui-card__header h2 { font-size: 1.3rem; font-weight: 800; }
 .home-scratchpad__list { margin: 0; padding: 0; list-style: none; }
 .home-scratchpad__note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding-block: 0.75rem; border-block-end: 1px solid var(--border-subtle); }
-.home-scratchpad__note a { color: var(--ink-primary); overflow-wrap: anywhere; }
+.home-scratchpad__note a { color: var(--ink-primary); overflow-wrap: anywhere; text-decoration: none; }
 .home-scratchpad__type { padding: 0.15rem 0.3rem; border: 1px solid var(--ink-primary); font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700; }
 .home-tag-cloud { --bp-gap: 0.65rem; align-items: flex-start; }
 .home-tag-cloud a { text-decoration: none; }
 
 @media (min-width: 48rem) {
-  .home-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+  .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); }
   .home-portrait { margin-block-start: 2rem; }
   .home-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-bento__game { grid-column: 1 / -1; }
@@ -186,7 +192,8 @@ button[aria-pressed='true'] .tag-hash, a[aria-current='page'] .tag-hash { color:
 }
 @media (min-width: 1025px) {
   .home-section { min-height: 100dvh; }
-  .home-shell { min-height: 100dvh; display: grid; align-items: center; }
+  .home-section--hero, .home-shell { min-height: 75dvh; }
+  .home-shell { display: grid; align-items: start; }
   .home-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(14rem, 1fr)); }
   .home-bento__game { grid-column: span 2; grid-row: span 2; }
 }

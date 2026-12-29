@@ -37,7 +37,7 @@
   --shadow-lg: 8px 8px 0 var(--shadow-ink);
   --grid-line: rgb(30 52 43 / 9%);
   --grid-dot: rgb(30 52 43 / 20%);
-  --hero-glow: rgb(255 128 0 / 10%);
+  --hero-glow: rgb(255 128 0 / 14%);
   --logo-backdrop: #ffffff;
   --callout-info: #e2edf4;
   --callout-info-ink: #143b55;
@@ -90,6 +90,7 @@
   --bg-canvas: #111114;
   --bg-surface: #18181d;
   --bg-surface-muted: #202a22;
+  --hero-glow: rgb(255 128 0 / 10%);
   --ink-primary: #f4f2ec;
   --ink-muted: #a1a1aa;
   --ink-link: #ff8c1a;
@@ -935,7 +936,7 @@ video {
   font-size: 0.7rem;
 }
 
-.home-editorial {
+.home-editorial__grid {
   display: grid;
   align-items: start;
   gap: 2rem;
@@ -1128,6 +1129,11 @@ video {
   display: grid;
   min-width: 0;
   align-content: start;
+  gap: 0.65rem;
+}
+
+.article-row__footer {
+  display: grid;
   gap: 0.65rem;
 }
 
@@ -3081,7 +3087,7 @@ video {
     min-height: 18rem;
   }
 
-  .home-editorial {
+  .home-editorial__grid {
     grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 0.8fr);
   }
 

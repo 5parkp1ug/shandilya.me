@@ -88,18 +88,20 @@ const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
       {categoryPlacement === 'inline' && <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}><InlineIcon name={entry.data.category === 'tech' ? 'lucide:code-2' : 'lucide:sun'} />{entry.data.category}</Badge>}
     </div>
     <p class="article-row__description">{entry.data.description}</p>
-    <div class="article-row__meta">
-      <time class="tabular-nums" datetime={entry.data.pubDate.toISOString()}>{dateLabel}</time>
-      <span class="tabular-nums">{minutesRead} min read</span>
-      <span class="read-state-badge" data-read-badge hidden></span>
-    </div>
-    {entry.data.tags.length > 0 && (
-      <div class="article-row__tags" aria-label="Tags">
-        {entry.data.tags.map((tag) => (
-          <a href={tagHref(tag)}><TagBadge tag={tag} /></a>
-        ))}
+    <div class="article-row__footer">
+      <div class="article-row__meta">
+        <time class="tabular-nums" datetime={entry.data.pubDate.toISOString()}>{dateLabel}</time>
+        <span class="tabular-nums">{minutesRead} min read</span>
+        <span class="read-state-badge" data-read-badge hidden></span>
       </div>
-    )}
+      {entry.data.tags.length > 0 && (
+        <div class="article-row__tags" aria-label="Tags">
+          {entry.data.tags.map((tag) => (
+            <a href={tagHref(tag)}><TagBadge tag={tag} /></a>
+          ))}
+        </div>
+      )}
+    </div>
   </div>
 </Card>
 )}

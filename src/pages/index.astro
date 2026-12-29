@@ -53,8 +53,8 @@ const noteLabels = {
     <div class="shell-container home-shell">
       <section class="home-hero" aria-labelledby="home-title">
         <div class="home-hero__copy">
-          <p class="section-header__eyebrow">A PERSONAL CORNER OF THE INTERNET</p>
-          <h1 id="home-title">ABHISHEK<br />SHANDILYA<span class="home-hero__period">.</span></h1>
+          <p class="home-hero__badge"><StatusDot /> SOFTWARE ENGINEER • LONDON, UK</p>
+          <h1 id="home-title"><span class="home-hero__intro">Namaste! I am</span>ABHISHEK<br />SHANDILYA<span class="home-hero__period">.</span></h1>
           <p class="home-hero__tagline">{siteConfig.tagline}</p>
           <p class="home-hero__bio"><span class="squiggle-orange">{profileConfig.role}</span> based in London, interested in building useful software and learning how systems work. {profileConfig.bio}</p>
           <div class="home-hero__actions">
@@ -115,32 +115,34 @@ const noteLabels = {
   </div>
   <div class="home-section">
     <section class="shell-container home-editorial" aria-label="Recent writing and notes">
-      <div class="home-recent">
-        <div class="section-header"><p class="section-header__eyebrow">FROM THE ARCHIVE</p><h2>RECENT POSTS.</h2></div>
-        <div class="article-list">
-          {recentPosts.length ? recentPosts.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} categoryPlacement="inline" />) : <p class="empty-state">New writing is on its way.</p>}
+      <div class="section-header"><p class="section-header__eyebrow">FROM THE ARCHIVE</p><h2>RECENT POSTS.</h2></div>
+      <div class="home-editorial__grid">
+        <div class="home-recent">
+          <div class="article-list">
+            {recentPosts.length ? recentPosts.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} categoryPlacement="inline" />) : <p class="empty-state">New writing is on its way.</p>}
+          </div>
+          <a class="home-section-link" href="/blog">ALL POSTS →</a>
         </div>
-        <a class="home-section-link" href="/blog">ALL POSTS →</a>
+        <aside class="home-aside">
+          <Card class="home-scratchpad" headerAccent="yellow">
+            <h2 slot="header">SCRATCHES</h2>
+            {scratchpad.length ? <ul class="home-scratchpad__list">{scratchpad.slice(0, 3).map((note) => (
+              <li class="home-scratchpad__note">
+                <InlineIcon name={noteIcons[note.data.type]} />
+                <a href={`/scratchpad#${encodeURIComponent(note.id)}`}>{note.data.title}</a>
+                <span class="home-scratchpad__type">{noteLabels[note.data.type]}</span>
+              </li>
+            ))}</ul> : <p class="empty-state">No short notes yet.</p>}
+            <a class="home-section-link" href="/scratchpad">ALL NOTES →</a>
+          </Card>
+          <Card class="home-tag-sidebar" headerAccent="green">
+            <h2 slot="header">TAGS CLOUD</h2>
+            <Cluster class="home-tag-cloud">
+              {popularTags.map(([tag, count]) => <a href={tagHref(tag)}><TagBadge tag={tag} count={count} /></a>)}
+            </Cluster>
+          </Card>
+        </aside>
       </div>
-      <aside class="home-aside">
-        <Card class="home-scratchpad" headerAccent="yellow">
-          <h2 slot="header">SCRATCHES</h2>
-          {scratchpad.length ? <ul class="home-scratchpad__list">{scratchpad.slice(0, 3).map((note) => (
-            <li class="home-scratchpad__note">
-              <InlineIcon name={noteIcons[note.data.type]} />
-              <a href={`/scratchpad#${encodeURIComponent(note.id)}`}>{note.data.title}</a>
-              <span class="home-scratchpad__type">{noteLabels[note.data.type]}</span>
-            </li>
-          ))}</ul> : <p class="empty-state">No short notes yet.</p>}
-          <a class="home-section-link" href="/scratchpad">ALL NOTES →</a>
-        </Card>
-        <Card class="home-tag-sidebar" headerAccent="green">
-          <h2 slot="header">TAGS CLOUD</h2>
-          <Cluster class="home-tag-cloud">
-            {popularTags.map(([tag, count]) => <a href={tagHref(tag)}><TagBadge tag={tag} count={count} /></a>)}
-          </Cluster>
-        </Card>
-      </aside>
     </section>
   </div>
 </BaseLayout>
