@@ -36,14 +36,6 @@
 .directory-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; }
 .directory-tags a { text-decoration: none; }
 .directory-tags button { padding: 0; border: 0; background: transparent; cursor: pointer; }
-.directory-tags button[aria-pressed='true'] .tag-pill {
-  border-color: var(--ink-primary);
-  background: var(--tag-color);
-  color: var(--accent-orange-ink);
-  box-shadow: var(--shadow-sm);
-}
-.directory-tags button[aria-pressed='true'] .tag-pill__icon { border-color: var(--ink-primary); }
-.directory-tags a[aria-current='page'] .tag-pill { outline: 2px solid var(--ink-primary); outline-offset: 3px; }
 .directory-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 1.5rem; margin-block-start: 1.5rem; }
 .post-tile { position: relative; display: flex; flex-direction: column; padding: 0; }
 .post-tile[hidden], .project-sheet[hidden], .scratch-card[hidden], [data-blog-pagination][hidden] { display: none; }

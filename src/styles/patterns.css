@@ -33,6 +33,10 @@
   pointer-events: none;
 }
 
+.home-document .blueprint-canvas::before { content: none; }
+.home-document .site-footer { background: transparent; }
+
+.home-document .blueprint-canvas,
 .bg-grid {
   background-color: var(--bg-canvas);
   background-image:

@@ -1,6 +1,5 @@
 ---
 import { siteConfig, socialsSupportConfig } from '../../lib/site-config';
-import SectionDivider from './SectionDivider.astro';
 import ContactForm from '../shared/ContactForm.astro';
 import InlineIcon from './InlineIcon.astro';
 
@@ -20,8 +19,7 @@ const socials = [
   { label: 'Instagram', icon: 'simple-icons:instagram' }, { label: 'Facebook', icon: 'simple-icons:facebook' },
 ].map((social) => ({ ...social, href: socialsSupportConfig.socials.find((item) => item.label.toLowerCase() === social.label.toLowerCase())?.href }));
 ---
-<footer class="site-footer bg-dots">
-  <SectionDivider to="--bg-canvas" />
+<footer class="site-footer bg-grid">
   <div class="shell-container">
     <div class="site-footer__main">
       <div class="site-footer__navigation">

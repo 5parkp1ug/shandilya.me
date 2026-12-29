@@ -11,9 +11,10 @@ import Sticker from '../ui/Sticker.astro';
 interface Props extends PreparedBlogEntry {
   variant?: 'row' | 'grid';
   initiallyVisible?: boolean;
+  categoryPlacement?: 'above' | 'inline';
 }
 
-const { entry, minutesRead, variant = 'row', initiallyVisible = true } = Astro.props;
+const { entry, minutesRead, variant = 'row', initiallyVisible = true, categoryPlacement = 'above' } = Astro.props;
 const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'short',
@@ -77,12 +78,15 @@ const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
     </div>
   )}
   <div class="article-row__body">
-    <div class="article-row__labels">
+    {categoryPlacement === 'above' && <div class="article-row__labels">
       <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}><InlineIcon name={entry.data.category === 'tech' ? 'lucide:code-2' : 'lucide:sun'} />{entry.data.category}</Badge>
+    </div>}
+    <div class:list={['article-row__heading', categoryPlacement === 'inline' && 'article-row__heading--inline']}>
+      <h2 class="article-row__title">
+        <a href={`/blog/${entry.id}`}>{entry.data.title}</a>
+      </h2>
+      {categoryPlacement === 'inline' && <Badge accent={entry.data.category === 'tech' ? 'green' : 'yellow'}><InlineIcon name={entry.data.category === 'tech' ? 'lucide:code-2' : 'lucide:sun'} />{entry.data.category}</Badge>}
     </div>
-    <h2 class="article-row__title">
-      <a href={`/blog/${entry.id}`}>{entry.data.title}</a>
-    </h2>
     <p class="article-row__description">{entry.data.description}</p>
     <div class="article-row__meta">
       <time class="tabular-nums" datetime={entry.data.pubDate.toISOString()}>{dateLabel}</time>

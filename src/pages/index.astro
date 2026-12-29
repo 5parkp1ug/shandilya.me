@@ -6,7 +6,6 @@ import SpaceShooter from '../components/home/SpaceShooter.astro';
 import Card from '../components/ui/Card.astro';
 import Cluster from '../components/ui/Cluster.astro';
 import InlineIcon from '../components/ui/InlineIcon.astro';
-import SectionDivider from '../components/ui/SectionDivider.astro';
 import StatusDot from '../components/ui/StatusDot.astro';
 import Sticker from '../components/ui/Sticker.astro';
 import TagBadge from '../components/ui/TagBadge.astro';
@@ -21,24 +20,16 @@ import decathlonLogo from '../assets/logos/decathlon-logo.svg';
 const publishedEntries = await getBlogEntries();
 const recentPosts = await prepareBlogEntries(publishedEntries.slice(0, 4));
 const scratchpad = (await getCollection('scratchpad')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const projects = await getCollection('projects');
 const popularTags = countPostTags(publishedEntries.map(({ data }) => ({ tags: data.tags })));
 const socialButtons = [
-  { label: 'GitHub', icon: 'simple-icons:github', accent: 'orange' },
-  { label: 'LinkedIn', icon: 'simple-icons:linkedin', accent: 'cyan' },
-  { label: 'Instagram', icon: 'simple-icons:instagram', accent: 'pink' },
-  { label: 'Facebook', icon: 'simple-icons:facebook', accent: 'yellow' },
+  { label: 'GitHub', icon: 'simple-icons:github' },
+  { label: 'LinkedIn', icon: 'simple-icons:linkedin' },
+  { label: 'Instagram', icon: 'simple-icons:instagram' },
+  { label: 'Facebook', icon: 'simple-icons:facebook' },
 ].map((social) => ({
   ...social,
   href: socialsSupportConfig.socials.find((item) => item.label.toLowerCase() === social.label.toLowerCase())?.href,
 }));
-const interests = [
-  { label: 'Homelab', icon: 'lucide:server', description: 'Exploring self-hosted tools and systems.', href: '/homelab' },
-  { label: 'Organizer Nerd', icon: 'lucide:folder-kanban', description: 'Making useful order out of complex things.' },
-  { label: 'Motorbiking', icon: 'lucide:bike', description: 'Getting out on two wheels.' },
-  { label: 'Travelling', icon: 'lucide:map-pin', description: 'Finding new places and perspectives.' },
-  { label: 'Cooking', icon: 'lucide:utensils', description: 'Trying new ideas in the kitchen.' },
-];
 const noteIcons = {
   script: 'lucide:terminal',
   code: 'lucide:code-2',
@@ -51,10 +42,14 @@ const noteIcons = {
   thought: 'lucide:message-square-quote',
   tool: 'lucide:wrench',
 } as const;
+const noteLabels = {
+  script: 'SNIPPET', code: 'SNIPPET', note: 'NOTE', idea: 'IDEA', decision: 'DECISION',
+  til: 'TIL', snippet: 'SNIPPET', link: 'LINK', thought: 'THOUGHT', tool: 'TOOL',
+} as const;
 ---
 
 <BaseLayout title={siteConfig.seo.title} description={siteConfig.seo.description} home>
-  <div class="bg-grid home-section home-section--hero">
+  <div class="home-section home-section--hero">
     <div class="shell-container home-shell">
       <section class="home-hero" aria-labelledby="home-title">
         <div class="home-hero__copy">
@@ -77,7 +72,7 @@ const noteIcons = {
       </section>
     </div>
   </div>
-  <div class="bg-plain home-section">
+  <div class="home-section">
     <section class="shell-container home-bento-section" aria-labelledby="home-bento-title">
       <div class="section-header">
         <p class="section-header__eyebrow">THE SHORT VERSION</p>
@@ -88,81 +83,55 @@ const noteIcons = {
           <div slot="header" class="home-bento__card-heading"><h3>GITHUB SPACE SHOOTER</h3></div>
           <SpaceShooter />
         </Card>
-        <Card class="home-bento__card home-bento__work" headerAccent="green">
-          <h3 slot="header">WORK</h3>
-          <div class="home-work__identity"><span class="home-work__logo"><Image src={decathlonLogo} alt="" width={40} height={40} /></span><strong>DECATHLON</strong></div>
-          <p class="home-bento__big">{profileConfig.role}</p>
+        <Card class="home-bento__card home-bento__work">
+          <h3 class="home-poster__title">DECATHLON</h3>
+          <p class="home-poster__copy">{profileConfig.role}</p>
+          <Image src={decathlonLogo} alt="" width={200} height={200} class="home-poster__watermark" loading="lazy" />
           <p class="home-bento__status"><StatusDot /> LONDON, UK</p>
         </Card>
-        <Card class="home-bento__card home-bento__location" headerAccent="cyan">
-          <h3 slot="header">LIVE IN LONDON</h3>
+        <Card class="home-bento__card home-bento__location">
           <div class="home-location__content">
-            <p class="home-bento__big">I LIVE IN LONDON</p>
-            <p class="home-clock font-mono tabular-nums">LONDON • <time data-london-clock>--:-- GMT/BST</time></p>
+            <h3 class="home-poster__title">LONDON</h3>
+            <p class="home-clock font-mono tabular-nums"><time data-london-clock>--:-- GMT/BST</time></p>
           </div>
           <Image src={londonSkyline} alt="" width={800} height={480} class="home-london-art" loading="lazy" />
         </Card>
-        <Card class="home-bento__card home-bento__focus" headerAccent="yellow">
-          <h3 slot="header">NOW</h3>
-          <p>{siteConfig.nowFocus}</p>
-          <p class="home-bento__status">CURRENT FOCUS</p>
+        <Card class="home-bento__card home-bento__focus">
+          <h3 class="home-poster__focus">{siteConfig.nowFocus}</h3>
+          <InlineIcon name="lucide:compass" class="home-poster__watermark" />
         </Card>
-        <Card class="home-bento__card home-bento__socials" headerAccent="orange">
-          <h3 slot="header">SOCIALS</h3>
+        <Card class="home-bento__card home-bento__socials">
+          <h3 class="home-poster__title">FIND ME</h3>
           <div class="home-social-buttons">
             {socialButtons.map((social) => social.href ? (
-              <a class:list={['home-social-button', `home-social-button--${social.accent}`]} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (opens in a new tab)`}><InlineIcon name={social.icon} /></a>
+              <a class="home-social-button" href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (opens in a new tab)`}><InlineIcon name={social.icon} /></a>
             ) : (
-              <button class:list={['home-social-button', `home-social-button--${social.accent}`]} type="button" disabled aria-label={`${social.label} link not configured`} title={`${social.label} link not configured`}><InlineIcon name={social.icon} /></button>
+              <button class="home-social-button" type="button" disabled aria-label={`${social.label} link not configured`} title={`${social.label} link not configured`}><InlineIcon name={social.icon} /></button>
             ))}
           </div>
-          <p class="home-bento__status">AROUND THE WEB</p>
-        </Card>
-        <Card class="home-bento__card home-bento__interests" headerAccent="pink">
-          <h3 slot="header">OFF THE CLOCK</h3>
-          <div data-interests hidden>
-            <div class="home-interests">
-              {interests.map((interest, index) => <button type="button" class="home-interest" data-interest-select={index} aria-pressed={index === 0 ? 'true' : 'false'}><InlineIcon name={interest.icon} /> {interest.label}</button>)}
-            </div>
-            {interests.map((interest, index) => <p class="home-interest__blurb" data-interest-panel hidden={index !== 0}>{interest.description} {interest.href && <a href={interest.href}>Explore homelab →</a>}</p>)}
-          </div>
-          <noscript><ul>{interests.map((interest) => <li>{interest.label}: {interest.description} {interest.href && <a href={interest.href}>Explore homelab →</a>}</li>)}</ul></noscript>
-        </Card>
-        <Card class="home-bento__card home-bento__numbers" headerAccent="green">
-          <h3 slot="header">BY THE NUMBERS</h3>
-          <div class="home-numbers">
-            <div><strong>{publishedEntries.length}</strong><span>POSTS</span></div>
-            <div><strong>{projects.length}</strong><span>PROJECTS</span></div>
-            <div><strong>{scratchpad.length}</strong><span>SCRATCHES</span></div>
-          </div>
-          <a class="home-bento__footer" href="/stats">VIEW STATS →</a>
         </Card>
       </div>
     </section>
   </div>
-  <SectionDivider angle="left" to="--bg-canvas" />
-
-  <div class="bg-dots home-section">
+  <div class="home-section">
     <section class="shell-container home-editorial" aria-label="Recent writing and notes">
       <div class="home-recent">
         <div class="section-header"><p class="section-header__eyebrow">FROM THE ARCHIVE</p><h2>RECENT POSTS.</h2></div>
         <div class="article-list">
-          {recentPosts.length ? recentPosts.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} />) : <p class="empty-state">New writing is on its way.</p>}
+          {recentPosts.length ? recentPosts.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} categoryPlacement="inline" />) : <p class="empty-state">New writing is on its way.</p>}
         </div>
         <a class="home-section-link" href="/blog">ALL POSTS →</a>
       </div>
       <aside class="home-aside">
         <Card class="home-scratchpad" headerAccent="yellow">
-          <div slot="header" class="home-scratchpad__header">
-            <h2>SCRATCHES</h2><Sticker>QUICK NOTES</Sticker>
-          </div>
-          {scratchpad.length ? scratchpad.slice(0, 3).map((note) => (
-            <article class="home-scratchpad__note">
-              <p class="font-mono tabular-nums"><InlineIcon name={noteIcons[note.data.type]} /> {note.data.type.toUpperCase()} / <time datetime={note.data.date.toISOString()}>{note.data.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}</time></p>
-              <h3><a href={`/scratchpad#${encodeURIComponent(note.id)}`}>{note.data.title}</a></h3>
-              <Cluster>{note.data.tags.map((tag) => <TagBadge tag={tag} small />)}</Cluster>
-            </article>
-          )) : <p class="empty-state">No short notes yet.</p>}
+          <h2 slot="header">SCRATCHES</h2>
+          {scratchpad.length ? <ul class="home-scratchpad__list">{scratchpad.slice(0, 3).map((note) => (
+            <li class="home-scratchpad__note">
+              <InlineIcon name={noteIcons[note.data.type]} />
+              <a href={`/scratchpad#${encodeURIComponent(note.id)}`}>{note.data.title}</a>
+              <span class="home-scratchpad__type">{noteLabels[note.data.type]}</span>
+            </li>
+          ))}</ul> : <p class="empty-state">No short notes yet.</p>}
           <a class="home-section-link" href="/scratchpad">ALL NOTES →</a>
         </Card>
         <Card class="home-tag-sidebar" headerAccent="green">
@@ -194,22 +163,7 @@ const noteIcons = {
     update();
     clockTimer = setInterval(update, 30_000);
   }
-  function initializeInterests() {
-    document.querySelectorAll<HTMLElement>('[data-interests]').forEach((root) => {
-      root.hidden = false;
-      if (root.dataset.bound) return;
-      root.dataset.bound = 'true';
-      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-interest-select]'));
-      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-interest-panel]'));
-      buttons.forEach((button, index) => button.addEventListener('click', () => {
-        buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
-        panels.forEach((panel, i) => { panel.hidden = i !== index; });
-      }));
-    });
-  }
   document.addEventListener('astro:before-swap', () => { if (clockTimer) clearInterval(clockTimer); });
   document.addEventListener('astro:page-load', initializeLondonClock);
-  document.addEventListener('astro:page-load', initializeInterests);
   initializeLondonClock();
-  initializeInterests();
 </script>

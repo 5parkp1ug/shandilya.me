@@ -1,6 +1,7 @@
 ---
 import { getContributions } from '../../lib/github-contributions';
 import { profileConfig } from '../../lib/site-config';
+import InlineIcon from '../ui/InlineIcon.astro';
 
 const username = profileConfig.handle.replace(/^@/, '');
 const { matrix, source } = await getContributions(username, process.env.GITHUB_TOKEN);
@@ -8,6 +9,10 @@ const targetCount = matrix.flat().filter(Boolean).length;
 ---
 
 <section class="space-shooter" data-space-shooter data-matrix={JSON.stringify(matrix)} aria-label="GitHub contributions Space Shooter">
+  <details class="space-shooter__help">
+    <summary aria-label="Game controls"><InlineIcon name="lucide:info" /></summary>
+    <div class="space-shooter__help-content">Switch to MANUAL and focus the game. Move with ← / → or A / D; fire with Space. Touch controls are also available.</div>
+  </details>
   <div class="space-shooter__hud">
     <span>SCORE <strong data-game-score>0</strong></span>
     <span>CLEARED <strong data-game-cleared>0</strong> / {targetCount}</span>
@@ -35,7 +40,6 @@ const targetCount = matrix.flat().filter(Boolean).length;
   </div>
   <p class="space-shooter__source">{source === 'sample' ? 'Sample contribution data; GitHub calendar unavailable.' : `GitHub contributions for ${username}.`}</p>
   <p class="space-shooter__status" data-game-status aria-live="polite">Press PLAY to start the auto demo.</p>
-  <p class="space-shooter__instructions">Switch to MANUAL and focus the game to move with ← / → or A / D and fire with Space. Touch controls are also available.</p>
 </section>
 
 <script>
