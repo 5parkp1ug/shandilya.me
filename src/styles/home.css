@@ -55,7 +55,8 @@ button[aria-pressed='true'] .tag-hash, a[aria-current='page'] .tag-hash { color:
 }
 .home-shell { padding-block: clamp(2.5rem, 6vh, 4rem); }
 .home-hero { padding-block: 0; }
-.home-hero__badge { display: inline-block; max-width: 100%; padding: 0.55rem 0.8rem; border: 2px solid var(--ink-primary); background: var(--bp-yellow); color: var(--accent-yellow-ink); box-shadow: var(--shadow-sm); transform: rotate(-2deg); font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700; }
+.home-kicker.bp-sticker { justify-self: start; max-width: 100%; padding: 0.55rem 0.8rem; border: 2px solid var(--section-sticker-ink); background: var(--section-sticker-bg); color: var(--section-sticker-ink); box-shadow: 3px 3px 0 var(--section-sticker-ink); transform: rotate(-2deg); font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700; }
+.section-header .home-kicker { margin-block-end: 0.65rem; }
 .home-hero h1 {
   max-width: none;
   font-size: clamp(3.5rem, 6.5vw, 5.5rem);
@@ -114,7 +115,8 @@ button[aria-pressed='true'] .tag-hash, a[aria-current='page'] .tag-hash { color:
   font-size: 1.5rem;
 }
 .home-portrait__sticker { position: absolute; z-index: 1; inset: auto 0 8% auto; font-family: var(--font-mono); }
-.home-bento-section { padding-block: 2rem 3rem; }
+.home-bento-divider { border-block-start: 2px solid var(--card-border); }
+.home-bento-section { padding-block: 3rem; }
 .home-bento { gap: 1.25rem; padding-block: 1.5rem 1rem; }
 .home-bento__card { gap: 0.6rem; }
 .home-bento__card h3 { margin: 0; font-size: 1rem; line-height: 1.2; }

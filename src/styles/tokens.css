@@ -18,7 +18,7 @@
   --shadow-ink: #0a0a0a;
   --accent-orange: #ff8000;
   --accent-orange-ink: #0a0a0a;
-  --accent-yellow: #ffd60a;
+  --accent-yellow: #ffd24a;
   --accent-yellow-ink: #0a0a0a;
   --accent-green: #22c55e;
   --accent-green-ink: #0a0a0a;
@@ -75,6 +75,8 @@
   --bp-cyan: #38bdf8;
   --bp-pink: #fb7185;
   --bp-tag-purple: #b16bf0;
+  --section-sticker-bg: #c084fc;
+  --section-sticker-ink: #0a0a0a;
   --background: var(--bg-canvas);
   --foreground: var(--ink-primary);
   --card: var(--bg-surface);
@@ -106,7 +108,7 @@
   --shadow-md: 4px 4px 0 var(--shadow-ink);
   --accent-orange: #ff8c1a;
   --accent-orange-ink: #0a0a0a;
-  --accent-yellow: #ffe033;
+  --accent-yellow: #ffd24a;
   --accent-yellow-ink: #0a0a0a;
   --accent-green: #34d399;
   --accent-green-ink: #0a0a0a;

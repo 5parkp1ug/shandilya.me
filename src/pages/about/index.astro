@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Card from '../../components/ui/Card.astro';
 import InlineIcon from '../../components/ui/InlineIcon.astro';
 import PhotoCarousel from '../../components/ui/PhotoCarousel.astro';
-import SectionDivider from '../../components/ui/SectionDivider.astro';
 import Sticker from '../../components/ui/Sticker.astro';
 import decathlonLogo from '../../assets/logos/decathlon-logo.svg';
 import microlandLogo from '../../assets/logos/microland-logo.png';
@@ -44,7 +43,7 @@ const organizations = [
 ---
 
 <BaseLayout title="About" description="Software, homelab experiments, and life beyond the keyboard.">
-  <div class="bg-grid">
+  <div>
     <div class="shell-container profile-hero">
       <div class="profile-hero__copy">
         <p class="section-header__eyebrow">A little about me</p>
@@ -56,8 +55,7 @@ const organizations = [
       <PhotoCarousel label="Field Polaroid photo topics" slides={photos} />
     </div>
   </div>
-  <SectionDivider to="--bg-canvas" />
-  <div class="bg-plain">
+  <div>
     <div class="shell-container profile-page">
       <section aria-labelledby="skills-heading" class="profile-section">
         <p class="section-header__eyebrow">The toolkit</p><h2 id="skills-heading">SKILLS &amp; SYSTEMS</h2>

@@ -93,7 +93,7 @@ const hasGiscus = Object.values(giscus).every((value) => typeof value === 'strin
 >
   <ReadingProgress />
   <div data-post-slug={entry.id} data-post-revision={revision}>
-    <div class="bg-grid post-hero">
+    <div class="post-hero">
       <div class:list={['post-header-layout', hasToc && 'post-header-layout--toc']}>
         <header class="post-header">
           <a class="ui-button post-header__back" href="/blog">← Back to Blog</a>
@@ -143,7 +143,7 @@ const hasGiscus = Object.values(giscus).every((value) => typeof value === 'strin
         </header>
       </div>
     </div>
-    <div class="bg-plain post-reading-area">
+    <div class="post-reading-area">
       <div class="post-shell">
         {entry.data.guideSlug && seriesEntries.length > 0 && (
           <aside class="post-series" aria-label="Guide series">

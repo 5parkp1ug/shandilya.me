@@ -4,11 +4,10 @@ import SectionHeader from '../../components/ui/SectionHeader.astro';
 import StatsIsland from '../../components/stats/StatsIsland.astro';
 import StatsGlobe from '../../components/stats/StatsGlobe.astro';
 import Card from '../../components/ui/Card.astro';
-import SectionDivider from '../../components/ui/SectionDivider.astro';
 ---
 
 <BaseLayout title="Stats" description="Public page, guide, and audience totals.">
-  <div class="bg-grid">
+  <div>
     <div class="shell-container feature-page stats-hero">
       <SectionHeader
         title="STATS."
@@ -17,8 +16,7 @@ import SectionDivider from '../../components/ui/SectionDivider.astro';
       />
     </div>
   </div>
-  <SectionDivider to="--bg-canvas" />
-  <div class="bg-plain">
+  <div>
   <div class="shell-container feature-page stats-page">
     <aside class="stats-methodology" aria-label="Stats methodology">
       <p class="section-header__eyebrow">Methodology</p>

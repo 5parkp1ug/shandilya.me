@@ -53,7 +53,7 @@ const noteLabels = {
     <div class="shell-container home-shell">
       <section class="home-hero" aria-labelledby="home-title">
         <div class="home-hero__copy">
-          <Sticker class="home-hero__badge">NAMASTE! I AM.</Sticker>
+          <Sticker class="home-kicker">NAMASTE! I AM.</Sticker>
           <h1 id="home-title" class="accent-bar accent-bar--display">ABHISHEK<br />SHANDILYA<span class="home-hero__period">.</span></h1>
           <p class="home-hero__bio"><span class="squiggle-orange">{profileConfig.role}</span> based in London. {profileConfig.bio}</p>
           <div class="home-hero__actions">
@@ -71,10 +71,11 @@ const noteLabels = {
       </section>
     </div>
   </div>
+  <div class="shell-container home-bento-divider" aria-hidden="true"></div>
   <div class="home-section">
     <section class="shell-container home-bento-section" aria-labelledby="home-bento-title">
       <div class="section-header">
-        <p class="section-header__eyebrow">THE SHORT VERSION</p>
+        <Sticker class="home-kicker">THE SHORT VERSION</Sticker>
         <h2 id="home-bento-title" class="accent-bar accent-bar--display">ABOUT ME AT A GLANCE.</h2>
       </div>
       <div class="home-bento">
@@ -114,7 +115,7 @@ const noteLabels = {
   </div>
   <div class="home-section">
     <section class="shell-container home-editorial" aria-label="Recent writing and notes">
-      <div class="section-header"><p class="section-header__eyebrow">FROM THE ARCHIVE</p><h2 class="accent-bar accent-bar--display">RECENT POSTS.</h2></div>
+      <div class="section-header"><Sticker class="home-kicker">FROM THE ARCHIVE</Sticker><h2 class="accent-bar accent-bar--display">RECENT POSTS.</h2></div>
       <div class="home-editorial__grid">
         <div class="home-recent">
           <div class="article-list">

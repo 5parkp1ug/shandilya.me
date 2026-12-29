@@ -28,8 +28,7 @@
 
   .blueprint-canvas,
   .blueprint-canvas::before,
-  .bg-grid,
-  .bg-dots {
+  .bg-grid {
     min-height: 0;
     background: transparent !important;
   }
