@@ -2,20 +2,18 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FilterChips from '../../components/shared/FilterChips.astro';
-import Card from '../../components/ui/Card.astro';
 import InlineIcon from '../../components/ui/InlineIcon.astro';
-import Sticker from '../../components/ui/Sticker.astro';
 import TagBadge from '../../components/ui/TagBadge.astro';
 import { tagHref } from '../../data/tags';
 
 const entries = (await getCollection('scratchpad')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
 const notes = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
 const presentation = {
-  til: { label: 'TIL', accent: 'yellow', icon: 'lucide:lightbulb' },
-  snippet: { label: 'SNIPPET', accent: 'green', icon: 'lucide:terminal' },
-  link: { label: 'LINK', accent: 'purple', icon: 'lucide:arrow-up-right' },
-  thought: { label: 'THOUGHT', accent: 'orange', icon: 'lucide:message-square-quote' },
-  tool: { label: 'TOOL', accent: 'cyan', icon: 'lucide:wrench' },
+  til: { label: 'TIL', icon: 'lucide:lightbulb' },
+  snippet: { label: 'SNIPPET', icon: 'lucide:terminal' },
+  link: { label: 'LINK', icon: 'lucide:arrow-up-right' },
+  thought: { label: 'THOUGHT', icon: 'lucide:message-square-quote' },
+  tool: { label: 'TOOL', icon: 'lucide:wrench' },
 } as const;
 const typeMap = {
   script: 'snippet', code: 'snippet', note: 'til', idea: 'thought', decision: 'thought',
@@ -25,84 +23,117 @@ const types = [...new Set(entries.map(({ data }) => typeMap[data.type]))];
 ---
 
 <BaseLayout title="Scratchpad" description="Small notes, snippets, ideas, and decisions.">
-  <div class="shell-container directory-page" data-filter-scope data-scratchpad-board>
+  <div class="shell-container directory-page" data-filter-scope data-scratchpad>
     <header class="directory-simple-header">
       <p class="section-header__eyebrow">Working notes</p>
       <h1>THE <span class="squiggle-orange">SCRATCHPAD</span></h1>
       <p>Small pieces of work that may graduate into something larger.</p>
     </header>
     <FilterChips groups={[{ key: 'type', label: 'TYPE', values: types }]} />
-    <div class="scratch-board">
-      {notes.map(({ entry, Content }) => {
-        const type = typeMap[entry.data.type];
-        const style = presentation[type];
-        return (
-          <Card class="scratch-card" data-filter-item data-filter-type={type} id={entry.id}>
-            <details data-note-details>
-              <summary>
-                <span class:list={['scratch-card__header', `scratch-card__header--${style.accent}`]}>
-                  <span><InlineIcon name={style.icon} /> {style.label}</span>
-                  <span aria-hidden="true">+</span>
-                </span>
-                <span class="scratch-card__preview">
-                  {entry.data.graduatedTo && <Sticker class="scratch-card__sticker">GRADUATED ↗</Sticker>}
-                  <strong class="scratch-card__title">{entry.data.title}</strong>
-                  <span>{entry.data.summary}</span>
-                  <time class="tabular-nums" datetime={entry.data.date.toISOString()}>{entry.data.date.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</time>
-                  <span class="directory-tags">{entry.data.tags.map((tag) => <TagBadge tag={tag} small />)}</span>
-                </span>
-              </summary>
-              <div class="scratch-card__body">
-                <div class="directory-tags">{entry.data.tags.map((tag) => <a href={tagHref(tag)}><TagBadge tag={tag} small /></a>)}</div>
-                <div class="prose scratch-card__content" data-note-copy-source><Content /></div>
-                <div class="scratch-card__actions">
-                  <button class="ui-button" type="button" data-note-copy><InlineIcon name="lucide:copy" /> COPY ENTRY</button>
-                  <span data-copy-status aria-live="polite"></span>
-                  {entry.data.graduatedTo && <a href={entry.data.graduatedTo.kind === 'blog' ? `/blog/${entry.data.graduatedTo.slug}` : `/handbooks#${encodeURIComponent(entry.data.graduatedTo.slug)}`}>GRADUATED TO {entry.data.graduatedTo.kind.toUpperCase()} ↗</a>}
-                </div>
-              </div>
-            </details>
-          </Card>
-        );
-      })}
-      <p class="empty-state" data-filter-empty hidden>No notes match this type.</p>
+    <div class="scratch-master">
+      <nav class="scratch-master__list bp-panel" aria-label="Scratchpad entries">
+        {notes.map(({ entry }) => {
+          const type = typeMap[entry.data.type];
+          const style = presentation[type];
+          return <a class="scratch-master__item" href={`#${encodeURIComponent(entry.id)}`} data-filter-item data-filter-type={type} data-note-select={entry.id}>
+            <span class="scratch-master__type"><InlineIcon name={style.icon} /> {style.label}</span>
+            <strong>{entry.data.title}</strong>
+            <time class="tabular-nums" datetime={entry.data.date.toISOString()}>{entry.data.date.toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}</time>
+            <span class="scratch-master__tags">{entry.data.tags.map((tag) => <TagBadge tag={tag} small />)}</span>
+          </a>;
+        })}
+        <p class="empty-state" data-filter-empty hidden>No notes match this type.</p>
+      </nav>
+      <section class="scratch-master__viewer bp-panel" aria-label="Scratchpad entry" tabindex="-1">
+        {notes.map(({ entry, Content }) => {
+          const style = presentation[typeMap[entry.data.type]];
+          return <article id={entry.id} data-note-body data-note-slug={entry.id}>
+            <header>
+              <p class="section-header__eyebrow"><InlineIcon name={style.icon} /> {style.label} / {entry.data.language ?? 'NOTE'}</p>
+              <h2>{entry.data.title}</h2><p>{entry.data.summary}</p>
+              <time class="tabular-nums" datetime={entry.data.date.toISOString()}>{entry.data.date.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time>
+            </header>
+            <div class="scratch-master__detail-tags">{entry.data.tags.map((tag) => <a href={tagHref(tag)}><TagBadge tag={tag} small /></a>)}</div>
+            <div class="prose scratch-master__content" data-note-copy-source><Content /></div>
+            <div class="scratch-master__actions">
+              <button class="ui-button" type="button" data-note-copy><InlineIcon name="lucide:copy" /> COPY ENTRY</button>
+              <span data-copy-status aria-live="polite"></span>
+              {entry.data.graduatedTo && <a href={entry.data.graduatedTo.kind === 'blog' ? `/blog/${entry.data.graduatedTo.slug}` : `/handbooks#${encodeURIComponent(entry.data.graduatedTo.slug)}`}>GRADUATED TO {entry.data.graduatedTo.kind.toUpperCase()} ↗</a>}
+            </div>
+          </article>;
+        })}
+        {notes.length === 0 && <p class="empty-state">No scratchpad entries yet.</p>}
+        <p class="empty-state" data-note-empty hidden>No entries match this filter.</p>
+      </section>
     </div>
-    {notes.length === 0 && <p class="empty-state">No scratchpad entries yet.</p>}
   </div>
 </BaseLayout>
 
 <script>
-  function openHash() {
-    const root = document.querySelector<HTMLElement>('[data-scratchpad-board]');
-    if (!root || !location.hash) return;
-    let slug: string;
-    try { slug = decodeURIComponent(location.hash.slice(1)); } catch { return; }
-    const card = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-item]')).find((item) => item.id === slug);
-    const details = card?.querySelector<HTMLDetailsElement>('[data-note-details]');
-    if (details) details.open = true;
+  function selectedHash() {
+    try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; }
+  }
+  function selectNote(root: HTMLElement, slug: string, updateHash = false) {
+    const items = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-note-select]'));
+    const selected = items.find((item) => item.dataset.noteSelect === slug && !item.hidden);
+    if (!selected) return false;
+    root.dataset.activeNote = slug;
+    items.forEach((item) => {
+      if (item === selected) item.setAttribute('aria-current', 'true');
+      else item.removeAttribute('aria-current');
+    });
+    root.querySelectorAll<HTMLElement>('[data-note-body]').forEach((body) => { body.hidden = body.dataset.noteSlug !== slug; });
+    const empty = root.querySelector<HTMLElement>('[data-note-empty]');
+    if (empty) empty.hidden = true;
+    if (updateHash) history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(slug)}`);
+    return true;
+  }
+  function initializeScratchpad() {
+    const root = document.querySelector<HTMLElement>('[data-scratchpad]');
+    if (!root) return;
+    const first = root.querySelector<HTMLAnchorElement>('[data-note-select]:not([hidden])');
+    if (!selectNote(root, selectedHash()) && first?.dataset.noteSelect) selectNote(root, first.dataset.noteSelect);
   }
   document.addEventListener('click', async (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const summary = target.closest<HTMLElement>('[data-scratchpad-board] summary');
-    const card = summary?.closest<HTMLElement>('[data-filter-item]');
-    if (card && summary?.parentElement instanceof HTMLDetailsElement && !summary.parentElement.open) {
-      history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(card.id)}`);
+    const link = target.closest<HTMLAnchorElement>('[data-note-select]');
+    const root = link?.closest<HTMLElement>('[data-scratchpad]');
+    if (link && root && link.dataset.noteSelect && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      selectNote(root, link.dataset.noteSelect, true);
+      if (matchMedia('(max-width: 47.999rem)').matches) {
+        const viewer = root.querySelector<HTMLElement>('.scratch-master__viewer');
+        viewer?.focus({ preventScroll: true });
+        viewer?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+      }
+      return;
     }
-    const button = target.closest<HTMLButtonElement>('[data-scratchpad-board] [data-note-copy]');
-    if (!button) return;
-    const body = button.closest<HTMLElement>('.scratch-card__body');
+    const button = target.closest<HTMLButtonElement>('[data-scratchpad] [data-note-copy]');
+    const body = button?.closest<HTMLElement>('[data-note-body]');
     const source = body?.querySelector<HTMLElement>('[data-note-copy-source]');
     const status = body?.querySelector<HTMLElement>('[data-copy-status]');
-    if (!source || !status) return;
-    try {
-      await navigator.clipboard.writeText(source.innerText.trim());
-      status.textContent = 'Copied to clipboard.';
-    } catch {
-      status.textContent = 'Copy failed. Select and copy the entry manually.';
+    if (!button || !source || !status) return;
+    try { await navigator.clipboard.writeText(source.innerText.trim()); status.textContent = 'Copied to clipboard.'; }
+    catch { status.textContent = 'Copy failed. Select and copy the entry manually.'; }
+  });
+  document.addEventListener('site:filters-updated', (event) => {
+    const root = event.target;
+    if (!(root instanceof HTMLElement) || !root.matches('[data-scratchpad]')) return;
+    if (root.dataset.activeNote && selectNote(root, root.dataset.activeNote)) return;
+    if (!root.dataset.activeNote && selectNote(root, selectedHash())) return;
+    const first = root.querySelector<HTMLAnchorElement>('[data-note-select]:not([hidden])');
+    if (first?.dataset.noteSelect) selectNote(root, first.dataset.noteSelect, true);
+    else {
+      root.querySelectorAll<HTMLElement>('[data-note-body]').forEach((body) => { body.hidden = true; });
+      const empty = root.querySelector<HTMLElement>('[data-note-empty]');
+      if (empty) empty.hidden = false;
     }
   });
-  window.addEventListener('hashchange', openHash);
-  document.addEventListener('astro:page-load', openHash);
-  openHash();
+  window.addEventListener('hashchange', () => {
+    const root = document.querySelector<HTMLElement>('[data-scratchpad]');
+    if (root) selectNote(root, selectedHash());
+  });
+  document.addEventListener('astro:page-load', initializeScratchpad);
+  initializeScratchpad();
 </script>

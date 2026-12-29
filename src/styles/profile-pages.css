@@ -31,7 +31,7 @@
 .photo-carousel__caption { min-height: 3.5rem; margin: 0; padding: 0.85rem 1rem; border-block-start: 2px solid var(--ink-primary); background: var(--bg-surface); font-weight: 600; }
 .photo-carousel__controls { position: relative; display: flex; justify-content: flex-end; gap: 0.65rem; margin: -1rem 0 0; padding-inline-end: 0.75rem; }
 .photo-carousel__controls[hidden], .photo-carousel__topics[hidden] { display: none; }
-.photo-carousel__controls .ui-button { background: var(--bp-orange); color: var(--accent-orange-ink); }
+.photo-carousel__controls .ui-button { background: var(--bg-surface); color: var(--ink-primary); }
 .photo-carousel__topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 1rem; }
 .photo-carousel__topics button { min-height: 44px; padding: 0.35rem 0.55rem; font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; }
 .photo-carousel__topics button[aria-pressed='true'] { background: var(--bp-yellow); color: var(--accent-yellow-ink); }
@@ -57,7 +57,7 @@
 .career-card__location { display: inline-flex; align-items: center; gap: 0.3rem; margin-block-start: 0.75rem; padding: 0.3rem 0.5rem; font-family: var(--font-mono); font-size: 0.7rem; }
 .career-organizations { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block-start: 2rem; font-family: var(--font-mono); font-size: 0.75rem; }
 .career-organization { display: inline-flex; align-items: center; gap: 0.5rem; }
-.profile-cta { padding: clamp(1.25rem, 4vw, 2.5rem); background: var(--bp-yellow); color: var(--accent-yellow-ink); }
+.profile-cta { padding: clamp(1.25rem, 4vw, 2.5rem); background: var(--bg-surface); color: var(--ink-primary); }
 .profile-cta .section-header__eyebrow { color: inherit; }
 .profile-primary { gap: 0.45rem; margin-block-start: 0.75rem; background: var(--bp-orange); color: var(--accent-orange-ink); }
 

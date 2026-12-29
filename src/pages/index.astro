@@ -15,6 +15,8 @@ import { prepareBlogEntries, getBlogEntries } from '../lib/editorial';
 import { profileConfig, siteConfig, socialsSupportConfig } from '../lib/site-config';
 import { countPostTags, tagHref } from '../data/tags';
 import heroPortrait from '../../public/images/hero-portrait.png';
+import londonSkyline from '../assets/images/london-skyline.png';
+import decathlonLogo from '../assets/logos/decathlon-logo.svg';
 
 const publishedEntries = await getBlogEntries();
 const recentPosts = await prepareBlogEntries(publishedEntries.slice(0, 4));
@@ -58,7 +60,8 @@ const noteIcons = {
         <div class="home-hero__copy">
           <p class="section-header__eyebrow">A PERSONAL CORNER OF THE INTERNET</p>
           <h1 id="home-title">ABHISHEK<br />SHANDILYA<span class="home-hero__period">.</span></h1>
-          <p class="home-hero__tagline"><span class="squiggle-orange">{profileConfig.role}</span> building useful software and learning how systems work.</p>
+          <p class="home-hero__tagline">{siteConfig.tagline}</p>
+          <p class="home-hero__bio"><span class="squiggle-orange">{profileConfig.role}</span> based in London, interested in building useful software and learning how systems work. {profileConfig.bio}</p>
           <div class="home-hero__actions">
             <a class="ui-button ui-button--primary" href="/blog"><InlineIcon name="lucide:book-open" /> READ BLOGS →</a>
             <a class="ui-button home-button--yellow" href="/about"><InlineIcon name="lucide:user-round" /> ABOUT ME</a>
@@ -74,9 +77,7 @@ const noteIcons = {
       </section>
     </div>
   </div>
-  <SectionDivider to="--bg-surface" />
-
-  <div class="bg-plain bg-plain--surface home-section">
+  <div class="bg-plain home-section">
     <section class="shell-container home-bento-section" aria-labelledby="home-bento-title">
       <div class="section-header">
         <p class="section-header__eyebrow">THE SHORT VERSION</p>
@@ -89,18 +90,22 @@ const noteIcons = {
         </Card>
         <Card class="home-bento__card home-bento__work" headerAccent="green">
           <h3 slot="header">WORK</h3>
-          <p class="home-bento__big"><InlineIcon name="lucide:briefcase" /> DECATHLON</p>
-          <p>{profileConfig.role}</p>
-          <p class="home-bento__status"><StatusDot /> CURRENT</p>
+          <div class="home-work__identity"><span class="home-work__logo"><Image src={decathlonLogo} alt="" width={40} height={40} /></span><strong>DECATHLON</strong></div>
+          <p class="home-bento__big">{profileConfig.role}</p>
+          <p class="home-bento__status"><StatusDot /> LONDON, UK</p>
         </Card>
         <Card class="home-bento__card home-bento__location" headerAccent="cyan">
           <h3 slot="header">LIVE IN LONDON</h3>
-          <InlineIcon name="london" class="home-london-art" />
-          <p class="home-clock font-mono tabular-nums">LONDON • <time data-london-clock>--:-- GMT/BST</time></p>
+          <div class="home-location__content">
+            <p class="home-bento__big">I LIVE IN LONDON</p>
+            <p class="home-clock font-mono tabular-nums">LONDON • <time data-london-clock>--:-- GMT/BST</time></p>
+          </div>
+          <Image src={londonSkyline} alt="" width={800} height={480} class="home-london-art" loading="lazy" />
         </Card>
         <Card class="home-bento__card home-bento__focus" headerAccent="yellow">
           <h3 slot="header">NOW</h3>
           <p>{siteConfig.nowFocus}</p>
+          <p class="home-bento__status">CURRENT FOCUS</p>
         </Card>
         <Card class="home-bento__card home-bento__socials" headerAccent="orange">
           <h3 slot="header">SOCIALS</h3>
@@ -111,25 +116,26 @@ const noteIcons = {
               <button class:list={['home-social-button', `home-social-button--${social.accent}`]} type="button" disabled aria-label={`${social.label} link not configured`} title={`${social.label} link not configured`}><InlineIcon name={social.icon} /></button>
             ))}
           </div>
+          <p class="home-bento__status">AROUND THE WEB</p>
         </Card>
         <Card class="home-bento__card home-bento__interests" headerAccent="pink">
           <h3 slot="header">OFF THE CLOCK</h3>
-          <div class="home-interests">
-            {interests.map((interest) => (
-              <details class="home-interest">
-                <summary><InlineIcon name={interest.icon} /> {interest.label}</summary>
-                <p>{interest.description} {interest.href && <a href={interest.href}>Explore homelab →</a>}</p>
-              </details>
-            ))}
+          <div data-interests hidden>
+            <div class="home-interests">
+              {interests.map((interest, index) => <button type="button" class="home-interest" data-interest-select={index} aria-pressed={index === 0 ? 'true' : 'false'}><InlineIcon name={interest.icon} /> {interest.label}</button>)}
+            </div>
+            {interests.map((interest, index) => <p class="home-interest__blurb" data-interest-panel hidden={index !== 0}>{interest.description} {interest.href && <a href={interest.href}>Explore homelab →</a>}</p>)}
           </div>
+          <noscript><ul>{interests.map((interest) => <li>{interest.label}: {interest.description} {interest.href && <a href={interest.href}>Explore homelab →</a>}</li>)}</ul></noscript>
         </Card>
         <Card class="home-bento__card home-bento__numbers" headerAccent="green">
           <h3 slot="header">BY THE NUMBERS</h3>
           <div class="home-numbers">
-            <a href="/stats"><strong>{publishedEntries.length}</strong><span>POSTS</span></a>
-            <a href="/stats"><strong>{projects.length}</strong><span>PROJECTS</span></a>
-            <a href="/stats"><strong>{scratchpad.length}</strong><span>SCRATCHES</span></a>
+            <div><strong>{publishedEntries.length}</strong><span>POSTS</span></div>
+            <div><strong>{projects.length}</strong><span>PROJECTS</span></div>
+            <div><strong>{scratchpad.length}</strong><span>SCRATCHES</span></div>
           </div>
+          <a class="home-bento__footer" href="/stats">VIEW STATS →</a>
         </Card>
       </div>
     </section>
@@ -188,7 +194,22 @@ const noteIcons = {
     update();
     clockTimer = setInterval(update, 30_000);
   }
+  function initializeInterests() {
+    document.querySelectorAll<HTMLElement>('[data-interests]').forEach((root) => {
+      root.hidden = false;
+      if (root.dataset.bound) return;
+      root.dataset.bound = 'true';
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-interest-select]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-interest-panel]'));
+      buttons.forEach((button, index) => button.addEventListener('click', () => {
+        buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
+        panels.forEach((panel, i) => { panel.hidden = i !== index; });
+      }));
+    });
+  }
   document.addEventListener('astro:before-swap', () => { if (clockTimer) clearInterval(clockTimer); });
   document.addEventListener('astro:page-load', initializeLondonClock);
+  document.addEventListener('astro:page-load', initializeInterests);
   initializeLondonClock();
+  initializeInterests();
 </script>

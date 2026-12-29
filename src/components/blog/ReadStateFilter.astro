@@ -1,4 +1,8 @@
-<div class="read-state-filter">
+---
+interface Props { badgeOnly?: boolean; }
+const { badgeOnly = false } = Astro.props;
+---
+{!badgeOnly && <div class="read-state-filter">
   <label for="read-state-filter">Show</label>
   <select id="read-state-filter" data-read-filter>
     <option>All</option>
@@ -6,7 +10,7 @@
     <option>Unread</option>
   </select>
   <span class="visually-hidden" data-read-filter-status aria-live="polite"></span>
-</div>
+</div>}
 
 <script>
   import {
@@ -27,9 +31,10 @@
       const badge = row.querySelector<HTMLElement>('[data-read-badge]');
       const isEntryRead = isRead(slug, state);
       if (badge) {
-        const label = isEntryRead ? 'READ' : row.dataset.updated === 'true' ? 'UPDATED' : '';
+        const label = isEntryRead ? row.dataset.readLabel ?? 'READ' : row.dataset.updated === 'true' ? 'UPDATED' : '';
         badge.textContent = label;
         badge.hidden = label.length === 0;
+        if (label) badge.setAttribute('aria-label', isEntryRead ? 'Previously read' : 'Updated since publication');
       }
     });
 

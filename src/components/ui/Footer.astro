@@ -1,24 +1,34 @@
 ---
-import { siteConfig } from '../../lib/site-config';
+import { siteConfig, socialsSupportConfig } from '../../lib/site-config';
 import SectionDivider from './SectionDivider.astro';
 import ContactForm from '../shared/ContactForm.astro';
+import InlineIcon from './InlineIcon.astro';
 
+const general = [
+  { label: 'Home', href: '/' }, { label: 'About', href: '/about' },
+  { label: 'Blog', href: '/blog' }, { label: 'Projects', href: '/projects' },
+];
 const explore = [
-  { label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' },
-  { label: 'Projects', href: '/projects' }, { label: 'Scratchpad', href: '/scratchpad' },
-  { label: 'Homelab', href: '/homelab' },
+  { label: 'Scratchpad', href: '/scratchpad' }, { label: 'Homelab', href: '/homelab' },
+  { label: 'Uses', href: '/uses' }, { label: 'Stats', href: '/stats' },
 ];
 const more = [
-  { label: 'About', href: '/about' }, { label: 'Uses', href: '/uses' },
-  { label: 'Stats', href: '/stats' }, { label: 'Tags', href: '/tags' },
-  { label: 'Privacy Policy', href: '/privacy' },
+  { label: 'Tags', href: '/tags' }, { label: 'RSS', href: '/rss.xml' }, { label: 'Privacy Policy', href: '/privacy' },
 ];
+const socials = [
+  { label: 'GitHub', icon: 'simple-icons:github' }, { label: 'LinkedIn', icon: 'simple-icons:linkedin' },
+  { label: 'Instagram', icon: 'simple-icons:instagram' }, { label: 'Facebook', icon: 'simple-icons:facebook' },
+].map((social) => ({ ...social, href: socialsSupportConfig.socials.find((item) => item.label.toLowerCase() === social.label.toLowerCase())?.href }));
 ---
 <footer class="site-footer bg-dots">
   <SectionDivider to="--bg-canvas" />
   <div class="shell-container">
     <div class="site-footer__main">
       <div class="site-footer__navigation">
+        <nav aria-label="General">
+          <h2>General</h2>
+          <ul>{general.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+        </nav>
         <nav aria-label="Explore">
           <h2>Explore</h2>
           <ul>{explore.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
@@ -27,11 +37,6 @@ const more = [
           <h2>More</h2>
           <ul>{more.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
         </nav>
-        {siteConfig.footer.links.length > 0 && (
-          <div class="site-footer__social">
-            {siteConfig.footer.links.map((link) => <a href={link.href}>{link.label} ↗</a>)}
-          </div>
-        )}
         {siteConfig.forms.newsletter && siteConfig.turnstileSiteKey && (
           <section class="site-footer__newsletter" data-newsletter-form-hook aria-label="Newsletter sign-up">
             <h2>Newsletter</h2>
@@ -46,13 +51,16 @@ const more = [
         )}
       </div>
       <section id="footer-connect" class="site-footer__connect bp-panel" aria-labelledby="footer-connect-title">
-        <h2 id="footer-connect-title">Connect With Me</h2>
+        <h2 id="footer-connect-title">CONNECT / STAY IN TOUCH</h2>
         <ContactForm id="footer-contact" compact />
       </section>
     </div>
     <div class="site-footer__bottom">
-      <small>© Abhishek Shandilya {new Date().getFullYear()}</small>
-      <small>MADE WITH ♥ USING ASTRO + BRUTEPRESS</small>
+      <small>© {new Date().getFullYear()} Abhishek Shandilya</small>
+      <div class="site-footer__social-icons" aria-label="Social links">
+        {socials.map((social) => social.href && <a href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (opens in a new tab)`}><InlineIcon name={social.icon} /></a>)}
+        <a href="/rss.xml" aria-label="RSS feed"><InlineIcon name="lucide:rss" /></a>
+      </div>
     </div>
   </div>
 </footer>

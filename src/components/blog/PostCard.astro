@@ -27,6 +27,7 @@ const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
   class="post-tile"
   data-read-filter-item
   data-read-slug={entry.id}
+  data-read-label="✓"
   data-updated={entry.data.updatedDate ? 'true' : 'false'}
   data-blog-category={entry.data.category}
   data-blog-search={[entry.data.title, entry.data.description, ...entry.data.tags].join(' ').toLowerCase()}
@@ -35,12 +36,15 @@ const dateLabel = entry.data.pubDate.toLocaleDateString('en-US', {
   data-list-visible={String(initiallyVisible)}
   hidden={!initiallyVisible}
 >
-  <div class:list={['post-tile__cover', !entry.data.cover && 'post-tile__cover--fallback']} aria-hidden={entry.data.cover ? undefined : 'true'}>
+  <div class:list={['post-tile__cover', !entry.data.cover && 'post-tile__cover--fallback']}>
     {entry.data.cover && <Image src={entry.data.cover} alt={entry.data.coverAlt ?? entry.data.title} width={720} height={405} loading="lazy" />}
+    {!entry.data.cover && <Sticker class:list={['post-tile__category', 'post-tile__category--in-strip', entry.data.category === 'tech' && 'post-tile__category--tech']}>
+      <InlineIcon name={entry.data.category === 'tech' ? 'lucide:code-2' : 'lucide:sun'} /> {entry.data.category}
+    </Sticker>}
   </div>
-  <Sticker class:list={['post-tile__category', entry.data.category === 'tech' && 'post-tile__category--tech']}>
+  {entry.data.cover && <Sticker class:list={['post-tile__category', entry.data.category === 'tech' && 'post-tile__category--tech']}>
     <InlineIcon name={entry.data.category === 'tech' ? 'lucide:code-2' : 'lucide:sun'} /> {entry.data.category}
-  </Sticker>
+  </Sticker>}
   <div class="post-tile__body">
     <h2 class="post-tile__title"><a href={`/blog/${entry.id}`}>{entry.data.title}</a></h2>
     <p class="post-tile__description">{entry.data.description}</p>

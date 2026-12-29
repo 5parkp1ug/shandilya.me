@@ -30,8 +30,11 @@ const tags = countPostTags(allEntries.map(({ entry }) => ({ tags: entry.data.tag
         <h1>THE <span class="squiggle-orange">BLOG</span></h1>
         <a class="directory-rss" href="/rss.xml"><InlineIcon name="lucide:rss" /> RSS FEED</a>
         <div class="directory-search-controls" data-blog-controls hidden>
-          <label for="blog-search">Search posts <kbd>/</kbd></label>
-          <input id="blog-search" type="search" placeholder="Search posts and tags" autocomplete="off" data-blog-search-input />
+          <label class="visually-hidden" for="blog-search">Search posts</label>
+          <div class="directory-search">
+            <input id="blog-search" type="search" placeholder="Search posts and tags" autocomplete="off" data-blog-search-input />
+            <kbd aria-hidden="true">/</kbd>
+          </div>
           <label class="directory-category"><InlineIcon name="lucide:sliders-horizontal" /> Category:
             <select data-blog-category-select>
               <option value="all" selected={mode === 'all'}>All</option>
@@ -52,7 +55,7 @@ const tags = countPostTags(allEntries.map(({ entry }) => ({ tags: entry.data.tag
     </header>
     <div class="editorial-index__controls">
       <p class="editorial-index__count" data-blog-status aria-live="polite">{page.total} posts</p>
-      <ReadStateFilter />
+      <ReadStateFilter badgeOnly />
     </div>
     <div class="directory-grid" data-read-filter-list>
       {allEntries.map((item) => <PostCard entry={item.entry} minutesRead={item.minutesRead} variant="grid" initiallyVisible={visibleIds.has(item.entry.id)} />)}

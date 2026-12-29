@@ -4,9 +4,13 @@ import Card from './Card.astro';
 import InlineIcon from './InlineIcon.astro';
 interface Props { group: Group; compact?: boolean; }
 const { group, compact = false } = Astro.props;
+const layerIcons = {
+  orange: 'lucide:server', cyan: 'lucide:database', pink: 'lucide:shield',
+  purple: 'lucide:git-branch', yellow: 'lucide:activity', green: 'lucide:boxes',
+} as const;
 ---
 <Card class:list={['inventory-group', compact && 'inventory-group--compact']} headerAccent={group.accent}>
-  <h3 slot="header">{group.title}</h3>
+  <h3 slot="header">{compact && <span class="inventory-layer-icon"><InlineIcon name={layerIcons[group.accent]} /></span>}{group.title}</h3>
   <ul class="inventory-list">
     {group.items.map((item) => <li>
       <span class="profile-icon-box"><InlineIcon name={item.icon} /></span>
