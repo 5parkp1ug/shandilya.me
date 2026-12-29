@@ -32,6 +32,8 @@ function getUrl(id: string, collection: SearchIndexEntry['collection'], posts?: 
       return `/projects#${id}`;
     case 'scratchpad':
       return `/scratchpad#${id}`;
+    case 'pages':
+      return `/${id}`;
   }
 }
 

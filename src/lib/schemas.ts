@@ -273,7 +273,7 @@ export const searchIndexEntrySchema = z.object({
   title: nonEmptyString,
   description: nonEmptyString,
   url: publicPath,
-  collection: z.enum(['blog', 'guides', 'handbooks', 'projects', 'scratchpad']),
+  collection: z.enum(['blog', 'guides', 'handbooks', 'projects', 'scratchpad', 'pages']),
   tags: z.array(nonEmptyString).default([]),
   category: blogCategorySchema.optional(),
   headings: z.array(nonEmptyString).default([]),

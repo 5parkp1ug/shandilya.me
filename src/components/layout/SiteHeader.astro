@@ -7,6 +7,7 @@ import NavbarActions from '../ui/NavbarActions.astro';
 import ThemeToggle from '../ui/ThemeToggle.astro';
 import SearchModal from '../ui/SearchModal.astro';
 import InlineIcon from '../ui/InlineIcon.astro';
+import Sticker from '../ui/Sticker.astro';
 import { profileConfig, siteConfig } from '../../lib/site-config';
 import { isPrimaryNavActive } from '../../lib/navigation';
 
@@ -33,9 +34,20 @@ const active = (href: string) => isPrimaryNavActive(Astro.url.pathname, href);
     <details class="site-menu" data-site-menu>
       <summary class="site-menu__toggle" aria-label="Toggle navigation menu"><InlineIcon name="lucide:menu" /></summary>
       <div class="site-menu__drawer">
-        <NavbarNav label="Mobile navigation">
-          {siteConfig.nav.map((item) => <NavbarItem href={item.href} label={item.label} active={active(item.href)} />)}
-        </NavbarNav>
+        <div class="site-menu__bar">
+          <strong>MENU</strong>
+          <button class="site-menu__close" type="button" data-site-menu-close aria-label="Close navigation menu"><InlineIcon name="lucide:x" /></button>
+        </div>
+        <div class="site-menu__content">
+          <Sticker class="site-menu__label">SECTIONS</Sticker>
+          <NavbarNav label="Mobile navigation">
+            {siteConfig.nav.map((item) => <NavbarItem href={item.href} label={item.label} active={active(item.href)} />)}
+          </NavbarNav>
+          <div class="site-menu__utilities">
+            <button class="ui-button site-menu__search" type="button" data-search-open aria-haspopup="dialog"><InlineIcon name="lucide:search" /> SEARCH <kbd>⌘K</kbd></button>
+            <ThemeToggle />
+          </div>
+        </div>
       </div>
     </details>
   </NavbarActions>
@@ -43,8 +55,18 @@ const active = (href: string) => isPrimaryNavActive(Astro.url.pathname, href);
 
 <script>
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || document.querySelector('[data-search-modal][open]')) return;
     const menu = document.querySelector<HTMLDetailsElement>('[data-site-menu][open]');
+    if (menu) {
+      menu.open = false;
+      menu.querySelector<HTMLElement>('summary')?.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const close = target.closest<HTMLElement>('[data-site-menu-close]');
+    const menu = close?.closest<HTMLDetailsElement>('[data-site-menu]');
     if (menu) {
       menu.open = false;
       menu.querySelector<HTMLElement>('summary')?.focus();

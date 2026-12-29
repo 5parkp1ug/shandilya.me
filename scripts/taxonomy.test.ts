@@ -28,3 +28,11 @@ test('search indexes category and topic tags only for published posts', () => {
   assert.deepEqual(index[0].tags, ['programming']);
   assert.equal('kind' in index[0], false);
 });
+
+test('search indexes secondary pages by their route', () => {
+  const index = createSearchIndex([
+    { id: 'homelab', collection: 'pages', data: { title: 'Homelab', description: 'Infrastructure and services.' } },
+  ]);
+  assert.equal(index[0].url, '/homelab');
+  assert.equal(index[0].collection, 'pages');
+});

@@ -41,6 +41,15 @@
   box-shadow: 0 0 0 var(--shadow-ink);
 }
 
+.site-brand:active .site-brand__mark,
+.site-header__actions .ui-button:not(:disabled):not([aria-disabled='true']):active,
+.site-header__desktop-nav .site-nav a[aria-current='page']:active,
+.site-menu .site-nav a[aria-current='page']:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.site-header__desktop-nav .site-nav a[aria-current='page']:active::before { box-shadow: none; }
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

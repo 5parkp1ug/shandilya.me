@@ -43,16 +43,7 @@ button[aria-pressed='true'] .tag-hash, a[aria-current='page'] .tag-hash { color:
 .tag-pill--small { min-height: 1.4rem; box-shadow: none; font-size: 0.625rem; }
 
 .home-section { padding-block-end: var(--divider-height); }
-.home-section--hero { position: relative; isolation: isolate; padding-block-end: 0; }
-.home-section--hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(circle at 70% 45%, var(--hero-glow), transparent 65%);
-  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-  pointer-events: none;
-  content: '';
-}
+.home-section--hero { padding-block-end: 0; }
 .home-shell { padding-block: clamp(2.5rem, 6vh, 4rem); }
 .home-hero { padding-block: 0; }
 .home-kicker.bp-sticker { justify-self: start; max-width: 100%; padding: 0.55rem 0.8rem; border: 2px solid var(--section-sticker-ink); background: var(--section-sticker-bg); color: var(--section-sticker-ink); box-shadow: 3px 3px 0 var(--section-sticker-ink); transform: rotate(-2deg); font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700; }

@@ -8,6 +8,17 @@
   min-height: 100vh;
 }
 
+.home-document .blueprint-canvas::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: max(75vh, 40rem);
+  background: radial-gradient(circle at 70% 45%, var(--hero-glow), transparent 65%);
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  pointer-events: none;
+  content: '';
+}
+
 .bg-grid {
   background-color: var(--bg-canvas);
   background-image:

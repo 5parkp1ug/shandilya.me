@@ -12,18 +12,14 @@ categories:
   - tech
   - life
 nav:
-  - label: "Blog"
-    href: "/blog"
-  - label: "Projects"
-    href: "/projects"
-  - label: "Scratchpad"
-    href: "/scratchpad"
-  - label: "About"
+  - label: "ABOUT"
     href: "/about"
-  - label: "Uses"
-    href: "/uses"
-  - label: "Stats"
-    href: "/stats"
+  - label: "BLOG"
+    href: "/blog"
+  - label: "PROJECTS"
+    href: "/projects"
+  - label: "SCRATCHPAD"
+    href: "/scratchpad"
 footer:
   copyright: "© Shandilya"
   links:

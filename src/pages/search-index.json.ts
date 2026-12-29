@@ -33,6 +33,12 @@ export async function GET() {
     ...handbooks.map(({ id, data }) => ({ id, collection: 'handbooks' as const, data })),
     ...projects.map(({ id, data }) => ({ id, collection: 'projects' as const, data })),
     ...scratchpad.map(({ id, data }) => ({ id, collection: 'scratchpad' as const, data })),
+    ...[
+      { id: 'uses', title: 'Uses', description: 'Hardware and software setup.' },
+      { id: 'stats', title: 'Stats', description: 'Public site statistics.' },
+      { id: 'homelab', title: 'Homelab', description: 'Homelab infrastructure and services.' },
+      { id: 'tags', title: 'Tags', description: 'Browse posts by tag.' },
+    ].map(({ id, title, description }) => ({ id, collection: 'pages' as const, data: { title, description } })),
   ]);
 
   return new Response(JSON.stringify(index), {

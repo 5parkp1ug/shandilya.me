@@ -38,6 +38,7 @@
   --grid-line: rgb(30 52 43 / 9%);
   --grid-dot: rgb(30 52 43 / 20%);
   --hero-glow: rgb(255 128 0 / 14%);
+  --navbar-bg: rgb(250 247 242 / 82%);
   --arcade-bg: #0e0e11;
   --arcade-empty: #38383f;
   --arcade-ink: #d4d4d8;
@@ -96,6 +97,7 @@
   --bg-surface: #18181d;
   --bg-surface-muted: #202a22;
   --hero-glow: rgb(255 128 0 / 10%);
+  --navbar-bg: rgb(17 17 20 / 78%);
   --ink-primary: #f4f2ec;
   --ink-muted: #a1a1aa;
   --ink-link: #ff8c1a;
@@ -431,8 +433,18 @@ video {
 }
 
 .site-header {
-  border-block-end: var(--border-width-strong) solid var(--border-strong);
+  --border-color: var(--card-border);
+  position: sticky;
+  top: 12px;
+  z-index: 10;
+  width: calc(100% - 2rem);
+  max-width: 1280px;
+  margin: 12px auto 0;
+  border: 2px solid var(--border-color);
   background: var(--bg-surface);
+  background: var(--navbar-bg);
+  box-shadow: 4px 4px 0 var(--border-color);
+  backdrop-filter: blur(8px);
 }
 
 .site-header__inner {
@@ -443,7 +455,10 @@ video {
     'nav nav';
   align-items: center;
   gap: 0.75rem 1rem;
+  width: 100%;
+  max-width: none;
   padding-block: 0.8rem;
+  padding-inline: clamp(0.75rem, 2vw, 1.5rem);
 }
 
 .site-brand {
@@ -526,7 +541,7 @@ video {
   position: absolute;
   z-index: -1;
   inset: 0.15rem -0.3rem;
-  border: var(--border-thick) solid var(--ink-primary);
+  border: var(--border-thick) solid var(--accent-yellow-ink);
   background: var(--accent-yellow);
   box-shadow: var(--shadow-sm);
   content: '';
@@ -534,12 +549,17 @@ video {
 }
 
 .search-trigger,
-.search-trigger:not(:disabled):not([aria-disabled='true']):hover,
-.theme-toggle,
-.theme-toggle:not(:disabled):not([aria-disabled='true']):hover {
+.search-trigger:not(:disabled):not([aria-disabled='true']):hover {
   border-color: var(--ink-primary);
   background: var(--bg-surface);
   color: var(--ink-primary);
+}
+
+.theme-toggle,
+.theme-toggle:not(:disabled):not([aria-disabled='true']):hover {
+  border-color: var(--accent-yellow-ink);
+  background: var(--bp-yellow);
+  color: var(--accent-yellow-ink);
 }
 
 .ui-button--primary,

@@ -55,6 +55,21 @@
 .uses-homelab { margin-block-start: 2rem; scroll-margin-block-start: 2rem; }
 
 .site-header__desktop-nav { grid-area: nav; }
+.site-header .site-brand__mark { border: 2px solid var(--border-color); box-shadow: 3px 3px 0 var(--border-color); }
+.site-header__desktop-nav .site-nav a { min-block-size: 44px; padding-inline: 0.4rem; font-size: 0.875rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.site-header__desktop-nav .site-nav a[aria-current='page'] > span { inset-inline-start: 0.4rem; font-weight: 800; }
+.site-header__desktop-nav .site-nav a[aria-current='page']::before { inset-inline: 0; border: 2px solid var(--accent-yellow-ink); background: var(--bp-yellow); box-shadow: 2px 2px 0 var(--border-color); }
+.site-header__actions > :is(.search-trigger, .theme-toggle),
+.site-header__actions > :is(.search-trigger, .theme-toggle):not(:disabled):not([aria-disabled='true']):not(:active):hover { min-block-size: 40px; block-size: 40px; padding: 0.4rem 0.75rem; border: 2px solid var(--border-color); border-radius: 0; box-shadow: 3px 3px 0 var(--border-color); }
+.site-header__actions > .theme-toggle { min-width: 7.5rem; justify-content: center; white-space: nowrap; }
+.site-header__actions > .search-trigger > .inline-icon { width: 18px; height: 18px; }
+.site-header__actions > .search-trigger kbd { font-size: 0.8125rem; font-weight: 700; }
+.site-header :focus:not(:focus-visible) { outline: none; }
+.site-header :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.site-header__desktop-nav .site-nav a:not([aria-current='page']) { transition: transform 120ms ease, color 120ms ease; }
+@media (hover: hover) {
+  .site-header__desktop-nav .site-nav a:not([aria-current='page']):hover { color: var(--ink-link); transform: translateY(-1px); }
+}
 .site-menu { display: none; }
 .site-footer__main {
   display: grid;
@@ -92,26 +107,22 @@
 }
 
 @media (max-width: 63.999rem) {
-  .site-header { border: 0; background: transparent; }
   .site-header__inner {
     position: relative;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: 'brand actions';
     gap: 0.35rem;
-    margin-block-start: 0.75rem;
     padding: 0.5rem;
-    border: 2px solid var(--ink-primary);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-sm);
   }
   .site-header__desktop-nav { display: none; }
   .site-brand { display: flex; align-items: center; min-width: 0; font-size: 0.85rem; font-weight: 700; }
   .site-brand__name { text-transform: uppercase; }
   .site-brand__mark { flex: 0 0 34px; }
   .site-header__actions { gap: 0.35rem; }
-  .site-header__actions .search-trigger, .site-header__actions .theme-toggle { width: 44px; min-width: 44px; padding: 0; }
-  .site-header__actions .search-trigger kbd { display: none; }
-  .site-header__actions .theme-toggle span { display: none; }
+  .site-header__actions > .search-trigger, .site-header__actions > .theme-toggle,
+  .site-header__actions > :is(.search-trigger, .theme-toggle):not(:disabled):not([aria-disabled='true']):not(:active):hover { width: 44px; min-width: 44px; min-height: 40px; height: 40px; padding: 0; }
+  .site-header__actions > .search-trigger kbd { display: none; }
+  .site-header__actions > .theme-toggle span { display: none; }
   .site-menu { display: block; position: static; }
   .site-menu__toggle {
     display: grid;
@@ -133,20 +144,30 @@
     z-index: 20;
     inset-block-start: calc(100% + 0.75rem);
     inset-inline-start: 50%;
-    width: 100vw;
+    width: min(calc(100vw - 2 * var(--page-gutter)), 32rem);
     max-height: calc(100dvh - 6rem);
     overflow-y: auto;
-    padding: 1rem var(--page-gutter) 1.5rem;
-    border-block: 2px solid var(--ink-primary);
+    border: 2px solid var(--card-border);
     background: var(--bg-surface);
-    box-shadow: 0 5px 0 var(--shadow-ink);
+    box-shadow: var(--shadow-md);
     transform: translateX(-50%);
   }
-  .site-menu .site-nav__list { display: grid; gap: 0; }
-  .site-menu .site-nav a { display: flex; min-height: 52px; border-block-end: 1px solid var(--border-subtle); font-size: 1.25rem; font-weight: 700; text-transform: uppercase; }
-  .site-menu .site-nav a[aria-current='page'] { padding-inline: 0.5rem; background: var(--accent-yellow); }
+  .site-menu__bar { display: flex; justify-content: space-between; align-items: center; padding-inline-start: 1rem; border-block-end: 2px solid var(--accent-yellow-ink); background: var(--bp-yellow); color: var(--accent-yellow-ink); font-family: var(--font-mono); }
+  .site-menu__close { display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-inline-start: 2px solid var(--accent-yellow-ink); background: transparent; color: var(--accent-yellow-ink); cursor: pointer; font-size: 1.2rem; }
+  .site-menu__content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.25rem; }
+  .site-menu__label { justify-self: start; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; }
+  .site-menu .site-nav { grid-area: auto; }
+  .site-menu .site-nav__list { display: grid; gap: 0.75rem; }
+  .site-menu .site-nav a { display: flex; min-height: 52px; padding: 0.65rem 0.85rem; border: 2px solid var(--card-border); background: var(--bg-surface); box-shadow: var(--shadow-sm); font-size: 1.1rem; font-weight: 700; text-transform: uppercase; }
+  .site-menu .site-nav a[aria-current='page'] { border-color: var(--accent-yellow-ink); background: var(--bp-yellow); color: var(--accent-yellow-ink); }
   .site-menu .site-nav a[aria-current='page'] > span { position: static; }
   .site-menu .site-nav a[aria-current='page']::before, .site-menu .site-nav a[aria-current='page']::after { content: none; }
+  .site-menu__utilities { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .site-menu__utilities .ui-button { gap: 0.4rem; }
+  .site-menu__search kbd { font: inherit; }
+  @media (hover: hover) {
+    .site-menu .site-nav a:not([aria-current='page']):hover { color: var(--ink-link); transform: translateY(-1px); }
+  }
 }
 
 @media (hover: hover) {
@@ -155,6 +176,7 @@
 :is(a, button).bp-control:active { transform: translate(var(--bp-press), var(--bp-press)); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   .bp-sticker, :is(a, button).bp-control { transform: none !important; transition: none !important; }
+  .site-header__desktop-nav .site-nav a, .site-menu .site-nav a { transform: none !important; transition: none !important; }
 }
 .accent-bar::after {
   display: block;
