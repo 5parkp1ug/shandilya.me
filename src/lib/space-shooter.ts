@@ -5,6 +5,8 @@ interface Particle { x: number; y: number; vx: number; vy: number; life: number 
 interface Bullet { x: number; y: number }
 interface Target { level: ContributionLevel; hp: number }
 
+export const arcadeGeometry = { width: 960, height: 540, gridX: 12, gridY: 72, cellStep: 18, cellSize: 15 } as const;
+
 export function mountSpaceShooter(
   canvas: HTMLCanvasElement,
   matrix: ContributionMatrix,
@@ -13,12 +15,7 @@ export function mountSpaceShooter(
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas 2D context is unavailable.');
   const ctx = context;
-  const width = 960;
-  const height = 540;
-  const gridX = 12;
-  const gridY = 48;
-  const cellWidth = 18;
-  const cellHeight = 32;
+  const { width, height, gridX, gridY, cellStep, cellSize } = arcadeGeometry;
   const total = matrix.flat().filter(Boolean).length;
   const bullets: Bullet[] = [];
   const particles: Particle[] = [];
@@ -37,7 +34,7 @@ export function mountSpaceShooter(
 
   function readColors() {
     const style = getComputedStyle(canvas);
-    colors = ['--bg-surface', '--border-subtle', '--accent-green', '--accent-orange', '--accent-yellow', '--ink-primary']
+    colors = ['--arcade-bg', '--arcade-empty', '--accent-green', '--accent-orange', '--accent-yellow']
       .map((name) => style.getPropertyValue(name).trim());
   }
 
@@ -75,17 +72,23 @@ export function mountSpaceShooter(
     ctx.fillRect(0, 0, width, height);
     targets.forEach((week, x) => week.forEach((target, y) => {
       ctx.fillStyle = colors[1];
-      ctx.fillRect(gridX + x * cellWidth, gridY + y * cellHeight, 15, 27);
+      ctx.fillRect(gridX + x * cellStep, gridY + y * cellStep, cellSize, cellSize);
       if (target.hp > 0) {
         ctx.globalAlpha = 0.32 + target.level * 0.17;
         ctx.fillStyle = colors[2];
-        ctx.fillRect(gridX + x * cellWidth, gridY + y * cellHeight, 15, 27);
+        ctx.fillRect(gridX + x * cellStep, gridY + y * cellStep, cellSize, cellSize);
         ctx.globalAlpha = 1;
       }
     }));
     ctx.fillStyle = colors[3];
-    ctx.fillRect(ship - 5, 455, 10, 32);
-    ctx.fillRect(ship - 18, 474, 36, 13);
+    ctx.beginPath();
+    ctx.moveTo(ship, 447);
+    ctx.lineTo(ship + 19, 486);
+    ctx.lineTo(ship + 7, 480);
+    ctx.lineTo(ship - 7, 480);
+    ctx.lineTo(ship - 19, 486);
+    ctx.closePath();
+    ctx.fill();
     ctx.fillStyle = colors[4];
     bullets.forEach((bullet) => ctx.fillRect(bullet.x - 3, bullet.y - 12, 6, 18));
     particles.forEach((particle) => ctx.fillRect(particle.x, particle.y, 5, 5));
@@ -98,7 +101,7 @@ export function mountSpaceShooter(
     last = time;
     cooldown = Math.max(0, cooldown - delta);
     if (auto && cleared < total) {
-      const candidates = targets.flatMap((week, index) => week.some((target) => target.hp > 0) ? [gridX + index * cellWidth + 7] : []);
+      const candidates = targets.flatMap((week, index) => week.some((target) => target.hp > 0) ? [gridX + index * cellStep + cellSize / 2] : []);
       const destination = candidates.reduce((nearest, candidate) =>
         Math.abs(candidate - ship) < Math.abs(nearest - ship) ? candidate : nearest, candidates[0]);
       if (Math.abs(destination - ship) < 5) { ship = destination; shoot(); }
@@ -112,21 +115,21 @@ export function mountSpaceShooter(
       const bullet = bullets[index];
       const oldY = bullet.y;
       bullet.y -= delta * 480;
-      const column = Math.floor((bullet.x - gridX) / cellWidth);
+      const column = Math.floor((bullet.x - gridX) / cellStep);
       const week = targets[column];
       let hit = false;
-      if (week && (bullet.x - gridX) % cellWidth < 15) {
+      if (week && (bullet.x - gridX) % cellStep < cellSize) {
         for (let row = week.length - 1; row >= 0; row--) {
           const target = week[row];
-          const bottom = gridY + row * cellHeight + 27;
-          if (target.hp > 0 && bullet.y - 12 <= bottom && oldY >= gridY + row * cellHeight) {
+          const bottom = gridY + row * cellStep + cellSize;
+          if (target.hp > 0 && bullet.y - 12 <= bottom && oldY >= gridY + row * cellStep) {
             target.hp--;
+            for (let part = 0; part < 4; part++) {
+              particles.push({ x: bullet.x, y: bottom, vx: (part % 2 ? 1 : -1) * (35 + part * 12), vy: (part < 2 ? -1 : 1) * 55, life: 0.4 });
+            }
             if (!target.hp) {
               score += target.level * 10;
               cleared++;
-              for (let part = 0; part < 4; part++) {
-                particles.push({ x: bullet.x, y: bottom, vx: (part % 2 ? 1 : -1) * (35 + part * 12), vy: (part < 2 ? -1 : 1) * 55, life: 0.4 });
-              }
               onUpdate(score, cleared);
             }
             hit = true;

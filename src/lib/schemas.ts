@@ -139,6 +139,7 @@ export const siteConfigSchema = z.object({
   title: nonEmptyString,
   tagline: nonEmptyString,
   nowFocus: nonEmptyString,
+  nowFocusDeck: z.array(nonEmptyString).min(1),
   siteUrl: z.url(),
   repoEditBaseUrl: z.url(),
   pagination: z.object({ pageSize: z.number().int().positive() }),

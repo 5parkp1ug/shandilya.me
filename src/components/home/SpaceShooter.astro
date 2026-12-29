@@ -2,44 +2,52 @@
 import { getContributions } from '../../lib/github-contributions';
 import { profileConfig } from '../../lib/site-config';
 import InlineIcon from '../ui/InlineIcon.astro';
+import { arcadeGeometry } from '../../lib/space-shooter';
 
 const username = profileConfig.handle.replace(/^@/, '');
 const { matrix, source } = await getContributions(username, process.env.GITHUB_TOKEN);
 const targetCount = matrix.flat().filter(Boolean).length;
+const { width, height, gridX, gridY, cellStep, cellSize } = arcadeGeometry;
 ---
 
 <section class="space-shooter" data-space-shooter data-matrix={JSON.stringify(matrix)} aria-label="GitHub contributions Space Shooter">
-  <details class="space-shooter__help">
-    <summary aria-label="Game controls"><InlineIcon name="lucide:info" /></summary>
-    <div class="space-shooter__help-content">Switch to MANUAL and focus the game. Move with ← / → or A / D; fire with Space. Touch controls are also available.</div>
-  </details>
-  <div class="space-shooter__hud">
-    <span>SCORE <strong data-game-score>0</strong></span>
-    <span>CLEARED <strong data-game-cleared>0</strong> / {targetCount}</span>
-    <button class="ui-button" type="button" data-game-play>PLAY</button>
-    <button class="ui-button" type="button" data-game-reset disabled>RESET</button>
-    <button class="ui-button" type="button" data-game-mode disabled aria-pressed="false">AUTO</button>
+  <div class="space-shooter__header">
+    <h3 class="accent-bar">GITHUB SPACE SHOOTER</h3>
+    <div class="space-shooter__controls">
+      <button type="button" class="space-shooter__control" data-game-reset disabled aria-label="Reset game" title="Reset game"><InlineIcon name="lucide:rotate-ccw" /></button>
+      <button type="button" class="space-shooter__control" data-game-mode disabled aria-pressed="false" aria-label="Switch to manual mode">AUTO</button>
+      <button type="button" class="space-shooter__control" data-game-pause hidden>PAUSE</button>
+      <details class="space-shooter__help">
+        <summary aria-label="Game controls"><InlineIcon name="lucide:info" /></summary>
+        <div class="space-shooter__help-content">Switch to MANUAL and focus the game. Move with ← / → or A / D; fire with Space. Touch controls are also available.</div>
+      </details>
+    </div>
   </div>
   <div class="space-shooter__screen">
-    <svg class="space-shooter__poster" viewBox="0 0 960 540" role="img" aria-label={`Static contribution grid for ${username}${source === 'sample' ? ' (sample data)' : ''}`}>
-      <rect width="960" height="540" fill="var(--bg-surface)" />
+    <div class="space-shooter__hud">
+      <span>SCORE <strong data-game-score>0</strong></span>
+      <span>CLEARED <strong data-game-cleared>0</strong> / {targetCount}</span>
+    </div>
+    <svg class="space-shooter__poster" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Static contribution grid for ${username}${source === 'sample' ? ' (sample data)' : ''}`}>
+      <rect width={width} height={height} fill="var(--arcade-bg)" />
       {matrix.map((week, x) => week.map((level, y) => (
         <g>
-          <rect x={12 + x * 18} y={48 + y * 32} width="15" height="27" fill="var(--border-subtle)" />
-          {level > 0 && <rect x={12 + x * 18} y={48 + y * 32} width="15" height="27" fill="var(--accent-green)" opacity={0.32 + level * 0.17} />}
+          <rect x={gridX + x * cellStep} y={gridY + y * cellStep} width={cellSize} height={cellSize} fill="var(--arcade-empty)" />
+          {level > 0 && <rect x={gridX + x * cellStep} y={gridY + y * cellStep} width={cellSize} height={cellSize} fill="var(--accent-green)" opacity={0.32 + level * 0.17} />}
         </g>
       )))}
-      <path d="M475 455h10v19h13v13h-36v-13h13z" fill="var(--accent-orange)" />
+      <path d="M480 447l19 39-12-6h-14l-12 6z" fill="var(--accent-orange)" />
     </svg>
-    <canvas class="space-shooter__canvas" data-game-canvas width="960" height="540" hidden tabindex="0" aria-label="Space Shooter game. Focus here and use arrow keys or A and D to move, space to fire."></canvas>
+    <canvas class="space-shooter__canvas" data-game-canvas width={width} height={height} hidden tabindex="0" aria-label="Space Shooter game. Focus here and use arrow keys or A and D to move, space to fire."></canvas>
+    <button class="ui-button ui-button--primary space-shooter__play" type="button" data-game-play>▶ PLAY</button>
   </div>
   <div class="space-shooter__touch" data-game-touch hidden aria-label="Game controls">
     <button class="ui-button" type="button" data-game-direction="left" aria-label="Move left">←</button>
     <button class="ui-button" type="button" data-game-direction="right" aria-label="Move right">→</button>
     <button class="ui-button" type="button" data-game-direction="fire">FIRE</button>
   </div>
-  <p class="space-shooter__source">{source === 'sample' ? 'Sample contribution data; GitHub calendar unavailable.' : `GitHub contributions for ${username}.`}</p>
-  <p class="space-shooter__status" data-game-status aria-live="polite">Press PLAY to start the auto demo.</p>
+  <div class="space-shooter__source"><span>● {source === 'sample' ? 'DEMO DATA' : 'LIVE GITHUB'}</span><span>← → MOVE • SPACE FIRE</span></div>
+  <p class="space-shooter__status visually-hidden" data-game-status aria-live="polite">Press PLAY to start the auto demo.</p>
 </section>
 
 <script>
@@ -53,13 +61,14 @@ const targetCount = matrix.flat().filter(Boolean).length;
       const play = root.querySelector<HTMLButtonElement>('[data-game-play]');
       const reset = root.querySelector<HTMLButtonElement>('[data-game-reset]');
       const mode = root.querySelector<HTMLButtonElement>('[data-game-mode]');
+      const pause = root.querySelector<HTMLButtonElement>('[data-game-pause]');
       const canvas = root.querySelector<HTMLCanvasElement>('[data-game-canvas]');
       const poster = root.querySelector<HTMLElement>('.space-shooter__poster');
       const status = root.querySelector<HTMLElement>('[data-game-status]');
       const score = root.querySelector<HTMLElement>('[data-game-score]');
       const cleared = root.querySelector<HTMLElement>('[data-game-cleared]');
       const touch = root.querySelector<HTMLElement>('[data-game-touch]');
-      if (!play || !reset || !mode || !canvas || !poster || !status || !score || !cleared || !touch || !root.dataset.matrix) return;
+      if (!play || !reset || !mode || !pause || !canvas || !poster || !status || !score || !cleared || !touch || !root.dataset.matrix) return;
       root.dataset.gameReady = 'true';
       const matrix: ContributionMatrix = JSON.parse(root.dataset.matrix);
       const controller = new AbortController();
@@ -91,25 +100,38 @@ const targetCount = matrix.flat().filter(Boolean).length;
           } catch (error) {
             poster.removeAttribute('hidden');
             canvas.hidden = true;
+            status.classList.remove('visually-hidden');
             status.textContent = 'The game could not start. The static grid remains available.';
             console.error('Unable to start Space Shooter.', error);
           } finally {
             play.disabled = false;
           }
         } else {
-          playing = !playing;
-          game.setPlaying(playing);
+          playing = true;
+          game.setPlaying(true);
         }
         if (game) {
-          play.textContent = playing ? 'PAUSE' : 'PLAY';
+          play.hidden = true;
+          pause.hidden = false;
+          pause.focus();
+          status.classList.add('visually-hidden');
           status.textContent = playing ? `${manual ? 'Manual game' : 'Auto demo'} running.` : 'Game paused.';
         }
+      }, { signal });
+      pause.addEventListener('click', () => {
+        playing = false;
+        game?.setPlaying(false);
+        pause.hidden = true;
+        play.hidden = false;
+        play.focus();
+        status.textContent = 'Game paused.';
       }, { signal });
       reset.addEventListener('click', () => { game?.reset(); status.textContent = 'Game reset.'; }, { signal });
       mode.addEventListener('click', () => {
         manual = !manual;
         game?.setAuto(!manual);
         mode.textContent = manual ? 'MANUAL' : 'AUTO';
+        mode.setAttribute('aria-label', manual ? 'Switch to auto mode' : 'Switch to manual mode');
         mode.setAttribute('aria-pressed', String(manual));
         touch.hidden = !manual;
         status.textContent = manual ? 'Manual mode. Focus the game screen to use the keyboard.' : 'Auto demo mode.';

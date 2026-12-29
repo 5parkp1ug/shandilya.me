@@ -156,3 +156,14 @@
 @media (prefers-reduced-motion: reduce) {
   .bp-sticker, :is(a, button).bp-control { transform: none !important; transition: none !important; }
 }
+.accent-bar::after {
+  display: block;
+  width: 52px;
+  height: 4px;
+  margin-block-start: 0.6rem;
+  border-radius: 999px;
+  background: var(--bp-orange);
+  content: '';
+}
+
+.accent-bar--display::after { width: 64px; height: 5px; }

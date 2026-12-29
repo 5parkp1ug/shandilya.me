@@ -6,7 +6,6 @@ import SpaceShooter from '../components/home/SpaceShooter.astro';
 import Card from '../components/ui/Card.astro';
 import Cluster from '../components/ui/Cluster.astro';
 import InlineIcon from '../components/ui/InlineIcon.astro';
-import StatusDot from '../components/ui/StatusDot.astro';
 import Sticker from '../components/ui/Sticker.astro';
 import TagBadge from '../components/ui/TagBadge.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -19,6 +18,7 @@ import decathlonLogo from '../assets/logos/decathlon-logo.svg';
 
 const publishedEntries = await getBlogEntries();
 const recentPosts = await prepareBlogEntries(publishedEntries.slice(0, 4));
+const focusDeck = [siteConfig.nowFocus, ...siteConfig.nowFocusDeck];
 const scratchpad = (await getCollection('scratchpad')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const popularTags = countPostTags(publishedEntries.map(({ data }) => ({ tags: data.tags })));
 const socialButtons = [
@@ -53,10 +53,9 @@ const noteLabels = {
     <div class="shell-container home-shell">
       <section class="home-hero" aria-labelledby="home-title">
         <div class="home-hero__copy">
-          <p class="home-hero__badge"><StatusDot /> SOFTWARE ENGINEER • LONDON, UK</p>
-          <h1 id="home-title"><span class="home-hero__intro">Namaste! I am</span>ABHISHEK<br />SHANDILYA<span class="home-hero__period">.</span></h1>
-          <p class="home-hero__tagline">{siteConfig.tagline}</p>
-          <p class="home-hero__bio"><span class="squiggle-orange">{profileConfig.role}</span> based in London, interested in building useful software and learning how systems work. {profileConfig.bio}</p>
+          <Sticker class="home-hero__badge">NAMASTE! I AM.</Sticker>
+          <h1 id="home-title" class="accent-bar accent-bar--display">ABHISHEK<br />SHANDILYA<span class="home-hero__period">.</span></h1>
+          <p class="home-hero__bio"><span class="squiggle-orange">{profileConfig.role}</span> based in London. {profileConfig.bio}</p>
           <div class="home-hero__actions">
             <a class="ui-button ui-button--primary" href="/blog"><InlineIcon name="lucide:book-open" /> READ BLOGS →</a>
             <a class="ui-button home-button--yellow" href="/about"><InlineIcon name="lucide:user-round" /> ABOUT ME</a>
@@ -76,32 +75,32 @@ const noteLabels = {
     <section class="shell-container home-bento-section" aria-labelledby="home-bento-title">
       <div class="section-header">
         <p class="section-header__eyebrow">THE SHORT VERSION</p>
-        <h2 id="home-bento-title">ABOUT ME AT A GLANCE.</h2>
+        <h2 id="home-bento-title" class="accent-bar accent-bar--display">ABOUT ME AT A GLANCE.</h2>
       </div>
       <div class="home-bento">
-        <Card class="home-bento__card home-bento__game" headerAccent="purple">
-          <div slot="header" class="home-bento__card-heading"><h3>GITHUB SPACE SHOOTER</h3></div>
+        <Card class="home-bento__card home-bento__game">
           <SpaceShooter />
         </Card>
         <Card class="home-bento__card home-bento__work">
-          <h3 class="home-poster__title">DECATHLON</h3>
+          <h3 class="home-poster__title accent-bar">SHIPPING CODE @ DECATHLON</h3>
           <p class="home-poster__copy">{profileConfig.role}</p>
           <Image src={decathlonLogo} alt="" width={200} height={200} class="home-poster__watermark" loading="lazy" />
-          <p class="home-bento__status"><StatusDot /> LONDON, UK</p>
         </Card>
         <Card class="home-bento__card home-bento__location">
           <div class="home-location__content">
-            <h3 class="home-poster__title">LONDON</h3>
-            <p class="home-clock font-mono tabular-nums"><time data-london-clock>--:-- GMT/BST</time></p>
+            <h3 class="home-poster__title accent-bar">I LIVE IN LONDON</h3>
           </div>
           <Image src={londonSkyline} alt="" width={800} height={480} class="home-london-art" loading="lazy" />
         </Card>
-        <Card class="home-bento__card home-bento__focus">
-          <h3 class="home-poster__focus">{siteConfig.nowFocus}</h3>
-          <InlineIcon name="lucide:compass" class="home-poster__watermark" />
-        </Card>
+        <div class="home-focus-deck" data-focus-deck data-focuses={JSON.stringify(focusDeck)}>
+          <Card class="home-bento__card home-bento__focus">
+            <h3 class="home-poster__title accent-bar">NOW</h3>
+            <p class="home-poster__focus" data-focus-current aria-live="polite">{focusDeck[0]}</p>
+            <button type="button" class="home-focus-deck__advance" data-focus-next aria-label="Show next focus" hidden></button>
+          </Card>
+        </div>
         <Card class="home-bento__card home-bento__socials">
-          <h3 class="home-poster__title">FIND ME</h3>
+          <h3 class="home-poster__title accent-bar">FIND ME HERE</h3>
           <div class="home-social-buttons">
             {socialButtons.map((social) => social.href ? (
               <a class="home-social-button" href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (opens in a new tab)`}><InlineIcon name={social.icon} /></a>
@@ -115,7 +114,7 @@ const noteLabels = {
   </div>
   <div class="home-section">
     <section class="shell-container home-editorial" aria-label="Recent writing and notes">
-      <div class="section-header"><p class="section-header__eyebrow">FROM THE ARCHIVE</p><h2>RECENT POSTS.</h2></div>
+      <div class="section-header"><p class="section-header__eyebrow">FROM THE ARCHIVE</p><h2 class="accent-bar accent-bar--display">RECENT POSTS.</h2></div>
       <div class="home-editorial__grid">
         <div class="home-recent">
           <div class="article-list">
@@ -125,7 +124,7 @@ const noteLabels = {
         </div>
         <aside class="home-aside">
           <Card class="home-scratchpad" headerAccent="yellow">
-            <h2 slot="header">SCRATCHES</h2>
+            <h2 slot="header" class="accent-bar">SCRATCHES</h2>
             {scratchpad.length ? <ul class="home-scratchpad__list">{scratchpad.slice(0, 3).map((note) => (
               <li class="home-scratchpad__note">
                 <InlineIcon name={noteIcons[note.data.type]} />
@@ -136,7 +135,7 @@ const noteLabels = {
             <a class="home-section-link" href="/scratchpad">ALL NOTES →</a>
           </Card>
           <Card class="home-tag-sidebar" headerAccent="green">
-            <h2 slot="header">TAGS CLOUD</h2>
+            <h2 slot="header" class="accent-bar">TAGS CLOUD</h2>
             <Cluster class="home-tag-cloud">
               {popularTags.map(([tag, count]) => <a href={tagHref(tag)}><TagBadge tag={tag} count={count} /></a>)}
             </Cluster>
@@ -148,24 +147,23 @@ const noteLabels = {
 </BaseLayout>
 
 <script>
-  let clockTimer: ReturnType<typeof setInterval> | undefined;
-  function initializeLondonClock() {
-    if (clockTimer) clearInterval(clockTimer);
-    const clock = document.querySelector<HTMLElement>('[data-london-clock]');
-    if (!clock) return;
-    const formatter = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
-    const update = () => {
-      const now = new Date();
-      const parts = formatter.formatToParts(now);
-      const zone = parts.find((part) => part.type === 'timeZoneName')?.value;
-      const label = zone === 'GMT+1' || zone === 'GMT+01:00' ? 'BST' : zone === 'GMT+0' || zone === 'GMT+00:00' ? 'GMT' : zone;
-      clock.textContent = parts.map((part) => part.type === 'timeZoneName' ? label : part.value).join('');
-      clock.setAttribute('datetime', now.toISOString());
-    };
-    update();
-    clockTimer = setInterval(update, 30_000);
+  function initializeFocusDeck() {
+    document.querySelectorAll<HTMLElement>('[data-focus-deck]').forEach((deck) => {
+      if (deck.dataset.bound) return;
+      const current = deck.querySelector<HTMLElement>('[data-focus-current]');
+      const next = deck.querySelector<HTMLButtonElement>('[data-focus-next]');
+      if (!current || !next || !deck.dataset.focuses) return;
+      const focuses: string[] = JSON.parse(deck.dataset.focuses);
+      if (focuses.length < 2) return;
+      deck.dataset.bound = 'true';
+      next.hidden = false;
+      let index = 0;
+      next.addEventListener('click', () => {
+        index = (index + 1) % focuses.length;
+        current.textContent = focuses[index];
+      });
+    });
   }
-  document.addEventListener('astro:before-swap', () => { if (clockTimer) clearInterval(clockTimer); });
-  document.addEventListener('astro:page-load', initializeLondonClock);
-  initializeLondonClock();
+  document.addEventListener('astro:page-load', initializeFocusDeck);
+  initializeFocusDeck();
 </script>

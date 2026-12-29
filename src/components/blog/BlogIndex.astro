@@ -8,6 +8,7 @@ import Pagination from './Pagination.astro';
 import ReadStateFilter from './ReadStateFilter.astro';
 import InlineIcon from '../ui/InlineIcon.astro';
 import TagBadge from '../ui/TagBadge.astro';
+import { siteConfig } from '../../lib/site-config';
 
 type Mode = 'all' | 'tech' | 'life';
 interface Props {
@@ -28,6 +29,7 @@ const tags = countPostTags(allEntries.map(({ entry }) => ({ tags: entry.data.tag
       <div>
         <p class="section-header__eyebrow">Writing and field notes</p>
         <h1>THE <span class="squiggle-orange">BLOG</span></h1>
+        <p>{siteConfig.tagline}</p>
         <a class="directory-rss" href="/rss.xml"><InlineIcon name="lucide:rss" /> RSS FEED</a>
         <div class="directory-search-controls" data-blog-controls hidden>
           <label class="visually-hidden" for="blog-search">Search posts</label>

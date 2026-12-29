@@ -38,6 +38,9 @@
   --grid-line: rgb(30 52 43 / 9%);
   --grid-dot: rgb(30 52 43 / 20%);
   --hero-glow: rgb(255 128 0 / 14%);
+  --arcade-bg: #0e0e11;
+  --arcade-empty: #38383f;
+  --arcade-ink: #d4d4d8;
   --logo-backdrop: #ffffff;
   --callout-info: #e2edf4;
   --callout-info-ink: #143b55;
